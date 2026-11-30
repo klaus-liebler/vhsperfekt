@@ -127,7 +127,7 @@ deshalb die Einträge anderer Anwendungen nicht.
 | `/var/log/vhsperfekt/vhsperfekt-JJJJMMTT.log` | vhsperfekt | Anwendungslog (Serilog), täglich neue Datei, 30 Tage | bleibt |
 | `/var/backups/vhsperfekt/` | vhsperfekt | nächtliche Sicherungen `vhsperfekt-*.dump` + `.json` + `kommentare-*.dump`; vor jedem Update `vor-update-*-vhsperfekt.dump` und `…-vhsperfekt_kommentare.dump` | bleibt |
 | `/etc/vhsperfekt/vhsperfekt.env` | root:vhsperfekt, 0640 | Geheimnisse und Abweichungen (Umgebungsvariablen) | bleibt |
-| `/etc/systemd/system/vhsperfekt.service` | root | systemd-Unit | aus dem Kit nur in Schritt 06 |
+| `/etc/systemd/system/vhsperfekt.service` | root | systemd-Unit | aus dem Kit (`-Schritt einrichten`, Konfigurationsabgleich beim Ausrollen) |
 | `/etc/nginx/liebler.conf`, `/etc/nginx/liebler.d/vhsperfekt.conf` | root | Server-Grundgerüst, Pfad `/vhsperfekt` | nur in Schritt 03 |
 | `/etc/nginx/snippets/vhsperfekt-proxy.conf` | root | gemeinsame Proxy-Einstellungen (WebSocket, Timeouts 1 h für Blazor) | nur in Schritt 03 |
 | `/etc/nginx/snippets/vhsperfekt-ohne-passwort.conf` | root | Pfade ohne Zugangspasswort (Abschnitt 8) | nur in Schritt 03 |
@@ -189,7 +189,7 @@ ist **nur eine Vorlage** für den späteren Echtbetrieb und wird von `deploy.ps1
 | `Startdaten__Datei` | (leer → `Startdaten/testbenutzer-vhs-egs.json` im Programm) | – | Briefkopf, Fachbereiche, Benutzerkonten der vhs EGS |
 
 **Geheimnisse** (Datenbankpasswort, Zugangscode, später SMTP-Passwort …) gehören ausschließlich in
-`/etc/vhsperfekt/vhsperfekt.env` (root:vhsperfekt, 0640). Die Datei legt Schritt 06 aus `vhsperfekt.env.beispiel` an, falls sie fehlt; danach
+`/etc/vhsperfekt/vhsperfekt.env` (root:vhsperfekt, 0640). Die Datei legt `deploy.ps1 -Schritt einrichten` aus `umgebung.beispiel` an, falls sie fehlt; danach
 wird sie nie wieder überschrieben.
 
 ### Was das Testsystem bewusst anders macht als ein Echtbetrieb
@@ -342,7 +342,7 @@ Logs und Protokoll enthalten **keine Personendaten** (Pseudonyme) – so bleibt 
 | Erscheinung | Ursache | Abhilfe |
 |---|---|---|
 | **502 Bad Gateway** | Anwendung läuft nicht (oft Startschleife: `systemctl status` zeigt „activating … restart counter“) | `journalctl -u vhsperfekt -n 50`; bei „Datenbankschema veraltet“ siehe Abschnitt 7 (Vorfall: `deploy/server/protokoll/2026-11-17-diagnose-502.md`) |
-| Ausrollen bricht mit „Schritt 06 fehlt“ ab | Dienst noch nicht eingerichtet | Schritt 06 ausführen |
+| Ausrollen bricht ab, weil Dienst, Verzeichnisse oder Unit fehlen | Dienst noch nicht eingerichtet | `deploy.ps1 -Schritt einrichten` |
 | Uhrzeiten um 1–2 Stunden verschoben | Zeitzone UTC | `timedatectl` prüfen oder `Zeitzone=Europe/Berlin` in `vhsperfekt.env` |
 | Alle Nutzer nach Neustart abgemeldet | `schluessel/` gelöscht oder ersetzt | Ordner aus Sicherung zurück, sonst hinnehmen |
 | Seite lädt ohne Gestaltung / fragt beim Kalender-Abo nach Passwort | Pfad fehlt in `vhsperfekt-ohne-passwort.conf` | siehe „Zugang“ |

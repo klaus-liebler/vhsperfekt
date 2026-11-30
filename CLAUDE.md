@@ -127,8 +127,7 @@ Testsystem https://liebler.iui.hs-osnabrueck.de/vhsperfekt (nginx, Hochschulzert
 Seit 28.11.2026 **gemeinsames Deploy-Kit** (`deploy/server`, wie ProfOMat, FraktionPerfekt, SchulPerfekt; Kit-Dateien nur über
 `deploy/server/kit-abgleich.ps1` ändern, Simulation `deploy/test/simulation.sh`). VhsPerfekt-eigen: `konfiguration.env`, `umgebung.kit`,
 `umgebung.beispiel`, `nginx/locations.conf` und die Server-Schritte `schritte/01–09` (mit `server-gemeinsam.sh`).
-**Umbenennung 30.11.2026:** VibeVHS heißt jetzt VhsPerfekt (Repo `C:\repos\vhsperfekt`, GitHub klaus-liebler/vhsperfekt, neu ohne History;
-alte History als Bundle `C:\repos\vibevhs-historie.bundle`). Auf liebler läuft bis zum Abbau noch der alte Dienst `vibevhs`; Abbau mit
-`deploy/server/werkzeuge/vibevhs-abbauen.sh`, danach Erstinstallation mit dem Kit (`docs/bereitstellung.md`, Abschnitt 6) – jeweils nach Klaus' Go.
+**Umbenennung 30.11.2026:** VibeVHS heißt jetzt VhsPerfekt (Repo neu ohne History, GitHub klaus-liebler/vhsperfekt). Das alte VibeVHS ist
+auf liebler restlos entfernt; VhsPerfekt wird frisch mit dem Kit installiert (`deploy/server/README-server.md`, Abschnitt „Jetzt“) – nach Klaus' Go.
 Protokolle unter `deploy/server/protokoll/` bleiben wörtlich (alte Namen).
 SSH: `ssh liebler` (Benutzer srvadmin, Schlüssel `id_ed25519_liebler_iui_hs_osnabrueck`, sudo mit Passwort).

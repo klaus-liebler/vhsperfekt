@@ -243,33 +243,9 @@ offenen Formularen gehen verloren – Updates deshalb nicht mitten in der Arbeit
 | `deploy.ps1 -NurKit` / `-NurBauen` / `-OhneTests` | nur Kit hochladen / nur bauen / Tests überspringen |
 | `deploy.ps1 -Schritt <name>` | einen Schritt aus `schritte/` ausführen (Kit-Schritte und die Server-Schritte 01–09) |
 
-### Neuinstallation nach der Umbenennung (einmalig auf liebler)
+### Erstinstallation auf liebler
 
-Bis 30.11.2026 hieß das System VibeVHS und lief auf liebler als Dienst `vibevhs` unter `/vibevhs` (noch ohne das gemeinsame Kit).
-VhsPerfekt wird nicht umgezogen, sondern neu ausgerollt (nur Testdaten). Zuerst das alte System restlos entfernen; das Skript zeigt den
-Bestand, bietet eine Sicherung an (Datenbank-Dump und Ordner als tar unter `/root`) und löscht erst nach Eingabe von `LOESCHEN`:
-
-```powershell
-scp deploy/server/werkzeuge/vibevhs-abbauen.sh liebler:/tmp/
-ssh -t liebler "sudo bash /tmp/vibevhs-abbauen.sh"
-```
-
-Es entfernt Dienst und Sicherungs-Timer, Container `vibevhs-db` samt Volume, Netz und Abbildern, `/opt/vibevhs*`, `/var/lib|log|backups/vibevhs`,
-`/etc/vibevhs`, die nginx-Einträge (auch direkt in `liebler.conf`, transaktional mit `nginx -t`), `/etc/nginx/vibevhs.htpasswd`,
-Hilfsskripte und den Dienstbenutzer. Gemeinsames bleibt (nginx-Grundgerüst, .NET-Runtime, Docker, pg_dump, Node-RED, Zertifikat, Firewall);
-die Runtime-Aktualisierung startet künftig `vhsperfekt` neu, und die Rückwege der Server-Schritte ziehen nach `/root/vhsperfekt-sicherung` um.
-
-Danach VhsPerfekt wie jede Erstinstallation (Port 5080 und Datenbank-Port 5441 sind dann wieder frei):
-
-```powershell
-ssh -t liebler "sudo htpasswd -c -B /etc/nginx/vhsperfekt.htpasswd vhs-test && sudo chown root:www-data /etc/nginx/vhsperfekt.htpasswd && sudo chmod 640 /etc/nginx/vhsperfekt.htpasswd"
-.\deploy\server\deploy.ps1 -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx (liebler.d/vhsperfekt.conf)
-.\deploy\server\deploy.ps1 -Schritt postgresql    # Container vhsperfekt-db (127.0.0.1:5441) und Verbindung
-.\deploy\server\deploy.ps1 -Pruefen               # Trockenlauf
-.\deploy\server\deploy.ps1                        # ausrollen
-```
-
-Dann ersten Zugang erzeugen (Abschnitt 8, „Zugang“). Die alte Adresse `/vibevhs/` antwortet danach mit 404.
+Schritt für Schritt mit allen Befehlen: [`deploy/server/README-server.md`](../deploy/server/README-server.md), Abschnitt „Jetzt: VhsPerfekt neu ausrollen“.
 
 ## 7 · Was mit der Datenbank beim Update passiert
 

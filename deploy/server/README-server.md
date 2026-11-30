@@ -5,12 +5,52 @@ und **VhsPerfekt unter `/vhsperfekt`** (dazu FraktionPerfekt, ProfOMat, SchulPer
 Alle Befehle laufen in Windows-PowerShell auf dem Entwicklungsrechner, **im VPN**, im Ordner `C:\repos\vhsperfekt`.
 **Jeden Schritt am Server startet Klaus selbst** (bzw. gibt ihn frei).
 
-## Was wann zu tun ist
+## Jetzt: VhsPerfekt neu ausrollen (Stand 30.11.2026)
+
+Der Server ist fertig ausgestattet (nginx mit Hochschulzertifikat, Node-RED unter `/nodered`, .NET-Runtime, Docker, pg_dump 17 –
+Abschnitt 2 ist erledigt), SSH-Zugang per `ssh liebler` steht. Auf liebler läuft noch das alte **VibeVHS** (Dienst `vibevhs` unter
+`/vibevhs`, aus der Zeit vor dem Kit). VhsPerfekt wird nicht umgezogen, sondern frisch installiert (nur Testdaten). In dieser Reihenfolge,
+im VPN, im Ordner `C:\repos\vhsperfekt`:
+
+1. **Altes VibeVHS restlos entfernen.** Das Skript zeigt erst den Bestand, bietet eine Sicherung an (Datenbank-Dump und Ordner als
+   tar unter `/root`) und löscht erst nach Eingabe von `LOESCHEN`:
+   ```powershell
+   scp deploy/server/werkzeuge/vibevhs-abbauen.sh liebler:/tmp/
+   ssh -t liebler "sudo bash /tmp/vibevhs-abbauen.sh"
+   ```
+2. **Zugangspasswort für `/vhsperfekt` anlegen** (Benutzer `vhs-test`; das alte `vibevhs.htpasswd` ist mit Schritt 1 weg):
+   ```powershell
+   ssh -t liebler "sudo htpasswd -c -B /etc/nginx/vhsperfekt.htpasswd vhs-test && sudo chown root:www-data /etc/nginx/vhsperfekt.htpasswd && sudo chmod 640 /etc/nginx/vhsperfekt.htpasswd"
+   ```
+3. **Dienst einrichten** (Benutzer, Verzeichnisse, Unit, nächtliche Sicherung, nginx-Eintrag `liebler.d/vhsperfekt.conf`):
+   ```powershell
+   .\deploy\server\deploy.ps1 -Schritt einrichten
+   ```
+4. **Datenbank einrichten** (Container `vhsperfekt-db`, 127.0.0.1:5441, Passwort und Verbindung):
+   ```powershell
+   .\deploy\server\deploy.ps1 -Schritt postgresql
+   ```
+5. **Trockenlauf**, dann **ausrollen** (lokale Test-Datenbank vorher starten: `docker compose -f deploy/docker-compose.yml up -d db`):
+   ```powershell
+   .\deploy\server\deploy.ps1 -Pruefen
+   .\deploy\server\deploy.ps1
+   ```
+6. **Schalter setzen** (optional, z. B. `Instanz__Art=Lernen` für Klick-Anmeldung) in `/etc/vhsperfekt/vhsperfekt.env`, dann
+   `.\deploy\server\deploy.ps1 -Neustart`.
+7. **Ersten Zugang erzeugen** (Link zum Passwort-Setzen für eine Kennung mit Rolle Systemverwaltung):
+   ```powershell
+   ssh -t liebler "sudo -u vhsperfekt bash -c 'set -a; . /etc/vhsperfekt/vhsperfekt.env; cd /opt/vhsperfekt; ASPNETCORE_ENVIRONMENT=Testsystem PathBase=/vhsperfekt OeffentlicheAdresse=https://liebler.iui.hs-osnabrueck.de/vhsperfekt/ Speicher__Schluessel=/var/lib/vhsperfekt/schluessel ./VhsPerfekt.Web --zugangslink <kennung>'"
+   ```
+
+**Prüfen:** `https://liebler.iui.hs-osnabrueck.de/vhsperfekt/` fragt das Zugangspasswort ab und zeigt dann die Anmeldung;
+`/vibevhs/` antwortet mit 404. Danach gilt für jedes Update nur noch Abschnitt 4.
+
+## Was wann zu tun ist (allgemein)
 
 | Wie oft | Was | Abschnitt |
 |---|---|---|
 | **einmal je Entwicklungsrechner** | SSH-Schlüssel anlegen, auf den Server bringen, Kurzname `liebler` | [1](#1--einmal-je-entwicklungsrechner-ssh-zugang) |
-| **einmal je Server** | Grundausstattung: SSH härten, Pakete, nginx, Node-RED, mosquitto, .NET-Runtime, Firewall (Schritte 01–09) | [2](#2--einmal-je-server-grundausstattung-schritte-0109) |
+| **einmal je Server** – auf liebler im November 2026 erledigt | Grundausstattung: SSH härten, Pakete, nginx, Node-RED, mosquitto, .NET-Runtime, Firewall (Schritte 01–09) | [2](#2--einmal-je-server-grundausstattung-schritte-0109) |
 | **einmal je Anwendung** | VhsPerfekt einrichten: Dienst, Datenbank, nginx-Eintrag | [3](#3--einmal-je-anwendung-vhsperfekt-einrichten) |
 | **bei jedem Update** | `.\deploy\server\deploy.ps1` | [4](#4--bei-jedem-update-ausrollen) |
 | **jährlich** | Hochschulzertifikat tauschen | [5](#5--jährlich-zertifikat-tauschen) |
@@ -75,7 +115,8 @@ Scheitert die Windows-Anmeldung am Schlüsselaustausch (OpenSSH 10 auf dem Serve
 
 ## 2 · Einmal je Server: Grundausstattung (Schritte 01–09)
 
-Gilt für den ganzen Server, nicht nur für VhsPerfekt; die Skripte liegen in diesem Repository (`schritte/01–09`). Jedes Skript ist
+**Auf liebler im November 2026 erledigt** – dieser Abschnitt ist zum Nachlesen und für einen neuen Server. Gilt für den ganzen
+Server, nicht nur für VhsPerfekt; die Skripte liegen in diesem Repository (`schritte/01–09`). Jedes Skript ist
 idempotent, sichert vorher (`/root/vhsperfekt-sicherung/<Zeit>-<Schritt>`), prüft danach und hat einen Rückweg (`<nr>-zurueck.sh`).
 
 **Reihenfolge:** 01 → 02 → 03 → 04 → 05 → 09 → *(Abschnitt 3)* → 07 → später 08.

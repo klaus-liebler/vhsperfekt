@@ -28,8 +28,15 @@ im Ordner `C:\repos\vhsperfekt`:
    .\deploy\server\deploy.ps1 -Pruefen
    .\deploy\server\deploy.ps1
    ```
-5. **Schalter setzen** (optional, z. B. `Instanz__Art=Lernen` für Klick-Anmeldung) in `/etc/vhsperfekt/vhsperfekt.env`, dann
-   `.\deploy\server\deploy.ps1 -Neustart`.
+5. **Schalter setzen** (optional). Schalter und Geheimnisse stehen nur auf dem Server in `/etc/vhsperfekt/vhsperfekt.env`
+   (eine Zeile `SCHLÜSSEL=WERT` je Schalter; die möglichen stehen auskommentiert drin, Vorlage `umgebung.beispiel`). Datei im Editor öffnen,
+   die gewünschte Zeile ohne `#` eintragen (z. B. `Instanz__Art=Lernen` für Klick-Anmeldung mit Demokonten), speichern:
+   ```powershell
+   ssh -t liebler "sudo nano /etc/vhsperfekt/vhsperfekt.env"
+   .\deploy\server\deploy.ps1 -Neustart
+   ```
+   `-Neustart` startet den Dienst neu und wartet, bis er wieder antwortet. Verboten auf dem Server ist
+   `Anmeldung__TestanmeldungErlaubt=true` (das nächste Ausrollen bricht dann ab); für Klick-Anmeldung `Instanz__Art=Lernen` nehmen.
 6. **Ersten Zugang erzeugen** (Link zum Passwort-Setzen für eine Kennung mit Rolle Systemverwaltung):
    ```powershell
    ssh -t liebler "sudo -u vhsperfekt bash -c 'set -a; . /etc/vhsperfekt/vhsperfekt.env; cd /opt/vhsperfekt; ASPNETCORE_ENVIRONMENT=Testsystem PathBase=/vhsperfekt OeffentlicheAdresse=https://liebler.iui.hs-osnabrueck.de/vhsperfekt/ Speicher__Schluessel=/var/lib/vhsperfekt/schluessel ./VhsPerfekt.Web --zugangslink <kennung>'"

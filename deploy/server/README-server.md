@@ -1,0 +1,286 @@
+# Bereitstellung auf liebler.iui.hs-osnabrueck.de
+
+Runbook für den Umzug von „Apache auf 443 + Node-RED auf 1880“ zu **nginx als Reverse Proxy** mit dem Hochschulzertifikat (GEANT/HARICA),
+**Node-RED unter `/nodered`** und **VhsPerfekt unter `/vhsperfekt`**. Jeder Schritt, der root braucht, ist ein eigenes Skript in
+`schritte/`: idempotent, mit Sicherung vorher (`/root/vhsperfekt-sicherung/<Zeit>-<Schritt>`), Prüfung danach und Rückweg.
+
+| | |
+|---|---|
+| Server | Ubuntu 26.04.1 LTS, x86_64 · Benutzer `srvadmin` (sudo mit Passwort) |
+| Adressen | 131.173.241.60 · 2001:638:513:f10::83ad:f13c (IPv6 – nginx und ufw gelten für beide) |
+| Heute | Apache 2.4.66 auf 80/443 (statisch `/var/www/html`: `index.html`, `rgb/`, `simplesorter/`), Node-RED auf 1880 (HTTPS), OpenSSH 10.2 |
+| Zertifikat | heute: GEANT (bis 07.02.2027), von Hand im Let's-Encrypt-Pfad abgelegt; certbot (snap) + Timer laufen ungenutzt mit · **künftig:** nur das Hochschulzertifikat in `/etc/ssl/liebler` für nginx und mosquitto, kein Let's Encrypt |
+| Weitere Dienste | mosquitto (8883 TLS, bisher Zertifikat der eigenen Root-CA), influxdb3 (8181), nagios-nrpe (5666), Docker als snap (9443, 8000) – bleiben erreichbar |
+| Firewall | ufw schon **aktiv** (Standard DROP) – Schritt 07 ergänzt nur, nichts wird zurückgesetzt |
+| Ziel | 443 nginx (+80 nur Umleitung) · 22 nur aus dem VPN · 1880 zu · 8883/8181/5666/9443/8000 wie bisher |
+
+Bestandsaufnahme (nur lesend, alle Befehle wörtlich): [`protokoll/2026-11-16-erkundung.md`](protokoll/2026-11-16-erkundung.md).
+
+SSH-Host-Schlüssel des Servers (bei der ersten Verbindung vergleichen):
+
+```
+ED25519 SHA256:ToSJngSfrZMY5dHJPFAAcIIa91NQG3PZu7vznb/XB40
+ECDSA   SHA256:Es80ZFNAUByLJLQ3McI9vbLR6loVR9aaMWktcjoPEvQ
+RSA     SHA256:EkK0c7hZFTd/bvy/LcZgrAJkIDSQnMzTGvuGS1rVHCo
+```
+
+**Reihenfolge:** A → 01 → 02 → 03 → 04 → 05 → 09 → Kit `einrichten` und `postgresql` (Abschnitt 06) → Ausrollen → 07 → (später) 08. **Jeden Schritt startet Klaus selbst** (bzw. gibt ihn frei). Bei jedem Schritt eine **zweite SSH-Sitzung offen
+lassen** (Rettungsanker). Alle Kommandos stammen aus Windows-PowerShell auf dem Entwicklungsrechner, im VPN.
+
+---
+
+## A · SSH-Schlüssel (Windows, ohne sudo)
+
+```powershell
+ssh-keygen -t ed25519 -C "klaus@protzklotz" -f $env:USERPROFILE\.ssh\id_ed25519_liebler_iui_hs_osnabrueck      # Passphrase setzen
+type $env:USERPROFILE\.ssh\id_ed25519_liebler_iui_hs_osnabrueck.pub | ssh srvadmin@liebler.iui.hs-osnabrueck.de "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+Kurzname in `%USERPROFILE%\.ssh\config` (dann reicht `ssh liebler`):
+
+```
+Host liebler
+    HostName liebler.iui.hs-osnabrueck.de
+    User srvadmin
+    IdentityFile ~/.ssh/id_ed25519_liebler_iui_hs_osnabrueck
+```
+
+**Prüfen:** `ssh liebler` fragt nur nach der Passphrase, nicht nach dem Server-Passwort.
+Scheitert die Windows-Anmeldung am Schlüsselaustausch (OpenSSH 10 auf dem Server), das `ssh` aus Git verwenden
+(`C:\Program Files\Git\usr\bin\ssh.exe`) oder Windows-OpenSSH aktualisieren.
+
+**Kit hochladen** (vor den Schritten und nach jeder Änderung am Kit):
+
+```powershell
+.\deploy\server\deploy.ps1 -NurKit
+```
+
+Jeder Schritt startet dann so (sudo fragt nach dem Passwort von `srvadmin`):
+
+```powershell
+ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/schritte/<schritt>.sh"
+```
+
+---
+
+## 01 · SSH nur mit Schlüssel
+
+`ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/schritte/01-ssh-haerten.sh"`
+
+- Prüft, dass `~srvadmin/.ssh/authorized_keys` einen Schlüssel enthält und dass `srvadmin` sich damit angemeldet hat.
+- Spielt `ssh/10-haertung.conf` nach `/etc/ssh/sshd_config.d/` ein: `PasswordAuthentication no`, `KbdInteractiveAuthentication no`,
+  `PermitRootLogin no`, `AllowUsers srvadmin`; `sshd -t` vor dem Neuladen.
+- **Prüfen** (neues Fenster): `ssh liebler` klappt; `ssh -o PubkeyAuthentication=no srvadmin@liebler.iui.hs-osnabrueck.de` wird abgelehnt.
+- **Rückweg:** `sudo bash /tmp/vhsperfekt-kit/schritte/01-zurueck.sh` (in der offenen zweiten Sitzung).
+
+**sudo:** `srvadmin` hat sudo mit Passwort – so bleibt es (empfohlen). Wer „direkt sudo“ ohne Passwort möchte:
+
+```bash
+echo 'srvadmin ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/srvadmin && sudo chmod 440 /etc/sudoers.d/srvadmin && sudo visudo -c
+```
+
+Sicherheitshinweis: Dann reicht der SSH-Schlüssel allein für root. Nur sinnvoll mit Passphrase auf dem Schlüssel; gern
+befristet (danach `sudo rm /etc/sudoers.d/srvadmin`).
+
+---
+
+## 02 · Pakete
+
+`ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/schritte/02-pakete.sh"`
+
+nginx, ufw, apache2-utils (htpasswd), at, sqlite3 (nur noch für Altdateien), curl, openssl und die passende `libicuNN` für .NET (kein certbot). nginx wird **nicht**
+gestartet (Apache belegt 80/443 noch). **Prüfen:** Ausgabe zeigt Versionen und „Apache läuft weiter“. Rückweg: nicht nötig.
+
+Die .NET-Runtime kommt mit **Schritt 09** einmalig für alle Apps auf den Server (siehe dort); bis dahin baut `deploy.ps1 -MitRuntime`
+self-contained für linux-x64.
+
+---
+
+## 03 · nginx statt Apache
+
+`ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/schritte/03-nginx-statt-apache.sh"`
+
+1. **Bestand:** zeigt, was Apache ausliefert (Sites, Module, Inhalte unter `/var/www`), sichert `/etc/apache2` und `/etc/nginx`.
+   Liefert Apache mehr als die Standardseite aus, fragt das Skript nach (**Bisherige Inhalte** unten).
+2. **Zertifikat:** nimmt das Hochschulzertifikat, das Apache heute nutzt, prüft es (Aussteller GEANT/HARICA, gilt für den Hostnamen,
+   nicht abgelaufen, **Schlüssel passt** per Vergleich der öffentlichen Schlüssel, Kette vorhanden) und legt es zentral ab:
+   `/etc/ssl/liebler/fullchain.pem` und `privkey.pem` (root:ssl-cert, Schlüssel 0640). nginx nutzt nur noch diesen Ort;
+   `/etc/letsencrypt` bleibt bis Schritt 08 unangetastet. Dazu die **Ablaufwarnung** (`zertifikat-ablauf.timer`, siehe unten).
+3. **Konfiguration:** Grundgerüst `nginx/liebler.conf` (TLS, :80→:443, `/var/www/html`, `include /etc/nginx/liebler.d/*.conf;`)
+   und die eigenen Dateien `nginx/liebler.d/vhsperfekt.conf` und `nodered.conf` nach `/etc/nginx/liebler.d/`, Standard-Site aus.
+   **Gemeinsames Schema** (`schritte/liebler-nginx.sh`, gleich in den Kits von FraktionPerfekt und Podium): jede App pflegt nur
+   ihre Datei in `liebler.d/` – ein erneuter Schritt 03 überschreibt die anderen Apps nicht mehr. Ältere include-Zeilen in
+   `liebler.conf` zieht das Skript nach `liebler.d/` um. Jede Änderung: Sicherung → `nginx -t` → reload, sonst zurück.
+4. **Zugangspasswort** für `/vhsperfekt` (Benutzer `vhs-test`, Passwort fragt `htpasswd`).
+5. **Umschalten:** Apache stoppen und deaktivieren (nicht deinstallieren), nginx starten – startet nginx nicht, kommt Apache sofort zurück.
+
+**Prüfen:** `https://liebler.iui.hs-osnabrueck.de/` zeigt die Übersicht; `http://…` leitet auf HTTPS um.
+**Rückweg:** `sudo bash /tmp/vhsperfekt-kit/schritte/03-zurueck.sh` (nginx aus, Apache an).
+
+**Bisherige Inhalte:** Apache liefert nur statische Seiten aus `/var/www/html` (`index.html`, `rgb/`, `simplesorter/`, kein PHP,
+keine Proxys). nginx liefert dasselbe Verzeichnis unverändert aus (`root /var/www/html`); das Skript prüft `/rgb/` und `/simplesorter/`.
+
+---
+
+## 04 · Node-RED unter /nodered
+
+`ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/schritte/04-nodered-lokal.sh"`
+
+Node-RED läuft als `nodered.service` (Benutzer `nodered`, v4.1.0, `/home/nodered/.node-red/settings.js`) heute mit eigenem HTTPS
+(`requireHttps`, Zertifikat aus `/etc/nodered/certs`, das der certbot-Hook kopiert) und `adminAuth`. Das Skript hängt (mit Sicherung)
+einen markierten Block an `settings.js` an: `uiHost: "127.0.0.1"`, `httpAdminRoot`/`httpNodeRoot` = `"/nodered"`,
+`requireHttps: false`, eigenes `https` aus. HTTPS nach außen macht nginx mit dem Hochschulzertifikat; nginx spricht Node-RED
+lokal per `http://127.0.0.1:1880` an – **Node-RED braucht kein eigenes Zertifikat mehr**. Die Anmeldung (`adminAuth`) bleibt,
+das Skript warnt, falls sie fehlt. Danach ist 1880 nur noch lokal.
+
+**Achtung:** HTTP-Endpunkte der Flows (und ein Dashboard) heißen danach `https://liebler…/nodered/<pfad>` statt `…:1880/<pfad>`.
+Laut Klaus spricht von außen niemand Node-RED direkt an. MQTT (mosquitto) ist nicht betroffen.
+
+- **Prüfen:** `https://liebler.iui.hs-osnabrueck.de/nodered/` öffnet den Editor. HTTP-Endpunkte der Flows heißen jetzt `/nodered/<pfad>`.
+- Findet das Skript `settings.js` nicht: `ssh -t liebler "sudo NODERED_SETTINGS=/pfad/settings.js bash /tmp/vhsperfekt-kit/schritte/04-nodered-lokal.sh"`.
+- **Rückweg:** `sudo bash /tmp/vhsperfekt-kit/schritte/04-zurueck.sh`.
+
+---
+
+## 05 · mosquitto auf das Hochschulzertifikat
+
+`ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/schritte/05-mosquitto-zertifikat.sh"`
+
+mosquitto (8883) nutzt bisher ein Zertifikat der eigenen Root-CA („AAA Klaus Liebler personal Root CA“). Laut Klaus vertrauen alle
+Geräte öffentlichen Wurzeln und akzeptieren damit das GEANT-/HARICA-Zertifikat.
+
+1. Prüft das Hochschulzertifikat in `/etc/ssl/liebler` und zeigt die bisherigen TLS-Einstellungen und das bisherige Zertifikat.
+2. Nach Rückfrage: sichert `/etc/mosquitto` komplett, nimmt den Benutzer `mosquitto` in die Gruppe `ssl-cert` auf und stellt
+   `certfile`/`keyfile` auf `/etc/ssl/liebler` um. `cafile` bleibt (prüft ggf. Client-Zertifikate der Geräte).
+3. **Test vor dem Neustart:** kann `mosquitto` die Dateien lesen? Probestart mit derselben TLS-Konfiguration auf `127.0.0.1:18883`
+   und TLS-Handshake dagegen (mosquitto 2 hat keinen reinen Konfigurationstest). Scheitert das, wird die Konfiguration
+   zurückgespielt, ohne dass der laufende Broker angefasst wurde.
+4. Neustart, dann `openssl s_client -connect liebler.iui.hs-osnabrueck.de:8883 -servername liebler.iui.hs-osnabrueck.de`
+   (Aussteller GEANT/HARICA, Ablaufdatum). Klappt das nicht, kommt die vorige Konfiguration sofort zurück.
+
+**Prüfen:** Senden die Geräte weiter? (`journalctl -u mosquitto -f`, Node-RED-Flows)
+**Rückweg:** `05-zurueck.sh` (vorige Konfiguration mit eigenem Zertifikat, Gruppe `ssl-cert` wieder entfernt).
+
+---
+
+## 06 · VhsPerfekt-Dienst → gemeinsames Deploy-Kit
+
+Seit 28.11.2026 richtet das **gemeinsame Deploy-Kit** den Dienst ein (Beschreibung: [`README.md`](README.md), Gesamtbild:
+[`docs/bereitstellung.md`](../../docs/bereitstellung.md)):
+
+```powershell
+.\deploy\server\deploy.ps1 -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx-Einbindung liebler.d/vhsperfekt.conf
+.\deploy\server\deploy.ps1 -Schritt postgresql    # Container vhsperfekt-db (postgres:17, 127.0.0.1:5441), Verbindung
+.\deploy\server\deploy.ps1 -Pruefen               # Trockenlauf
+.\deploy\server\deploy.ps1 [-DbNeu]               # ausrollen
+```
+
+Die früheren Skripte `06-vhsperfekt-einrichten.sh`, `10-postgresql.sh` und das VhsPerfekt-eigene `ausrollen.sh` sind entfallen; vorhandene
+Unit, Verzeichnisse, Umgebungsdatei und Container übernimmt das Kit. Ohne Passwort erreichbare Pfade: `nginx/locations.conf`.
+
+## 07 · Firewall
+
+```powershell
+ssh -t liebler "sudo VPN_NETZ=172.22.192.0/21 VPN_NETZ6=2001:638:513:fe02::/64 bash /tmp/vhsperfekt-kit/schritte/07-firewall.sh"
+```
+
+Die Netze stammen aus Klaus' eduVPN-Verbindung (Adapter `172.22.193.94/21`, `2001:638:513:fe02::15e/64`; der Server sah die
+IPv6-Adresse). eduVPN kann weitere Adresspools haben – passt eine spätere Verbindung nicht, das Netz ergänzen oder großzügiger
+das Hochschulnetz `2001:638:513::/48` nehmen.
+
+ufw ist schon **aktiv** mit eigenen Regeln (z. B. MQTT 8883). Das Skript zeigt die bisherigen Regeln, **ergänzt** 443, 80 und SSH
+aus dem VPN und fragt bei Regeln, die 22 oder 1880 für alle öffnen, einzeln nach, ob sie gelöscht werden sollen. Nichts wird
+zurückgesetzt. **Rettungsanker:** nach 10 Minuten kommt der vorige Stand automatisch zurück, bis der Auftrag mit
+`sudo atrm $(atq | awk '{print $1}')` entfernt wird. **Prüfen** (neues Fenster, im VPN): `ssh liebler`, `https://…/`.
+**Rückweg:** `07-zurueck.sh` (vorige Regeln). Hinweis: Docker (snap) veröffentlicht Ports an ufw vorbei.
+
+8883, 8181 und 5666 bleiben wie bisher erreichbar: vorhandene Regeln bleiben unverändert; fehlt eine, fragt das Skript, ob es
+`ufw allow <port>/tcp` ergänzen soll (Docker 9443/8000 laufen ohnehin an ufw vorbei). Gelöscht wird nur nach Rückfrage
+(offenes 22 bzw. 1880). Die Hochschul-Firewall davor filtert zusätzlich: **Port 1880 dort schließen lassen**.
+
+---
+
+## 08 · certbot und Let's Encrypt aufräumen (später)
+
+`ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/schritte/08-certbot-aufraeumen.sh"`
+
+Erst, wenn nginx das Hochschulzertifikat aus `/etc/ssl/liebler` ausliefert und Apache aus ist (das Skript prüft beides und sucht
+restliche Verweise auf `/etc/letsencrypt` bzw. `/etc/nodered/certs` in nginx, mosquitto, Apache und Node-RED). Sichert
+`/etc/letsencrypt` und `/etc/nodered/certs` komplett als tar und fragt **einzeln**: Timer `snap.certbot.renew.timer` abschalten ·
+certbot-snap entfernen · `/etc/letsencrypt` löschen (inkl. Hook `nodered-cert-copy.sh`) · `/etc/nodered/certs` löschen.
+Danach kommt Let's Encrypt auf dem Server nicht mehr vor. **Rückweg:** `08-zurueck.sh` (Dateien aus dem tar, certbot-snap und Timer wieder an).
+
+---
+
+## Zertifikat tauschen (jährlich) und Ablaufwarnung
+
+Das Hochschulzertifikat (GEANT TCS über HARICA, beantragt bei der Hochschul-IT) wird **von Hand** erneuert:
+
+```powershell
+scp liebler.fullchain.pem liebler.key liebler:/tmp/
+ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/werkzeuge/zertifikat-tauschen.sh /tmp/liebler.fullchain.pem /tmp/liebler.key"
+```
+
+Fehlt die Kette in der Zertifikatsdatei, die Datei mit den Zwischenzertifikaten als drittes Argument angeben. Das Werkzeug prüft
+(Hostname, Ablauf, Schlüssel passt, Kette), sichert das alte Zertifikat, legt das neue nach `/etc/ssl/liebler`, lädt nginx neu,
+startet mosquitto neu und zeigt, was auf 443 und 8883 ausgeliefert wird. Danach die hochgeladenen Dateien löschen.
+**Rückweg:** `zertifikat-tauschen.sh --zurueck`.
+
+**Ablaufwarnung:** `zertifikat-ablauf.timer` prüft täglich um 07:30 und schreibt ins Journal (`journalctl -t zertifikat-ablauf`);
+ab 30 Tagen vor Ablauf als Warnung. Mit `MAIL_AN=…` in `/etc/default/zertifikat-ablauf` zusätzlich per Mail – das braucht ein
+Mailprogramm mit Relay auf dem Server (heute keines eingerichtet). Von Hand: `zertifikat-ablauf --kurz`.
+Da `nagios-nrpe` läuft, bietet sich zusätzlich ein Check im Monitoring an, z. B. `check_ssl_cert -H liebler.iui.hs-osnabrueck.de -w 30`
+bzw. `check_http -H liebler.iui.hs-osnabrueck.de -S --sni -C 30,14` (auch für Port 8883 mit `check_ssl_cert -p 8883`).
+
+**Option für später (nicht umgesetzt):** GEANT TCS bei HARICA bietet nach unserem Kenntnisstand auch **ACME mit EAB-Zugangsdaten**
+(External Account Binding) an. Stellt die Hochschul-IT solche Zugangsdaten bereit, könnte ein ACME-Client (z. B. certbot mit
+`--server <HARICA-ACME-URL> --eab-kid … --eab-hmac-key …`) das **Hochschulzertifikat** automatisch erneuern – ohne Let's Encrypt.
+Bei der Hochschul-IT nachfragen.
+
+---
+
+## Danach
+
+- **HSTS** einschalten, wenn alles über HTTPS läuft: in `liebler.conf` die Zeile `Strict-Transport-Security` einkommentieren, `sudo nginx -t && sudo systemctl reload nginx`.
+- Apache deinstallieren, wenn nichts mehr fehlt: `sudo apt purge apache2` (Konfiguration liegt gesichert unter `/root/vhsperfekt-sicherung/`).
+- Zertifikatsablauf: `zertifikat-ablauf --kurz`, Timer: `systemctl list-timers zertifikat-ablauf.timer`.
+- Logs: `journalctl -u vhsperfekt -f`, `/var/log/vhsperfekt/`, `/var/log/nginx/`.
+
+## Offene Punkte
+
+1. Mail auf dem Server für die Ablaufwarnung (Relay der Hochschule)? Sonst nur Journal und ggf. Nagios-Check.
+2. ACME mit EAB bei HARICA über die Hochschul-IT (automatische Erneuerung des Hochschulzertifikats) – optional.
+
+Geklärt (16.11.2026): Von außen kommt nur MQTT (8883) – Node-RED 1880 wird geschlossen. 8181, 9443, 8000, 5666, 8883 bleiben
+erreichbar. Kein Let's Encrypt: Hochschulzertifikat für nginx und mosquitto; alle Geräte vertrauen öffentlichen Wurzeln.
+Nur `srvadmin` meldet sich per SSH an (`AllowUsers srvadmin` bleibt).
+
+---
+
+## 09 · Gemeinsame .NET-Runtime (für VhsPerfekt, FraktionPerfekt, Podium, ProfOMat)
+
+```powershell
+ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/schritte/09-dotnet-runtime.sh"
+```
+
+Installiert die ASP.NET-Core-Runtime 11.0 (`DOTNET_KANAL=11.0`) einmalig für alle .NET-Apps. Danach bauen die Kits framework-abhängig
+(Uploads rund 20 statt 70 MB) und `ausrollen.sh` prüft vor jeder Änderung, ob die nötige Runtime da ist (gemeinsames `liebler-dotnet.sh`).
+
+- **Quelle:** zuerst das signierte Ubuntu-Archiv (`aspnetcore-runtime-11.0`). Liefert Ubuntu 26.04 die Version nicht, bricht der Schritt
+  ohne Änderung ab und nennt die Optionen: `--backports` (Canonical-PPA `ppa:dotnet/backports`, bevorzugt) oder `--microsoft`
+  (Microsofts `dotnet-install.sh` nach `/usr/share/dotnet`, Notlösung). **Auf liebler (Ubuntu 26.04) war `--backports` nötig**
+  (eingerichtet am 23.11.2026, Runtime unter `/usr/lib/dotnet`); spätere Aufrufe ohne Option behalten diese Quelle. Meldet Launchpad
+  „503 Service Unavailable“, ist das ein vorübergehender Ausfall des PPA: einige Minuten warten, erneut starten (nichts wird halb installiert).
+- **Aktualisierung:** `dotnet-runtime-aktualisieren.timer` spielt nachts um 03:40 Patches ein und startet die .NET-Dienste nur bei einer
+  neuen Runtime-Version neu. Sicherheitspatches von .NET brauchen damit kein neues Ausrollen mehr.
+- **Prüfen:** Ausgabe von `dotnet --list-runtimes` am Ende; `systemctl list-timers dotnet-runtime-aktualisieren.timer`.
+- **Rückweg:** `09-zurueck.sh` (Timer aus, Runtime bleibt); `09-zurueck.sh --entfernen` löscht sie nur, wenn keine App in `/opt` mehr
+  framework-abhängig läuft – vorher die Apps mit `deploy.ps1 -MitRuntime` neu ausrollen.
+
+---
+
+## 10 · PostgreSQL → gemeinsames Deploy-Kit
+
+Am 24.11.2026 als eigener Schritt eingerichtet (Protokoll: [`protokoll/2026-11-24-postgresql.md`](protokoll/2026-11-24-postgresql.md)).
+Seit 28.11.2026 übernimmt der Kit-Schritt `postgresql` (`deploy.ps1 -Schritt postgresql`) den Container `vhsperfekt-db` und verbindet ihn
+mit dem Netz `vhsperfekt-netz` (für die Betriebsart docker); Sicherung nachts per `vhsperfekt-sicherung.timer` mit Rücksicherungsprobe.

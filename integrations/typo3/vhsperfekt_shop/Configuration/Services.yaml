@@ -1,0 +1,29 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Vhs\VhsperfektShop\:
+    resource: '../Classes/*'
+    exclude: '../Classes/Domain/Model/*'
+
+  # Server-zu-Server-Abgleich: Basis-URL der Buchungs-API und Ordner (pid) für die Kurse aus der Umgebung,
+  # z. B. VHSPERFEKT_API_URL=https://liebler.iui.hs-osnabrueck.de/vhsperfekt/api/v1/shop
+  Vhs\VhsperfektShop\Service\ApiKursQuelle:
+    arguments:
+      $basis: '%env(VHSPERFEKT_API_URL)%'
+
+  Vhs\VhsperfektShop\Service\DatenbankKursSpeicher:
+    arguments:
+      $pid: '%env(int:VHSPERFEKT_SPEICHER_PID)%'
+
+  Vhs\VhsperfektShop\Service\KursQuelle: '@Vhs\VhsperfektShop\Service\ApiKursQuelle'
+  Vhs\VhsperfektShop\Service\KursSpeicher: '@Vhs\VhsperfektShop\Service\DatenbankKursSpeicher'
+
+  # Als Scheduler-Task nutzbar („Execute console commands“)
+  Vhs\VhsperfektShop\Command\AbgleichCommand:
+    tags:
+      - name: console.command
+        command: 'vhsperfekt:abgleich'
+        schedulable: true

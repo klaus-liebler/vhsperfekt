@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\VhsPerfekt.Domain\VhsPerfekt.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VhsPerfekt.Application.Tests" />
+  </ItemGroup>
+
+</Project>

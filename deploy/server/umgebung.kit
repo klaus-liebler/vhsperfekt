@@ -1,0 +1,15 @@
+# VhsPerfekt – feste Umgebung der Anwendung (SCHLÜSSEL=WERT, Vorsilbe nativ:/docker:). Platzhalter @HOST@ @PFAD@ @DIENST@ …
+# Geheimnisse und Schalter NICHT hier, sondern in /etc/@DIENST@/@DIENST@.env (Vorlage: umgebung.beispiel).
+ASPNETCORE_ENVIRONMENT=Testsystem
+PathBase=@PFAD@
+OeffentlicheAdresse=https://@HOST@@PFAD@/
+ReverseProxy__Aktiv=true
+ReverseProxy__Host=@HOST@
+docker:ReverseProxy__VertrauteNetze__0=172.16.0.0/12
+# Eigene Sicherung der Anwendung (Seite Betrieb) zusätzlich zur nächtlichen Sicherung des Kits; im Container fehlen pg_dump/pg_restore
+nativ:Sicherung__PgBin=/usr/lib/postgresql/17/bin
+docker:Sicherung__Aktiv=false
+Sicherung__Ordner=/var/backups/@DIENST@/anwendung
+Speicher__Dokumente=/var/lib/@DIENST@/dokumente
+Speicher__Schluessel=/var/lib/@DIENST@/schluessel
+Speicher__Logs=/var/log/@DIENST@

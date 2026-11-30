@@ -1,0 +1,185 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using VhsPerfekt.Application.Protokoll;
+using VhsPerfekt.Application.Sicherheit;
+using VhsPerfekt.Domain.Gemeinsam;
+using VhsPerfekt.Domain.Personen;
+using VhsPerfekt.Domain.Stammdaten;
+using VhsPerfekt.Infrastructure.Datenbank;
+
+namespace VhsPerfekt.Infrastructure.Startdaten;
+
+/// <summary>
+/// Lädt die Startdaten einer VHS (Briefkopf, Fachbereiche, Benutzerkonten mit verknüpfter Person) aus einer JSON-Datei.
+/// Idempotent: Vorhandene Datensätze werden nicht doppelt angelegt; ein zweiter Lauf ändert nichts.
+/// </summary>
+public sealed class StartdatenLader(VhsPerfektDbContext db, IAuditProtokoll protokoll, TimeProvider uhr, ILogger<StartdatenLader> log)
+{
+    private static readonly JsonSerializerOptions JsonOptionen = new() { PropertyNameCaseInsensitive = true };
+
+    public async Task<StartdatenErgebnis> AusDateiLadenAsync(string datei, CancellationToken abbruch = default)
+    {
+        await using var strom = File.OpenRead(datei);
+        var daten = await JsonSerializer.DeserializeAsync<StartdatenDatei>(strom, JsonOptionen, abbruch)
+            ?? throw new InvalidDataException($"Startdaten {datei} sind leer.");
+        return await LadenAsync(daten, abbruch, Path.GetDirectoryName(Path.GetFullPath(datei)));
+    }
+
+    public async Task<StartdatenErgebnis> LadenAsync(StartdatenDatei daten, CancellationToken abbruch = default, string? ordner = null)
+    {
+        ArgumentNullException.ThrowIfNull(daten);
+        int neueFachbereiche = 0, neueKonten = 0, neuePersonen = 0;
+        var einrichtungNeu = false;
+
+        if (daten.Vhs is { } vhs && !await db.Einrichtungen.AnyAsync(abbruch))
+        {
+            db.Einrichtungen.Add(new Einrichtung(vhs.Name, vhs.Kurz, vhs.Orte, vhs.Bundesland ?? string.Empty));
+            einrichtungNeu = true;
+        }
+
+        // Logo und Website als Vorgabe, solange in den Einstellungen nichts anderes hinterlegt ist.
+        if (daten.Vhs is { } v && (v.Logo is not null || v.Website is not null))
+        {
+            var e = db.Einrichtungen.Local.FirstOrDefault() ?? await db.Einrichtungen.OrderBy(x => x.Id).FirstOrDefaultAsync(abbruch);
+            var logoDatei = v.Logo is null || ordner is null ? null : Path.Combine(ordner, v.Logo);
+            if (e is not null && e.Logo is null && logoDatei is not null && File.Exists(logoDatei))
+            {
+                e.LogoSetzen(await File.ReadAllBytesAsync(logoDatei, abbruch));
+                einrichtungNeu = true;
+            }
+
+            if (e is not null && e.Website is null && v.Website is not null)
+            {
+                e.WebsiteSetzen(v.Website);
+                einrichtungNeu = true;
+            }
+        }
+
+        var vorhandeneFb = await db.Fachbereiche.Select(f => f.Nr).ToListAsync(abbruch);
+        foreach (var fb in daten.Fachbereiche.Where(f => !vorhandeneFb.Contains(f.Nr)))
+        {
+            db.Fachbereiche.Add(new Fachbereich(fb.Nr, fb.Name));
+            neueFachbereiche++;
+        }
+
+        var jetzt = uhr.GetLocalNow();
+        var heute = DateOnly.FromDateTime(jetzt.Date);
+        var vorhandeneLogins = await db.Benutzerkonten.Select(k => k.Login).ToListAsync(abbruch);
+        foreach (var b in daten.Benutzer)
+        {
+            var login = b.Login.Trim().ToLowerInvariant();
+            if (vorhandeneLogins.Contains(login))
+            {
+                continue;
+            }
+
+            var rollen = new List<Rolle>();
+            foreach (var text in b.Rollen)
+            {
+                if (!RollenExtensions.TryParse(text, out var rolle))
+                {
+                    throw new InvalidDataException($"Unbekannte Rolle „{text}“ bei {b.Login}.");
+                }
+
+                rollen.Add(rolle);
+            }
+
+            // Die Verknüpfung Konto ↔ Person steht nur am Konto (Benutzerkonten.PersonId); ein neues Konto bekommt eine neue Person.
+            var (titel, vornameRoh, nachnameRoh) = NameZerlegen(b.Name);
+            var (vorname, vorsatz, nachname, zusatz) = Namensvorsatz.Zerlegen(vornameRoh, nachnameRoh);
+            var person = Person.Anlegen(vorname, nachname, heute, jetzt, von: "Startdaten", vorsatz: vorsatz, zusatz: zusatz);
+            person.TitelSetzen(titel);
+            person.AlsMitarbeitendeVerknuepfen(heute, Erfassung.Erst(jetzt, "Startdaten", "Benutzerkonto aus den Startdaten"));
+            db.Personen.Add(person);
+            neuePersonen++;
+
+            db.Benutzerkonten.Add(new Benutzerkonto(login, b.Name, b.Funktion, rollen, b.Fachbereiche, person.Id, b.Hinweis));
+            neueKonten++;
+        }
+
+        var ergebnis = new StartdatenErgebnis(einrichtungNeu, neueFachbereiche, neueKonten, neuePersonen);
+        if (ergebnis.EtwasGeaendert)
+        {
+            await protokoll.ProtokollierenAsync("Startdaten.Geladen",
+                $"Startdaten geladen ({daten.Vhs?.Kurz ?? "VHS"}): {neueFachbereiche} Fachbereiche, {neueKonten} Benutzerkonten, {neuePersonen} Mitarbeitende"
+                + (einrichtungNeu ? ", Briefkopf" : string.Empty), abbruch: abbruch);
+            await db.SaveChangesAsync(abbruch);
+            log.LogInformation("Startdaten geladen: {Ergebnis}", ergebnis);
+        }
+
+        return ergebnis;
+    }
+
+    /// <summary>"Dr. Torben Rademacher" → ("Dr.", "Torben", "Rademacher"). Der Nachname ist das letzte Wort.</summary>
+    public static (string? Titel, string Vorname, string Nachname) NameZerlegen(string name)
+    {
+        var (titel, rest, _) = Titelerkennung.Abtrennen(name, null);
+        var teile = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        if (teile.Count < 2)
+        {
+            throw new InvalidDataException($"Name „{name}“ braucht Vor- und Nachnamen.");
+        }
+
+        return (titel, string.Join(' ', teile[..^1]), teile[^1]);
+    }
+}
+
+public readonly record struct StartdatenErgebnis(bool EinrichtungAngelegt, int Fachbereiche, int Benutzerkonten, int Personen)
+{
+    public bool EtwasGeaendert => EinrichtungAngelegt || Fachbereiche + Benutzerkonten + Personen > 0;
+}
+
+public sealed class StartdatenDatei
+{
+    public string? Quelle { get; set; }
+
+    public VhsEintrag? Vhs { get; set; }
+
+    public List<FachbereichEintrag> Fachbereiche { get; set; } = [];
+
+    public List<string> Rollen { get; set; } = [];
+
+    public List<BenutzerEintrag> Benutzer { get; set; } = [];
+
+    public List<string> Hinweise { get; set; } = [];
+}
+
+public sealed class VhsEintrag
+{
+    public string Name { get; set; } = string.Empty;
+
+    public string Kurz { get; set; } = string.Empty;
+
+    public List<string> Orte { get; set; } = [];
+
+    /// <summary>Dateiname des Logos neben der Startdaten-Datei (optional).</summary>
+    public string? Logo { get; set; }
+
+    public string? Website { get; set; }
+
+    public string? Bundesland { get; set; }
+}
+
+public sealed class FachbereichEintrag
+{
+    public int Nr { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+}
+
+public sealed class BenutzerEintrag
+{
+    public string Login { get; set; } = string.Empty;
+
+    public string Name { get; set; } = string.Empty;
+
+    public string? Funktion { get; set; }
+
+    public List<string> Rollen { get; set; } = [];
+
+    public List<int> Fachbereiche { get; set; } = [];
+
+    public string? Hinweis { get; set; }
+}

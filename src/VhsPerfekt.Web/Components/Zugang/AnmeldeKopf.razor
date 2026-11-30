@@ -1,0 +1,20 @@
+@* Kopf der Anmeldeseiten (systemeigen; der Rest des Bausteins „Anmeldung“ ist in FraktionPerfekt und VhsPerfekt gleich). *@
+@using VhsPerfekt.Application.Stammdaten
+@inject IServiceScopeFactory Bereiche
+
+<div class="vhs-brand"><b>VhsPerfekt</b><span>@(einrichtung?.Name ?? "Volkshochschule")</span></div>
+<h1>@Titel</h1>
+
+@code {
+    private VhsPerfekt.Domain.Stammdaten.Einrichtung? einrichtung;
+
+    [Parameter, EditorRequired]
+    public string Titel { get; set; } = "";
+
+    // Eigener Bereich: die Seite liest zur selben Zeit über ihren DbContext (Konten der Anmeldung)
+    protected override async Task OnInitializedAsync()
+    {
+        await using var bereich = Bereiche.CreateAsyncScope();
+        einrichtung = await bereich.ServiceProvider.GetRequiredService<IStammdaten>().EinrichtungAsync();
+    }
+}

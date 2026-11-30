@@ -1,0 +1,378 @@
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using VhsPerfekt.Domain.Gemeinsam;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using VhsPerfekt.Application.Personen;
+using VhsPerfekt.Application.Postausgang;
+using VhsPerfekt.Application.Protokoll;
+using VhsPerfekt.Application.Sicherheit;
+using VhsPerfekt.Domain.Personen;
+using VhsPerfekt.Domain.Stammdaten;
+using VhsPerfekt.Infrastructure.Personen;
+
+namespace VhsPerfekt.Infrastructure.Datenbank;
+
+public sealed class VhsPerfektDbContext(DbContextOptions<VhsPerfektDbContext> optionen, TimeProvider? uhr = null)
+    : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserContext<Zugang.Anmeldekonto, Guid,
+        Microsoft.AspNetCore.Identity.IdentityUserClaim<Guid>, Microsoft.AspNetCore.Identity.IdentityUserLogin<Guid>,
+        Microsoft.AspNetCore.Identity.IdentityUserToken<Guid>, Microsoft.AspNetCore.Identity.IdentityUserPasskey<Guid>>(optionen)
+{
+    /// <summary>Anwendungsuhr: Bezugszeitpunkt („jetzt“) geladener Personen für ihre berechneten Eigenschaften.</summary>
+    public TimeProvider Uhr { get; } = uhr ?? TimeProvider.System;
+
+    public DbSet<Person> Personen => Set<Person>();
+
+    public DbSet<PersonName> PersonNamen => Set<PersonName>();
+
+    public DbSet<AuditEintrag> Protokoll => Set<AuditEintrag>();
+
+    public DbSet<AusgehendeNachricht> Postausgang => Set<AusgehendeNachricht>();
+
+    public DbSet<Einrichtung> Einrichtungen => Set<Einrichtung>();
+
+    public DbSet<Fachbereich> Fachbereiche => Set<Fachbereich>();
+
+    public DbSet<Benutzerkonto> Benutzerkonten => Set<Benutzerkonto>();
+
+    public DbSet<Organisation> Organisationen => Set<Organisation>();
+
+    public DbSet<DublettenAusschluss> DublettenAusschluesse => Set<DublettenAusschluss>();
+
+
+    public DbSet<VhsPerfekt.Domain.Programm.Semester> Semester => Set<VhsPerfekt.Domain.Programm.Semester>();
+
+    public DbSet<VhsPerfekt.Domain.Programm.Kursart> Kursarten => Set<VhsPerfekt.Domain.Programm.Kursart>();
+
+    public DbSet<VhsPerfekt.Domain.Programm.Kurs> Kurse => Set<VhsPerfekt.Domain.Programm.Kurs>();
+
+    public DbSet<VhsPerfekt.Domain.Programm.Veranstaltung> Veranstaltungen => Set<VhsPerfekt.Domain.Programm.Veranstaltung>();
+
+    public DbSet<VhsPerfekt.Domain.Programm.Ort> Orte => Set<VhsPerfekt.Domain.Programm.Ort>();
+
+    public DbSet<VhsPerfekt.Domain.Programm.Merkmal> Merkmale => Set<VhsPerfekt.Domain.Programm.Merkmal>();
+
+    public DbSet<VhsPerfekt.Domain.Programm.Ferienzeitraum> Ferien => Set<VhsPerfekt.Domain.Programm.Ferienzeitraum>();
+
+    public DbSet<VhsPerfekt.Domain.Programm.Infomonitor> Infomonitore => Set<VhsPerfekt.Domain.Programm.Infomonitor>();
+
+    public DbSet<VhsPerfekt.Domain.Aufgaben.Aufgabe> Aufgaben => Set<VhsPerfekt.Domain.Aufgaben.Aufgabe>();
+
+    public DbSet<VhsPerfekt.Domain.Anmeldung.Belegung> Belegungen => Set<VhsPerfekt.Domain.Anmeldung.Belegung>();
+
+    public DbSet<VhsPerfekt.Domain.Anmeldung.KontingentEreignis> KontingentEreignisse => Set<VhsPerfekt.Domain.Anmeldung.KontingentEreignis>();
+
+    public DbSet<VhsPerfekt.Domain.Anmeldung.Ermaessigung> Ermaessigungen => Set<VhsPerfekt.Domain.Anmeldung.Ermaessigung>();
+
+    public DbSet<VhsPerfekt.Domain.Vorlagen.Textvorlage> Vorlagen => Set<VhsPerfekt.Domain.Vorlagen.Textvorlage>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder konfiguration)
+    {
+        // Speicherformate (siehe Speicherformate.cs): Ids uuid (UUIDv7), Tage date, Zeitpunkte und Termine timestamptz (UTC, Millisekunden).
+        konfiguration.Properties<DateTimeOffset>().HaveConversion<ZeitpunktInUtc>();
+        konfiguration.Properties<DateTime>().HaveConversion<TerminInUtc>();
+        konfiguration.Properties<Enum>().HaveConversion<string>().HaveMaxLength(40);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);   // ASP.NET Core Identity (Anmeldekonten, Verknüpfungen, Passkeys …)
+        Zugang.AnmeldeModell.Konfigurieren(modelBuilder);
+        modelBuilder.Entity<Aenderungsvorgang>(b =>
+        {
+            b.ToTable("Aenderungsvorgaenge");
+            b.HasKey(v => v.Id);
+            b.Property(v => v.Id).ValueGeneratedNever();
+            b.Property(v => v.Von).HasMaxLength(200);
+            b.Property(v => v.Grund).HasMaxLength(500);
+            b.HasIndex(v => v.Am);
+        });
+
+        // PostgreSQL: Erweiterungen (Trigramm-Suche, Akzente entfernen), Sortierung nach DIN 5007-2 über ICU („Telefonbuch“).
+        modelBuilder.HasPostgresExtension("pg_trgm");
+        modelBuilder.HasPostgresExtension("unaccent");
+        modelBuilder.HasPostgresExtension("fuzzystrmatch");
+        modelBuilder.HasCollation(Domain.Gemeinsam.Din5007.Collation, locale: "de-DE-u-co-phonebk", provider: "icu", deterministic: true);
+        SqlFunktionen.Registrieren(modelBuilder);
+
+        modelBuilder.Entity<Person>(b =>
+        {
+            b.ToTable("Personen");
+            b.HasKey(p => p.Id);
+            b.Property(p => p.Id).ValueGeneratedNever();
+            // Keine Kopien: Anzeigename, Rollen, E-Mail, Sprache, Titel, Geburtsdatum, Wohnort und Sortierung werden aus den Versionen berechnet.
+            b.Ignore(p => p.EMail);
+            b.Ignore(p => p.Sprache);
+            b.Ignore(p => p.Titel);
+            b.Ignore(p => p.Rollen);
+            b.Ignore(p => p.Anzeigename);
+            b.Ignore(p => p.Sortiername);
+            b.Ignore(p => p.Wohnort);
+            b.Ignore(p => p.Geburtsdatum);
+            b.Ignore(p => p.Stichzeit);
+            b.Property(p => p.Status).HasMaxLength(30);
+            b.FeldAlsTabelle<Person, Listenwert<int>>("_fachbereiche", nameof(Person.Fachbereiche), "PersonFachbereiche", "PersonId");
+            b.HasIndex(p => p.Status);
+            b.Property(p => p.Datenschutz).HasMaxLength(20);
+            b.HasIndex(p => p.Datenschutz);
+            b.Property(p => p.Sperrgrund).HasMaxLength(2000);
+            b.Property(p => p.AnonymisiertGeburtskohorte).HasMaxLength(20);
+            b.Property(p => p.AnonymisiertGebiet).HasMaxLength(100);
+            Unterliste(b, p => p.Namen, "_namen");
+            Unterliste(b, p => p.Merkmale, "_merkmale");
+            Unterliste(b, p => p.Adressen, "_adressen");
+            Unterliste(b, p => p.AdressKennzeichen, "_kennzeichen");
+            Unterliste(b, p => p.Rufnummern, "_rufnummern");
+            Unterliste(b, p => p.EMailAdressen, "_emails");
+            Unterliste(b, p => p.Organisationen, "_organisationen");
+            Unterliste(b, p => p.Vollmachten, "_vollmachten");
+            Unterliste(b, p => p.Einwilligungen, "_einwilligungen");
+            Unterliste(b, p => p.Qualifikationen, "_qualifikationen");
+        });
+
+        Version<PersonName>(modelBuilder, "PersonNamen", b =>
+        {
+            // Sortierung nach DIN 5007-2 per Collation auf den Spalten (Index, ORDER BY und Vergleiche nutzen sie); kein Sortierschlüssel.
+            b.Property(n => n.Vorname).HasMaxLength(200).UseCollation(Domain.Gemeinsam.Din5007.Collation);
+            b.Property(n => n.Nachname).HasMaxLength(200).UseCollation(Domain.Gemeinsam.Din5007.Collation);
+            b.Ignore(n => n.Sortierschluessel);
+            b.Property(n => n.Vorsatz).HasMaxLength(30);
+            b.Property(n => n.Zusatz).HasMaxLength(20);
+            // Teilindex nur über gültige Wissensstände (ErsetztDurchVorgangId IS NULL) in Namensfolge: die Personenliste liest seitenweise daraus.
+            b.HasIndex(nameof(PersonName.Nachname), nameof(PersonName.Vorname)).HasFilter("\"ErsetztDurchVorgangId\" IS NULL")
+                .HasDatabaseName("IX_PersonNamen_Sortierung");
+        });
+        Version<PersonMerkmal>(modelBuilder, "PersonMerkmale", b => b.Property(m => m.Inhalt).HasMaxLength(200));
+        Version<Postadresse>(modelBuilder, "PersonAdressen", b =>
+        {
+            b.Property(a => a.Zusatz).HasMaxLength(200);
+            b.Property(a => a.Strasse).HasMaxLength(200);
+            b.Property(a => a.Postleitzahl).HasMaxLength(20);
+            b.Property(a => a.Ort).HasMaxLength(200);
+            b.Property(a => a.Land).HasMaxLength(2);
+            b.HasIndex(a => a.AdressId);
+        });
+        Version<AdressKennzeichen>(modelBuilder, "PersonAdressKennzeichen", b => b.Ignore(k => k.AdressAnzeige));
+        Version<Rufnummer>(modelBuilder, "PersonRufnummern", b =>
+        {
+            b.Property(r => r.Nummer).HasMaxLength(50);
+            b.Property(r => r.Dienste).HasConversion<int>();
+            b.HasIndex(r => r.NummerId);
+        });
+        Version<Organisationszugehoerigkeit>(modelBuilder, "PersonOrganisationen", b =>
+        {
+            b.Ignore(o => o.OrganisationName);
+            b.HasOne(o => o.Organisation).WithMany().HasForeignKey(o => o.OrganisationId).OnDelete(DeleteBehavior.Restrict);
+            b.Navigation(o => o.Organisation).AutoInclude();
+            b.Property(o => o.Funktion).HasMaxLength(200);
+            b.HasIndex(o => o.OrganisationId);
+        });
+        Version<Buchungsvollmacht>(modelBuilder, "PersonVollmachten", b =>
+        {
+            b.Ignore(v => v.BevollmaechtigterName); // Name zur Laufzeit (Bevollmaechtigtennamen), keine Kopie
+            b.Property(v => v.Nachweis).HasMaxLength(500);
+            b.HasIndex(v => v.BevollmaechtigterId);
+        });
+        Version<Einwilligung>(modelBuilder, "PersonEinwilligungen", _ => { });
+        Version<PersonQualifikation>(modelBuilder, "PersonQualifikationen", b =>
+        {
+            b.Property(q => q.Schluessel).HasMaxLength(40);
+            b.Property(q => q.Bezeichnung).HasMaxLength(200);
+            b.Property(q => q.WertText).HasMaxLength(200);
+            b.Property(q => q.Nachweis).HasMaxLength(500);
+            b.Property(q => q.AusstellendeStelle).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<Organisation>(b =>
+        {
+            b.ToTable("Organisationen");
+            b.HasKey(o => o.Id);
+            b.Property(o => o.Id).ValueGeneratedNever();
+            b.Property(o => o.Name).HasMaxLength(300);
+            b.Property(o => o.Ort).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<DublettenAusschluss>(b =>
+        {
+            b.ToTable("DublettenAusschluesse");
+            b.HasKey(d => new { d.PersonA, d.PersonB });
+            b.Property(d => d.Von).HasMaxLength(200);
+        });
+
+        ProgrammMapping.Anwenden(modelBuilder);
+        AnmeldungMapping.Anwenden(modelBuilder);
+        Durchfuehrung.DurchfuehrungMapping.Anwenden(modelBuilder);
+        Finanzen.FinanzMapping.Anwenden(modelBuilder);
+        Integration.IntegrationMapping.Anwenden(modelBuilder);
+        Betrieb.BetriebMapping.Anwenden(modelBuilder);
+        Shop.ShopMapping.Anwenden(modelBuilder);
+        Portal.PortalMapping.Anwenden(modelBuilder);
+        Statistik.SmartStatistikMapping.Anwenden(modelBuilder);
+
+        modelBuilder.Entity<VhsPerfekt.Domain.Datenschutz.Aufbewahrungsfrist>(b =>
+        {
+            b.ToTable("Aufbewahrungsfristen");
+            b.HasKey(f => f.Schluessel);
+            b.Property(f => f.Schluessel).HasMaxLength(40);
+            b.Property(f => f.Bezeichnung).HasMaxLength(200);
+            b.Property(f => f.Rechtsgrundlage).HasMaxLength(300);
+            b.Property(f => f.Hinweis).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<VhsPerfekt.Domain.Datenschutz.Loeschlauf>(b =>
+        {
+            b.ToTable("Loeschlaeufe");
+            b.HasKey(l => l.Id);
+            b.Property(l => l.Id).ValueGeneratedNever();
+            b.Property(l => l.Regel).HasMaxLength(300);
+            b.Property(l => l.ErstelltVon).HasMaxLength(200);
+            b.Property(l => l.Freigabe1Name).HasMaxLength(200);
+            b.Property(l => l.Freigabe2Name).HasMaxLength(200);
+            b.Property(l => l.Freigabe1Kennung).HasMaxLength(100);
+            b.Property(l => l.Freigabe2Kennung).HasMaxLength(100);
+            b.FeldAlsTabelle<VhsPerfekt.Domain.Datenschutz.Loeschlauf, Listenwert<Guid>>("_personIds", nameof(VhsPerfekt.Domain.Datenschutz.Loeschlauf.PersonIds), "LoeschlaufPersonen", "LoeschlaufId");
+        });
+        Version<VhsPerfekt.Domain.Programm.KursEntgelt>(modelBuilder, "KursEntgelte", _ => { }, "KursId");
+        Version<VhsPerfekt.Domain.Programm.OrtMerkmal>(modelBuilder, "OrtMerkmale", b => b.Property(m => m.Schluessel).HasMaxLength(40), "OrtId");
+
+        Version<EMailAdresse>(modelBuilder, "PersonEMails", b =>
+        {
+            b.Property(e => e.Adresse).HasMaxLength(320);
+            b.HasIndex(e => e.AdressId);
+        });
+
+        modelBuilder.Entity<AuditEintrag>(b =>
+        {
+            b.ToTable("Protokoll");
+            b.HasKey(e => e.Id);
+            b.Property(e => e.Id).ValueGeneratedNever();
+            b.Property(e => e.Aktion).HasMaxLength(100);
+            b.Property(e => e.ObjektTyp).HasMaxLength(100);
+            b.Property(e => e.Benutzer).HasMaxLength(200);
+            b.Property(e => e.BenutzerKennung).HasMaxLength(100);
+            b.Property(e => e.Rolle).HasMaxLength(50);
+            b.HasIndex(e => e.Zeitpunkt);
+            b.HasIndex(e => new { e.ObjektTyp, e.ObjektId });
+        });
+
+        modelBuilder.Entity<AusgehendeNachricht>(b =>
+        {
+            b.ToTable("Postausgang");
+            b.HasKey(n => n.Id);
+            b.Property(n => n.Id).ValueGeneratedNever();
+            b.Property(n => n.Empfaenger).HasMaxLength(320);
+            b.Property(n => n.EmpfaengerAnzeige).HasMaxLength(200);
+            b.Property(n => n.Betreff).HasMaxLength(500);
+            b.Property(n => n.Sprache).HasMaxLength(10);
+            b.Property(n => n.AusgeloestVon).HasMaxLength(200);
+            b.Property(n => n.AnhangName).HasMaxLength(200);
+            b.Property(n => n.AnhangTyp).HasMaxLength(100);
+            b.Property(n => n.WeitereAnhaenge).HasConversion(
+                    v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions?)null),
+                    s => System.Text.Json.JsonSerializer.Deserialize<List<Mailanhang>>(s, (System.Text.Json.JsonSerializerOptions?)null) ?? new List<Mailanhang>(),
+                    new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<List<Mailanhang>>(
+                        (a, c) => System.Text.Json.JsonSerializer.Serialize(a, (System.Text.Json.JsonSerializerOptions?)null) == System.Text.Json.JsonSerializer.Serialize(c, (System.Text.Json.JsonSerializerOptions?)null),
+                        v => v.Count,
+                        v => v.ToList()));
+            b.HasIndex(n => new { n.Status, n.ErstelltAm });
+            b.HasIndex(n => n.PersonId);
+        });
+
+        modelBuilder.Entity<Einrichtung>(b =>
+        {
+            b.ToTable("Einrichtung");
+            b.HasKey(e => e.Id);
+            b.Property(e => e.Id).ValueGeneratedNever();
+            b.Property(e => e.Name).HasMaxLength(200);
+            b.Property(e => e.Kurzname).HasMaxLength(50);
+            b.Property(e => e.Bundesland).HasMaxLength(50);
+            b.Property(e => e.Website).HasMaxLength(200);
+            b.Property(e => e.Impressum).HasMaxLength(VhsPerfekt.Domain.Stammdaten.Einrichtung.ImpressumMaxZeichen);
+            b.FeldAlsTabelle<VhsPerfekt.Domain.Stammdaten.Einrichtung, Listenwert<string>>("_orte", nameof(VhsPerfekt.Domain.Stammdaten.Einrichtung.Orte), "EinrichtungOrte", "EinrichtungId", 100);
+        });
+
+        modelBuilder.Entity<Fachbereich>(b =>
+        {
+            b.ToTable("Fachbereiche");
+            b.HasKey(f => f.Nr);
+            b.Property(f => f.Nr).ValueGeneratedNever();
+            b.Property(f => f.Name).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<Benutzerkonto>(b =>
+        {
+            b.ToTable("Benutzerkonten");
+            b.HasKey(k => k.Id);
+            b.Property(k => k.Id).ValueGeneratedNever();
+            b.Property(k => k.Login).HasMaxLength(100);
+            b.HasIndex(k => k.Login).IsUnique();
+            b.Ignore(k => k.Name);
+            b.Property<string?>("_name").HasColumnName("Name").HasMaxLength(200);
+            b.Property(k => k.Funktion).HasMaxLength(300);
+            b.Property(k => k.Hinweis).HasMaxLength(500);
+            b.FeldAlsTabelle<Benutzerkonto, Listenwert<Rolle>>("_rollen", nameof(Benutzerkonto.Rollen), "BenutzerkontoRollen", "BenutzerkontoId");
+            b.FeldAlsTabelle<Benutzerkonto, Listenwert<int>>("_fachbereiche", nameof(Benutzerkonto.Fachbereiche), "BenutzerkontoFachbereiche", "BenutzerkontoId");
+        });
+    }
+
+    private static void Unterliste<T>(EntityTypeBuilder<Person> b, Expression<Func<Person, IEnumerable<T>?>> navigation, string feld)
+        where T : class
+    {
+        b.HasMany(navigation).WithOne().HasForeignKey("PersonId").IsRequired().OnDelete(DeleteBehavior.Restrict);
+        b.Navigation(navigation).HasField(feld).UsePropertyAccessMode(PropertyAccessMode.Field).AutoInclude();
+    }
+
+    /// <summary>Gemeinsame Abbildung aller bitemporalen Versionen.</summary>
+    private static void Version<T>(ModelBuilder modelBuilder, string tabelle, Action<EntityTypeBuilder<T>> weiter, string fremdschluessel = "PersonId")
+        where T : BitemporaleVersion<T>
+    {
+        modelBuilder.Entity<T>(b =>
+        {
+            b.ToTable(tabelle);
+            b.HasKey(v => v.Id);
+            b.Property(v => v.Id).ValueGeneratedNever();
+            b.Property(v => v.GueltigBis).HasConversion(new OffenesEnde()); // offenes Ende = 9999-12-31 statt NULL (NFA-15)
+            // Zeitpunkt, Person und Grund stehen im Änderungsvorgang (Tabelle Aenderungsvorgaenge), nicht in jeder Zeile.
+            b.HasOne(v => v.ErfasstDurch).WithMany().HasForeignKey("ErfasstDurchVorgangId").IsRequired().OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(v => v.ErsetztDurch).WithMany().HasForeignKey("ErsetztDurchVorgangId").OnDelete(DeleteBehavior.Restrict);
+            b.Navigation(v => v.ErfasstDurch).AutoInclude();
+            b.Navigation(v => v.ErsetztDurch).AutoInclude();
+            b.Ignore(v => v.ErfasstAm);
+            b.Ignore(v => v.ErfasstVon);
+            b.Ignore(v => v.ErsetztAm);
+            b.Ignore(v => v.Grund);
+            // „Stand der Person(en) heute“: Teilindex über die nicht ersetzten Versionen je Person und Gültigkeitsbeginn (ersetzte Versionen –
+            // die Historie – bleiben draußen, der Index bleibt klein).
+            b.HasIndex(fremdschluessel, nameof(BitemporaleVersion<T>.GueltigVon)).HasFilter("\"ErsetztDurchVorgangId\" IS NULL")
+                .HasDatabaseName($"IX_{tabelle}_{fremdschluessel}_Stand");
+            weiter(b);
+        });
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        NurAnfuegenPruefen();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        NurAnfuegenPruefen();
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>Protokolleinträge und Namensversionen dürfen nur angefügt, nie gelöscht werden.</summary>
+    private void NurAnfuegenPruefen()
+    {
+        var verboten = ChangeTracker.Entries()
+            .Where(e => e.State == EntityState.Deleted && e.Entity is AuditEintrag or IHistorienwert or VhsPerfekt.Domain.Anmeldung.KontingentEreignis
+                        || e.State == EntityState.Modified && e.Entity is AuditEintrag or VhsPerfekt.Domain.Anmeldung.KontingentEreignis)
+            .Select(e => e.Entity.GetType().Name)
+            .ToList();
+        if (verboten.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"Unzulässige Änderung an nur anfügbaren Daten: {string.Join(", ", verboten.Distinct())}.");
+        }
+    }
+}

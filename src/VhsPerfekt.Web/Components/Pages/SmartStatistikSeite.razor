@@ -1,0 +1,293 @@
+@page "/statistik"
+@using VhsPerfekt.Application.Statistik
+@using VhsPerfekt.Domain.Statistik
+@inject Vorgang Vorgang
+@inject NotificationService Hinweise
+@inject DialogService Dialoge
+
+@* SmartStatistics (QA-70, aus SchulPerfekt FK-13): Statistiken aus dem Katalog – per Formular oder von einer KI beschrieben, die nur den Katalog kennt. *@
+
+<PageTitle>SmartStatistics · VhsPerfekt</PageTitle>
+
+<div class="vhs-head">
+    <div>
+        <h1>SmartStatistics</h1>
+        <p class="vhs-sub">Statistiken aus einem Katalog von Kennzahlen und Dimensionen – per Formular oder von einer KI beschrieben. <b>Daten gehen nie durch ein KI-Modell:</b>
+            Die KI kennt nur den Katalog und liefert eine Beschreibung; VhsPerfekt prüft (Ihre Rolle, mindestens @k Personen je Wert, keine Einzelpersonen, kein
+            Rückrechnen über mehrere Abfragen) und rechnet selbst. Das Ergebnis sehen nur Sie; jeder Lauf steht im Protokoll.</p>
+    </div>
+</div>
+
+@if (katalog.Count == 0)
+{
+    <div class="vhs-alert">Ihre aktive Rolle darf keine Kennzahl des Katalogs auswerten. Auswertungen gibt es für Leitung, Verwaltungsleitung, Fachbereichsleitung,
+        Buchhaltung, Systemverwaltung und Prüfung (Programmzahlen auch für Teilnehmerservice und Integrationskurs-Team).</div>
+}
+else
+{
+    <section class="vhs-card">
+        <h2>Statistik beschreiben</h2>
+        <div class="vhs-fields">
+            <RadzenFormField Text="Kennzahl" Variant="Variant.Outlined">
+                <RadzenDropDown TValue="string" Data="@katalog" TextProperty="Name" ValueProperty="Schluessel" @bind-Value="kennzahl" @bind-Value:after="KennzahlGewechselt"
+                                Style="min-width:360px" />
+            </RadzenFormField>
+            <RadzenFormField Text="von" Variant="Variant.Outlined"><RadzenDatePicker TValue="DateOnly" @bind-Value="von" DateFormat="dd.MM.yyyy" /></RadzenFormField>
+            <RadzenFormField Text="bis" Variant="Variant.Outlined"><RadzenDatePicker TValue="DateOnly" @bind-Value="bis" DateFormat="dd.MM.yyyy" /></RadzenFormField>
+            <RadzenFormField Text="Darstellung" Variant="Variant.Outlined">
+                <RadzenDropDown TValue="string" Data="@(new[] { "Tabelle", "Balken" })" @bind-Value="darstellung" />
+            </RadzenFormField>
+        </div>
+        <p class="vhs-small vhs-muted" style="margin:10px 0 4px">Aufteilen nach (höchstens @Statistikpruefer.HoechstensDimensionen):</p>
+        <div class="vhs-row">
+            @foreach (var d in Erlaubte)
+            {
+                <label class="vhs-chip"><input type="checkbox" checked="@dimensionen.Contains(d.Schluessel)" @onchange="e => Umschalten(d.Schluessel, (bool)e.Value!)" /> @d.Name</label>
+            }
+        </div>
+        <div class="vhs-fields" style="margin-top:10px">
+            <RadzenFormField Text="Filter: Dimension" Variant="Variant.Outlined">
+                <RadzenDropDown TValue="string" Data="@Erlaubte" TextProperty="Name" ValueProperty="Schluessel" @bind-Value="filterDimension" AllowClear="true" Placeholder="ohne Filter" />
+            </RadzenFormField>
+            <RadzenFormField Text="Filter: Werte (mit Komma getrennt)" Variant="Variant.Outlined">
+                <RadzenTextBox @bind-Value="filterWerte" Placeholder="@FilterBeispiel" Style="min-width:320px" />
+            </RadzenFormField>
+        </div>
+        <div class="vhs-row" style="margin-top:12px">
+            <RadzenButton Text="Ausführen" Icon="play_arrow" Click="AusfuehrenAsync" />
+            <RadzenButton Text="Probelauf mit erfundenen Daten" Icon="science" ButtonStyle="ButtonStyle.Light" Click="ProbelaufAsync" />
+            <RadzenTextBox @bind-Value="titel" Placeholder="Titel zum Speichern" aria-label="Titel" Style="min-width:240px" />
+            <label class="vhs-chip"><input type="checkbox" @bind="geteilt" /> für andere sichtbar</label>
+            <BegruendeterButton Text="Speichern" Icon="save" ButtonStyle="ButtonStyle.Light"
+                                Freigabe="@(string.IsNullOrWhiteSpace(titel) ? Freigabe.Nein("Bitte zuerst einen Titel angeben.") : Freigabe.Ja)" Click="SpeichernAsync" />
+        </div>
+    </section>
+
+    @if (antwort is { } a)
+    {
+        <section class="vhs-card" aria-live="polite">
+            <div class="vhs-head">
+                <h2>@(a.Probelauf ? "Probelauf (erfundene Daten)" : "Ergebnis") · @a.Kennzahl?.Name</h2>
+                @if (a.Ergebnis is not null)
+                {
+                    <a class="rz-button rz-button-sm rz-variant-outlined rz-base" href="@CsvLink(a)" download="smartstatistik.csv" data-enhance-nav="false">CSV</a>
+                }
+            </div>
+            @if (!a.Gueltig)
+            {
+                <div class="vhs-alert vhs-warn" role="alert">
+                    @foreach (var f in a.Fehler)
+                    {
+                        <div>@f</div>
+                    }
+                </div>
+            }
+            else if (a.Ergebnis is { } e)
+            {
+                @if (e.Unterdrueckt > 0 || e.GesamtUnterdrueckt)
+                {
+                    <p class="vhs-small vhs-muted">@e.Unterdrueckt Zelle(n) mit weniger als @a.Mindestzellgroesse Personen unterdrückt (bei genau einer auch die nächstkleinere, damit sich nichts zurückrechnen lässt).</p>
+                }
+                var hoechst = e.Zellen.Where(z => z.Wert is not null).Select(z => Math.Abs(z.Wert!.Value)).DefaultIfEmpty(1).Max();
+                <table>
+                    <thead><tr>@foreach (var d in e.Dimensionen) { <th>@DimName(d)</th> }<th style="text-align:right">@a.Kennzahl?.Einheit</th>@if (antwortDarstellung == "Balken") { <th></th> }</tr></thead>
+                    <tbody>
+                        @foreach (var z in e.Zellen)
+                        {
+                            <tr>
+                                @foreach (var s in z.Schluessel) { <td>@s</td> }
+                                <td style="text-align:right">@(z.Unterdrueckt ? $"< {a.Mindestzellgroesse}" : Zahl(z.Wert))</td>
+                                @if (antwortDarstellung == "Balken")
+                                {
+                                    <td style="width:40%"><div class="vhs-balken" style="width:@(z.Wert is { } w && hoechst > 0 ? Math.Round(100 * Math.Abs(w) / hoechst, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "0")%"></div></td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot><tr><td colspan="@Math.Max(1, e.Dimensionen.Count)"><b>Summe</b></td><td style="text-align:right"><b>@(e.GesamtUnterdrueckt ? $"< {a.Mindestzellgroesse}" : Zahl(e.Gesamt))</b></td></tr></tfoot>
+                </table>
+            }
+        </section>
+    }
+
+    <section class="vhs-card">
+        <h2>Mit einer KI beschreiben</h2>
+        <p class="vhs-small vhs-muted">Den Katalog in eine KI Ihrer Wahl kopieren und die Frage stellen („Wie viele Teilnahmen hatte Fachbereich 5 je Monat?“). Die KI kennt
+            dadurch nur Kennzahlen und Dimensionen, keine Daten. Ihre Antwort (JSON) hier einfügen: VhsPerfekt prüft und rechnet.</p>
+        <textarea class="vhs-input vhs-mono" rows="6" readonly data-markieren aria-label="Katalog für die KI" style="width:100%">@katalogJson</textarea>
+        <textarea class="vhs-input vhs-mono" rows="5" @bind="kiJson" placeholder="Beschreibung der KI (JSON) einfügen" aria-label="Beschreibung der KI" style="width:100%;margin-top:8px"></textarea>
+        <div class="vhs-row" style="margin-top:8px">
+            <RadzenButton Text="Beschreibung übernehmen" Icon="input" ButtonStyle="ButtonStyle.Light" Click="KiUebernehmen" />
+        </div>
+    </section>
+
+    <section class="vhs-card">
+        <h2>Gespeicherte Statistiken</h2>
+        <div class="vhs-list">
+            @if (gespeichert.Count == 0)
+            {
+                <div class="vhs-muted">Noch keine gespeichert.</div>
+            }
+            @foreach (var s in gespeichert)
+            {
+                <div>
+                    <span class="vhs-grow"><b>@s.Titel</b> · @(katalog.FirstOrDefault(k => k.Schluessel == s.Kennzahl)?.Name ?? s.Kennzahl)
+                        <span class="vhs-small vhs-muted">@(s.Eigen ? (s.Geteilt ? " · geteilt" : " · eigene") : " · von anderen geteilt")</span></span>
+                    <RadzenButton Text="Öffnen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="() => OeffnenAsync(s.Id)" />
+                    @if (s.Eigen)
+                    {
+                        <RadzenButton Text="Löschen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="() => LoeschenAsync(s)" />
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<Kennzahlbeschreibung> katalog = [];
+    private IReadOnlyList<Smartstatistikzeile> gespeichert = [];
+    private string katalogJson = "";
+    private string? kennzahl, filterDimension, filterWerte, titel, kiJson;
+    private string darstellung = "Tabelle", antwortDarstellung = "Tabelle";
+    private bool geteilt;
+    private List<string> dimensionen = [];
+    private DateOnly von, bis;
+    private Statistikantwort? antwort;
+    private int k = 5;
+
+    private IReadOnlyList<Dimensionsbeschreibung> Erlaubte
+        => katalog.FirstOrDefault(x => x.Schluessel == kennzahl) is { } kz ? Smartkatalog.Dimensionen.Where(d => kz.Dimensionen.Contains(d.Schluessel)).ToList() : [];
+
+    private string FilterBeispiel => Smartkatalog.Dimensionen.FirstOrDefault(d => d.Schluessel == filterDimension)?.Werte is { } w ? string.Join(", ", w) : "z. B. 5 Fremdsprachen";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var heute = DateOnly.FromDateTime(DateTime.Today);
+        von = new DateOnly(heute.Year, 1, 1);
+        bis = new DateOnly(heute.Year, 12, 31);
+        (katalog, k) = await Vorgang.AusfuehrenAsync(async d =>
+        {
+            var dienst = d.GetRequiredService<SmartStatistikDienst>();
+            return (await dienst.KatalogAsync(), d.GetRequiredService<SmartStatistikOptionen>().Mindestzellgroesse);
+        });
+        katalogJson = Smartkatalog.AlsJson(katalog);
+        kennzahl = katalog.FirstOrDefault()?.Schluessel;
+        if (katalog.Count > 0)
+        {
+            await ListeAsync();
+        }
+    }
+
+    private async Task ListeAsync() => gespeichert = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<SmartStatistikDienst>().StatistikenAsync());
+
+    private void KennzahlGewechselt()
+    {
+        dimensionen = dimensionen.Where(d => Erlaubte.Any(e => e.Schluessel == d)).ToList();
+        if (filterDimension is not null && Erlaubte.All(e => e.Schluessel != filterDimension))
+        {
+            filterDimension = null;
+        }
+    }
+
+    private void Umschalten(string d, bool an)
+    {
+        dimensionen.Remove(d);
+        if (an)
+        {
+            dimensionen.Add(d);
+        }
+    }
+
+    private Statistikbeschreibung Beschreibung()
+    {
+        var filter = new Dictionary<string, IReadOnlyList<string>>();
+        if (!string.IsNullOrWhiteSpace(filterDimension) && !string.IsNullOrWhiteSpace(filterWerte))
+        {
+            filter[filterDimension] = filterWerte.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        }
+
+        return new Statistikbeschreibung(kennzahl ?? "", dimensionen.ToList(), filter, von, bis, darstellung);
+    }
+
+    private async Task AusfuehrenAsync() => await LaufAsync(false);
+
+    private async Task ProbelaufAsync() => await LaufAsync(true);
+
+    private async Task LaufAsync(bool probe)
+    {
+        var b = Beschreibung();
+        antwortDarstellung = darstellung;
+        antwort = await Vorgang.AusfuehrenAsync(d => probe ? d.GetRequiredService<SmartStatistikDienst>().ProbelaufAsync(b)
+            : d.GetRequiredService<SmartStatistikDienst>().AusfuehrenAsync(b));
+    }
+
+    private async Task SpeichernAsync()
+    {
+        try
+        {
+            var b = Beschreibung();
+            await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<SmartStatistikDienst>().SpeichernAsync(titel!, b, geteilt));
+            Hinweise.Notify(NotificationSeverity.Success, "Gespeichert", titel ?? "");
+            titel = null;
+            await ListeAsync();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            Hinweise.Notify(NotificationSeverity.Warning, "Nicht gespeichert", ex.Message);
+        }
+    }
+
+    private async Task OeffnenAsync(Guid id)
+    {
+        try
+        {
+            Uebernehmen(await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<SmartStatistikDienst>().BeschreibungAsync(id)));
+            await LaufAsync(false);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Hinweise.Notify(NotificationSeverity.Warning, "Nicht geöffnet", ex.Message);
+        }
+    }
+
+    private async Task LoeschenAsync(Smartstatistikzeile s)
+    {
+        if (await Dialoge.Confirm($"„{s.Titel}“ löschen? Die Läufe im Protokoll bleiben.", "Statistik löschen?", new ConfirmOptions { OkButtonText = "Löschen", CancelButtonText = "Abbrechen" }) != true)
+        {
+            return;
+        }
+
+        await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<SmartStatistikDienst>().LoeschenAsync(s.Id));
+        await ListeAsync();
+    }
+
+    private void KiUebernehmen()
+    {
+        try
+        {
+            Uebernehmen(SmartStatistikDienst.AusJson(kiJson ?? ""));
+            Hinweise.Notify(NotificationSeverity.Info, "Übernommen", "Jetzt „Probelauf“ oder „Ausführen“ wählen.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Hinweise.Notify(NotificationSeverity.Warning, "Nicht übernommen", ex.Message);
+        }
+    }
+
+    private void Uebernehmen(Statistikbeschreibung b)
+    {
+        kennzahl = b.Kennzahl;
+        dimensionen = b.Dimensionen.ToList();
+        (filterDimension, filterWerte) = b.Filter.Count > 0 ? (b.Filter.First().Key, string.Join(", ", b.Filter.First().Value)) : (null, null);
+        von = b.Von;
+        bis = b.Bis;
+        darstellung = b.Darstellung == "Balken" ? "Balken" : "Tabelle";
+    }
+
+    private static string DimName(string d) => Smartkatalog.Dimensionen.FirstOrDefault(x => x.Schluessel == d)?.Name ?? d;
+
+    private static string Zahl(decimal? w) => w?.ToString("#,##0.##", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) ?? "–";
+
+    private static string CsvLink(Statistikantwort a) => "data:text/csv;charset=utf-8," + Uri.EscapeDataString("﻿" + SmartStatistikDienst.Csv(a));
+}

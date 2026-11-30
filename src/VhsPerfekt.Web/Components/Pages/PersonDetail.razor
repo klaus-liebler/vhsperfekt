@@ -1,0 +1,946 @@
+@page "/personen/{Id:guid}"
+@using VhsPerfekt.Application.Personen
+@using VhsPerfekt.Application.Postausgang
+@using VhsPerfekt.Domain.Personen
+@using VhsPerfekt.Domain.Datenschutz
+@using VhsPerfekt.Application.Datenschutz
+@inject Vorgang Vorgang
+@inject TimeProvider Uhr
+@inject NotificationService Hinweise
+@inject NavigationManager Navigation
+
+<PageTitle>@(stand?.NameMitTitel ?? "Person") · VhsPerfekt</PageTitle>
+
+@if (antwortbrief is { } ab)
+{
+    <div class="vhs-alert vhs-info" id="antwortbrief" role="status">
+        <b>Antwortbrief zum Löschverlangen</b> – die Person hat keine E-Mail-Adresse.
+        <a download="antwort-loeschverlangen.pdf" href="@($"data:application/pdf;base64,{Convert.ToBase64String(ab)}")">PDF herunterladen</a>, drucken und per Post versenden.
+        <span class="vhs-small vhs-muted">Das Druckstück mit Anschrift wird nicht gespeichert; im Archiv steht nur der Text ohne Anschrift (mit Übersetzungs-QR).</span>
+    </div>
+}
+
+
+@if (person is null || stand is null)
+{
+    <h1>Person nicht gefunden</h1>
+    <NaechsteSchritte Schritte="@([new NaechsterSchritt("Zur Personenliste", "personen", Hauptschritt: true)])" />
+    return;
+}
+
+@if (person.Datenschutz == Datenschutzstatus.Gesperrt && !sperrzugriff)
+{
+    <h1>Gesperrter Datensatz</h1>
+    <div class="vhs-alert vhs-warn" role="alert">
+        Die Daten dieser Person sind nach Art. 18 DSGVO gesperrt (Aufbewahrungsfrist bis @person.GesperrtBis?.ToString("dd.MM.yyyy")).
+        Einsehen dürfen sie nur Buchhaltung und Integrationskurs-Team; jeder Zugriff wird protokolliert. Ihre Rolle: @rolle?.Anzeigename().
+    </div>
+    <NaechsteSchritte Schritte="@([new NaechsterSchritt("Zur Personenliste", "personen", Hauptschritt: true)])" />
+    return;
+}
+
+@if (person.IstAnonymisiert)
+{
+    <div class="vhs-alert vhs-info">Dieser Datensatz wurde am @person.AnonymisiertAm?.ToLocalTime().ToString("dd.MM.yyyy") anonymisiert. Erhalten sind nur Rollen und Statistikmerkmale (Geburtsjahre @(person.AnonymisiertGeburtskohorte ?? "unbekannt"), @person.AnonymisiertGebiet), damit alte Kurse und Statistiken stimmen.</div>
+}
+else if (person.Datenschutz == Datenschutzstatus.Gesperrt)
+{
+    <div class="vhs-alert vhs-warn">Gesperrt bis @person.GesperrtBis?.ToString("dd.MM.yyyy") – Ihr Zugriff wurde protokolliert. Grund: @person.Sperrgrund</div>
+}
+else if (person.Datenschutz == Datenschutzstatus.Archiviert)
+{
+    <div class="vhs-alert vhs-info">Archiviert am @person.ArchiviertAm?.ToLocalTime().ToString("dd.MM.yyyy"): in Listen ausgeblendet. Zum Weiterarbeiten unten im Bereich „Datenschutz“ reaktivieren.</div>
+}
+
+@if (person.ZusammengefuehrtIn is { } zielId)
+{
+    <div class="vhs-alert vhs-warn" role="alert">
+        Dieser Datensatz ist eine <b>zusammengeführte Dublette</b>. Er bleibt mit seiner Historie erhalten, gepflegt wird aber
+        <a href="@($"personen/{zielId}")">der zusammengeführte Datensatz</a>.
+    </div>
+}
+else if (dubletten.Count > 0)
+{
+    <div class="vhs-alert vhs-warn" role="alert">
+        <b>Mögliche Dublette:</b>
+        @foreach (var k in dubletten)
+        {
+            <span> <a href="@($"personen/dubletten?a={Id}&b={k.Id}")">@k.Anzeigename vergleichen</a> (@k.Grund)</span>
+        }
+    </div>
+}
+
+<ZurueckZurListe Liste="personen" />
+<div class="vhs-head">
+    <div>
+        <h1>@stand.NameMitTitel</h1>
+        <p class="vhs-sub">@PersonMerkmal.RollenAnzeige(stand.Rollen) · @PersonenstatusAnzeige.Text(person.Status) · Korrespondenz auf @Sprachen.Name(stand.Sprache ?? "de")@(person.Fachbereiche.Count > 0 ? $" · FB {string.Join(", ", person.Fachbereiche)}" : "")</p>
+    </div>
+    <div class="vhs-row">
+        <RadzenButton Text="Datenhistorie" Icon="history" ButtonStyle="ButtonStyle.Light"
+                      Click="@(() => Navigation.NavigateTo($"personen/{Id}/historie"))" />
+        <BegruendeterButton Text="Testmail" Icon="mail" ButtonStyle="ButtonStyle.Light"
+                            Freigabe="@MailFreigabe" Click="TestmailAsync" />
+        <BegruendeterButton Text="Bescheinigung drucken" Icon="print" ButtonStyle="ButtonStyle.Light"
+                            Freigabe="@(Freigabe.NurFuer(rolle, VhsPerfekt.Application.Dokumente.DokumentDienst.AusstellRollen).Und(() => belegungen.Count == 0 ? Freigabe.Nein("Die Person hat keine Kursanmeldungen; Bescheinigungen gibt es je Belegung.") : Freigabe.Ja))"
+                            Click="@(() => Navigation.NavigateTo($"personen/{Id}#anmeldungen"))" />
+    </div>
+</div>
+
+<section class="vhs-card">
+    <div class="vhs-head">
+        <h2>Stammdaten</h2>
+        <span class="vhs-small vhs-muted">Stand heute · <span class="vhs-why" tabindex="0"
+            data-why="Die ID vergibt das System; sie ändert sich nie. Der Erfassungszeitpunkt ist Teil der Nachvollziehbarkeit.">angelegt
+            @person.AngelegtAm.ToLocalTime().ToString("dd.MM.yyyy") · ID @person.Id.ToString()[..8]…</span></span>
+    </div>
+    <StammdatenKompakt Stand="@stand" PersonId="@Id" Widerrufen="@VollmachtWiderrufenAsync" />
+</section>
+
+<section class="vhs-card" id="rollen" aria-labelledby="h-rollen">
+    <div class="vhs-head"><h2 id="h-rollen">Rollen</h2>
+        <span class="vhs-small vhs-muted">additiv und zeitlich gültig; Wechsel stehen in der <a href="@($"personen/{Id}/historie?art=Rollen")">Datenhistorie</a></span></div>
+    <div class="vhs-list">
+        @foreach (var r in new[] { Personenrolle.Teilnehmende, Personenrolle.Dozierende, Personenrolle.Mitarbeitende })
+        {
+            var hat = stand.Rollen.HasFlag(r);
+            var pflegbar = VhsPerfekt.Application.Personen.PersonenrollenDienst.Pflegbar.Contains(r);
+            <div>
+                <span class="vhs-grow"><b>@PersonMerkmal.RollenAnzeige(r)</b>
+                    @if (r == Personenrolle.Mitarbeitende) { <br /><span class="vhs-small vhs-muted">entsteht über ein Benutzerkonto (Einstellungen → Benutzer)</span> }
+                </span>
+                <StatusPille Stil="@(hat ? "gut" : "neutral")">@(hat ? "aktiv" : "–")</StatusPille>
+                @if (pflegbar)
+                {
+                    <BegruendeterButton Text="@(hat ? "Rolle beenden …" : "Rolle hinzufügen …")" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light"
+                                        Freigabe="@RollenRecht" Click="@(() => RolleOeffnenAsync(r, !hat))" />
+                }
+            </div>
+            @if (rRolle == r)
+            {
+                <div class="vhs-einschub">
+                    <div class="vhs-fields">
+                        <RadzenFormField Text="@(rHinzu ? "gilt ab" : "letzter Tag mit der Rolle")" Variant="Variant.Outlined">
+                            <RadzenDatePicker TValue="DateOnly" @bind-Value="rDatum" @bind-Value:after="SperreAsync" DateFormat="dd.MM.yyyy" />
+                        </RadzenFormField>
+                        <RadzenFormField Text="Grund *" Variant="Variant.Outlined" Style="min-width:320px">
+                            <RadzenTextBox @bind-Value="rGrund" Placeholder="@(rHinzu ? "z. B. leitet ab Frühjahr den Englischkurs" : "z. B. Tätigkeit beendet")" />
+                        </RadzenFormField>
+                    </div>
+                    <div class="vhs-row">
+                        <BegruendeterButton Text="@(rHinzu ? "Hinzufügen" : "Beenden")" Icon="@(rHinzu ? "add" : "event_busy")" Freigabe="@RollenFreigabe" Click="RolleSpeichernAsync" />
+                        <RadzenButton Text="Abbrechen" ButtonStyle="ButtonStyle.Light" Click="@(() => rRolle = null)" />
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+@if (stand.Rollen.HasFlag(Personenrolle.Dozierende) || stand.Qualifikationen is { Count: > 0 } || stand.Beschaeftigung is not null)
+{
+    var heuteQ = DateOnly.FromDateTime(Uhr.GetLocalNow().Date);
+    <section class="vhs-card" id="qualifikationen">
+        <div class="vhs-head">
+            <h2>Qualifikationen</h2>
+            <span class="vhs-small vhs-muted">Beschäftigung: <b>@(stand.Beschaeftigung is { } ba ? $"{BeschaeftigungAnzeige.Text(ba)} ({BeschaeftigungAnzeige.Erklaerung(ba)})" : "nicht erfasst")</b> · Verlauf in der <a href="@($"personen/{Id}/historie")">Datenhistorie</a></span>
+        </div>
+        @if (stand.Qualifikationen is not { Count: > 0 })
+        {
+            <p class="vhs-muted">Keine gültigen Qualifikationen erfasst.</p>
+        }
+        else
+        {
+            <div class="vhs-list">
+                @foreach (var q in stand.Qualifikationen.OrderBy(q => q.Bezeichnung))
+                {
+                    var merkmal = personenmerkmale.FirstOrDefault(m => m.Schluessel == q.Schluessel);
+                    var bald = q.GueltigBisEinschliesslich is { } b && b <= heuteQ.AddDays(merkmal?.VorlaufTage ?? 60);
+                    <div>
+                        <span class="vhs-grow"><b>@q.Bezeichnung</b>@(q.WertText is null ? "" : $" · {q.WertText}")@(merkmal?.Gesetzlich == true ? " · gesetzlich" : "")
+                            <br /><span class="vhs-small vhs-muted">@(q.Nachweis is null ? "Nachweis fehlt" : $"Nachweis: {q.Nachweis}")@(q.AusstellendeStelle is null ? "" : $" · {q.AusstellendeStelle}") · gültig ab @q.GueltigVon.ToString("dd.MM.yyyy")</span>
+                        </span>
+                        @if (q.GueltigBisEinschliesslich is { } bis)
+                        {
+                            <StatusPille Stil="@(bald ? "warn" : "neutral")">bis @bis.ToString("dd.MM.yyyy")@(bald ? $" · noch {bis.DayNumber - heuteQ.DayNumber} Tage" : "")</StatusPille>
+                        }
+                        else
+                        {
+                            <StatusPille Stil="gut">unbefristet</StatusPille>
+                        }
+                        @if (q.Nachweis is null && merkmal?.NachweisPflicht == true) { <StatusPille Stil="krit">Nachweis fehlt</StatusPille> }
+                    </div>
+                }
+            </div>
+        }
+        <details>
+            <summary class="vhs-small">Qualifikation eintragen oder erneuern</summary>
+            <div class="vhs-fields" style="margin-top:8px">
+                <RadzenFormField Text="Merkmal" Variant="Variant.Outlined"><RadzenDropDown TValue="string" @bind-Value="qSchluessel" @bind-Value:after="@(() => qWert = null)" Data="@personenmerkmale" TextProperty="Name" ValueProperty="Schluessel" /></RadzenFormField>
+                @if (personenmerkmale.FirstOrDefault(m => m.Schluessel == qSchluessel) is { Typ: not VhsPerfekt.Domain.Programm.Merkmalstyp.JaNein } qm)
+                {
+                    @* Eingabe passend zum Werttyp: Auswahl (auch mehrfach, z. B. Sprachen), Ganzzahl, Text *@
+                    <MerkmalWertEingabe Merkmal="@qm" @bind-Wert="qWert" />
+                }
+                <RadzenFormField Text="Nachweis (Dokument, Aktenzeichen)" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="qNachweis" /></RadzenFormField>
+                <RadzenFormField Text="Ausstellende Stelle" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="qStelle" /></RadzenFormField>
+                <RadzenFormField Text="Gültig ab" Variant="Variant.Outlined"><RadzenDatePicker TValue="DateOnly?" @bind-Value="qAb" DateFormat="dd.MM.yyyy" /></RadzenFormField>
+                <RadzenFormField Text="Gültig bis (leer = unbefristet)" Variant="Variant.Outlined"><RadzenDatePicker TValue="DateOnly?" @bind-Value="qBis" DateFormat="dd.MM.yyyy" /></RadzenFormField>
+            </div>
+            <BegruendeterButton Text="Qualifikation speichern" Icon="verified" Size="ButtonSize.Small" Click="QualifikationAsync" Freigabe="@QualifikationFreigabe" />
+        </details>
+        <details>
+            <summary class="vhs-small">Beschäftigungsart ändern (ab Datum)</summary>
+            <div class="vhs-fields" style="margin-top:8px">
+                <RadzenFormField Text="Beschäftigungsart" Variant="Variant.Outlined">
+                    <RadzenDropDown TValue="Beschaeftigungsart" @bind-Value="bArt" Data="@(Enum.GetValues<Beschaeftigungsart>())">
+                        <Template Context="x">@BeschaeftigungAnzeige.Text((Beschaeftigungsart)x)</Template>
+                        <ValueTemplate Context="x">@BeschaeftigungAnzeige.Text((Beschaeftigungsart)x)</ValueTemplate>
+                    </RadzenDropDown>
+                </RadzenFormField>
+                <RadzenFormField Text="Gilt ab" Variant="Variant.Outlined"><RadzenDatePicker TValue="DateOnly?" @bind-Value="bAb" DateFormat="dd.MM.yyyy" /></RadzenFormField>
+                <RadzenFormField Text="Grund (z. B. Arbeitsvertrag vom …)" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="bGrund" /></RadzenFormField>
+            </div>
+            <p class="vhs-small vhs-muted">Frühere Einsätze und Abrechnungen behalten die damalige Beschäftigungsart.</p>
+            <BegruendeterButton Text="Beschäftigungsart speichern" Icon="work" Size="ButtonSize.Small" Click="BeschaeftigungAsync"
+                                Freigabe="@(Schreibschutz.Und(() => Freigabe.NurFuer(rolle, VhsPerfekt.Application.Programm.QualifikationsDienst.PflegeRollen)).Und(() => bAb is null || string.IsNullOrWhiteSpace(bGrund) ? Freigabe.Nein("Bitte Datum und Grund angeben.") : Freigabe.Ja))" />
+        </details>
+    </section>
+}
+
+<section class="vhs-card" id="anmeldungen">
+    <div class="vhs-head">
+        <h2>Kurse und Anmeldungen</h2>
+        <BegruendeterButton Text="Neue Anmeldung" Icon="add" Size="ButtonSize.Small" Click="@(() => Navigation.NavigateTo($"anmeldung?person={Id}"))"
+                            Freigabe="@(Schreibschutz.Und(() => Freigabe.NurFuer(rolle, VhsPerfekt.Application.Anmeldung.AnmeldungDienst.BuchungsRollen)))" />
+    </div>
+    @if (belegungen.Count == 0)
+    {
+        <p class="vhs-muted">Noch keine Anmeldungen.</p>
+    }
+    else
+    {
+        <div class="vhs-list">
+            @foreach (var pb in belegungen)
+            {
+                var bl = pb.Belegung;
+                <div>
+                    <span class="vhs-grow"><a href="@Ruecksprung.Detail($"belegungen/{bl.Id}", Ruecksprung.Aktuell(Navigation))"><b>@bl.Kursnummer</b> @pb.Kurstitel</a>
+                        <br /><span class="vhs-small vhs-muted">@(pb.Beginn is { } bg ? $"ab {bg:dd.MM.yyyy}" : "") · gebucht @bl.GebuchtAm.ToLocalTime().ToString("dd.MM.yyyy") (@VhsPerfekt.Domain.Anmeldung.BelegungAnzeige.Weg(bl.Weg)) · @bl.Entgelt@(bl.IstKontingent && bl.KontingentAnzahl is not null ? $" · Kontingent: {bl.Kontingent.Verbleibend} von {bl.Kontingent.Anzahl} übrig" : "")</span>
+                    </span>
+                    @if (pb.KursAbgesagt && bl.Offen) { <StatusPille Stil="krit">Kurs abgesagt</StatusPille> }
+                    @if (bl.Status == VhsPerfekt.Domain.Anmeldung.Belegungsstatus.Angemeldet)
+                    {
+                        <BegruendeterButton Text="Bescheinigung" Icon="print" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light"
+                                            Freigabe="@(Freigabe.NurFuer(rolle, VhsPerfekt.Application.Dokumente.DokumentDienst.AusstellRollen))"
+                                            Click="@(() => BescheinigungAsync(bl.Id))" />
+                    }
+                    <StatusPille Stil="@(bl.Status == VhsPerfekt.Domain.Anmeldung.Belegungsstatus.Angemeldet ? "gut" : bl.Offen ? "warn" : "neutral")">@VhsPerfekt.Domain.Anmeldung.BelegungAnzeige.Status(bl.Status)</StatusPille>
+                </div>
+            }
+        </div>
+    }
+    @if (ermaessigungen.Count > 0)
+    {
+        <p class="vhs-small">Ermäßigungen: @string.Join("; ", ermaessigungen.Select(e => $"{e.Art} ({e.GueltigVon:dd.MM.yyyy}–{e.GueltigBis:dd.MM.yyyy}, Nachweis: {e.Nachweis})"))</p>
+    }
+</section>
+
+<VhsPerfekt.Web.Components.Finanzen.PersonFinanzen @key="@Id" PersonId="@Id" Dozierend="@(stand.Rollen.HasFlag(Personenrolle.Dozierende) || stand.Beschaeftigung is not null)" Name="@stand.NameMitTitel" />
+
+<section class="vhs-card" id="dokumente">
+    <div class="vhs-head">
+        <h2>Dokumente</h2>
+        <div class="vhs-row">
+            <BegruendeterButton Text="Teilnehmerausweis drucken" Icon="badge" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="AusweisAsync"
+                                Freigabe="@(Schreibschutz.Und(() => Freigabe.NurFuer(rolle, VhsPerfekt.Application.Dokumente.DokumentDienst.AusstellRollen)))" />
+        </div>
+    </div>
+    <p class="vhs-small vhs-muted" style="margin-top:-6px">Archiv: Jedes Dokument ist mit PDF, eingefrorenem Datenstand und SHA-256-Prüfsumme gespeichert. Ein Nachdruck liefert immer das Original.</p>
+    @if (dokumente.Count == 0)
+    {
+        <p class="vhs-muted">Noch keine Dokumente.</p>
+    }
+    else
+    {
+        <div class="vhs-list">
+            @foreach (var dok in dokumente)
+            {
+                <div>
+                    <span class="vhs-grow"><b>@dok.Titel</b><br />
+                        <span class="vhs-small vhs-muted">@dok.ErstelltAm.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @dok.ErstelltVon@(dok.IstAnonymisiert ? " · Inhalt gelöscht (anonymisiert)" : $" · SHA-256 {dok.Sha256[..16]}…")@(dok.NeuausstellungGrund is { } g ? $" · Neuausstellung: {g}" : "")</span>
+                    </span>
+                    @if (dok.ErsetztDurch is not null) { <StatusPille Stil="neutral">ersetzt</StatusPille> }
+                    @if (dok.BelegungId is { } bid) { <a class="vhs-small" href="@($"belegungen/{bid}")">Belegung</a> }
+                    @if (dok.ErsetztDurch is null && !dok.IstAnonymisiert && dok.Art is VhsPerfekt.Domain.Dokumente.Dokumentart.Teilnahmebescheinigung or VhsPerfekt.Domain.Dokumente.Dokumentart.Bildungsurlaub)
+                    {
+                        <BegruendeterButton Text="Neu ausstellen" Icon="autorenew" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => NeuAusstellenAsync(dok.Id))"
+                                            Freigabe="@(Freigabe.NurFuer(rolle, VhsPerfekt.Application.Dokumente.DokumentDienst.NeuausstellRollen))" />
+                    }
+                    <BegruendeterButton Text="Nachdruck" Icon="print" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Navigation.NavigateTo($"dokumente/{dok.Id}.pdf", true))"
+                                        Freigabe="@(dok.IstAnonymisiert ? Freigabe.Nein("Der Inhalt wurde bei der Anonymisierung gelöscht.") : rolle is null or Rolle.Dozierende ? Freigabe.Nein("Archivdokumente drucken Verwaltung und Leitung.") : Freigabe.Ja)" />
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<details class="vhs-card">
+    <summary><b>Einwilligung ändern</b> <span class="vhs-small vhs-muted">– je Kanal und Zweck, mit Nachweis; die bisherige bleibt in der Historie</span></summary>
+    <div class="vhs-fields">
+        <RadzenFormField Text="Kanal" Variant="Variant.Outlined">
+            <RadzenDropDown TValue="Kontaktkanal" @bind-Value="ewKanal" Data="@(Enum.GetValues<Kontaktkanal>())" />
+        </RadzenFormField>
+        <RadzenFormField Text="Zweck" Variant="Variant.Outlined">
+            <RadzenDropDown TValue="Kontaktzweck" @bind-Value="ewZweck" Data="@(Enum.GetValues<Kontaktzweck>())" />
+        </RadzenFormField>
+        <RadzenFormField Text="Gültig ab" Variant="Variant.Outlined">
+            <RadzenDatePicker TValue="DateOnly?" @bind-Value="ewAb" DateFormat="dd.MM.yyyy" />
+        </RadzenFormField>
+        <RadzenFormField Text="Nachweis *" Variant="Variant.Outlined">
+            <RadzenTextBox @bind-Value="ewNachweis" Placeholder="z. B. Anmeldeformular vom …, telefonisch" />
+        </RadzenFormField>
+    </div>
+    <div class="vhs-row">
+        <label><RadzenSwitch @bind-Value="ewErteilt" /> Einwilligung erteilt</label>
+        <BegruendeterButton Text="Einwilligung speichern" Icon="save" Click="EinwilligungSpeichernAsync"
+                            Freigabe="@(string.IsNullOrWhiteSpace(ewNachweis) || ewAb is null ? Freigabe.Nein("Bitte Datum und Nachweis angeben (DSGVO: Einwilligungen müssen nachweisbar sein).") : Freigabe.Ja)" />
+    </div>
+</details>
+
+<details class="vhs-card">
+    <summary><b>Buchungsvollmacht erteilen</b> <span class="vhs-small vhs-muted">– eine andere Person oder eine Organisation darf diese Person anmelden</span></summary>
+    <RadzenRadioButtonList TValue="Bevollmaechtigtenart" @bind-Value="vmArt" Orientation="Orientation.Horizontal">
+        <Items>
+            <RadzenRadioButtonListItem Text="Person (z. B. Elternteil, Betreuung)" Value="Bevollmaechtigtenart.Person" />
+            <RadzenRadioButtonListItem Text="Organisation (z. B. Arbeitgeber, Jobcenter)" Value="Bevollmaechtigtenart.Organisation" />
+        </Items>
+    </RadzenRadioButtonList>
+    @if (vmArt == Bevollmaechtigtenart.Person)
+    {
+        <RadzenFormField Text="Bevollmächtigte Person suchen" Variant="Variant.Outlined" Style="width:100%">
+            <RadzenTextBox @bind-Value="vmSuche" @bind-Value:after="VollmachtSucheAsync" Placeholder="Name eingeben, Enter" />
+        </RadzenFormField>
+        <div class="vhs-row">
+            @foreach (var t in vmTreffer)
+            {
+                <button class="vhs-chip @(vmPersonId == t.Id ? "on" : "")" @onclick="@(() => { vmPersonId = t.Id; vmPersonName = t.Anzeigename; })">
+                    @t.Anzeigename @(t.Geburtsdatum is { } g ? $"({g:dd.MM.yyyy})" : "")
+                </button>
+            }
+        </div>
+    }
+    else
+    {
+        <RadzenFormField Text="Organisation" Variant="Variant.Outlined" Style="width:100%">
+            <RadzenDropDown TValue="Guid?" @bind-Value="vmOrganisationId" Data="@organisationen" TextProperty="Name" ValueProperty="Id" AllowClear="true" />
+        </RadzenFormField>
+    }
+    <div class="vhs-fields">
+        <RadzenFormField Text="Gültig ab *" Variant="Variant.Outlined"><RadzenDatePicker TValue="DateOnly?" @bind-Value="vmVon" DateFormat="dd.MM.yyyy" /></RadzenFormField>
+        <RadzenFormField Text="Gültig bis einschließlich" Variant="Variant.Outlined"><RadzenDatePicker TValue="DateOnly?" @bind-Value="vmBis" DateFormat="dd.MM.yyyy" /></RadzenFormField>
+        <RadzenFormField Text="Nachweis *" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="vmNachweis" Placeholder="z. B. Sorgerecht (Geburtsurkunde), Betreuerausweis" /></RadzenFormField>
+    </div>
+    <div class="vhs-row">
+        <BegruendeterButton Text="Vollmacht erteilen" Icon="how_to_reg" Click="VollmachtErteilenAsync" Freigabe="@VollmachtFreigabe" />
+    </div>
+</details>
+
+<details class="vhs-card" id="stammdaten-aendern" open="@nameOffen">
+    <summary><b>Stammdaten ändern</b> <span class="vhs-small vhs-muted">– nichts wird überschrieben: ältere Dokumente und Auswertungen behalten den damals gültigen Stand</span></summary>
+    <RadzenRadioButtonList TValue="bool" @bind-Value="istKorrektur" Orientation="Orientation.Vertical">
+        <Items>
+            <RadzenRadioButtonListItem Text="Änderung ab einem Datum (z. B. Heirat, Umzug): bis dahin gilt der bisherige Stand" Value="false" />
+            <RadzenRadioButtonListItem Text="Korrektur (Tippfehler): war schon immer so, die betroffene Version wird berichtigt" Value="true" />
+        </Items>
+    </RadzenRadioButtonList>
+    <h3>Person</h3>
+    <div class="vhs-fields">
+        <RadzenFormField Text="Anrede" Variant="Variant.Outlined"><RadzenDropDown TValue="string" @bind-Value="sdAnrede" Data="@VhsPerfekt.Application.Personen.Stammdatenaenderung.Anreden" AllowClear="true" /></RadzenFormField>
+        <RadzenFormField Text="Titel" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="sdTitel" Placeholder="z. B. Dr." /></RadzenFormField>
+        <RadzenFormField Text="@(sdNurEinName ? "Vorname (keiner)" : "Vorname *")" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="neuVorname" Disabled="@sdNurEinName" /></RadzenFormField>
+        <RadzenFormField Text="Vorsatz" Variant="Variant.Outlined" Style="max-width:8em"><RadzenTextBox @bind-Value="sdVorsatz" Placeholder="z. B. von" /></RadzenFormField>
+        <RadzenFormField Text="Namenszusatz" Variant="Variant.Outlined" Style="max-width:8em"><RadzenTextBox @bind-Value="sdNamenszusatz" Placeholder="z. B. jun." /></RadzenFormField>
+        <label class="vhs-small" style="align-self:center" title="Der einzige Name laut Ausweis steht im Feld Nachname.">
+            <input type="checkbox" @bind="sdNurEinName" @bind:after="@(() => { if (sdNurEinName) { neuVorname = null; } })" /> Nur ein Name laut Ausweis
+        </label>
+        <RadzenFormField Text="Nachname *" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="neuNachname" /></RadzenFormField>
+        <RadzenFormField Text="Geburtsname" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="sdGeburtsname" /></RadzenFormField>
+        <RadzenFormField Text="Geburtsdatum" Variant="Variant.Outlined">
+            <span class="vhs-why" tabindex="0" data-why="Das Geburtsdatum ändert sich nicht – eine Änderung wird immer als Korrektur gespeichert.">
+                <RadzenDatePicker TValue="DateOnly?" @bind-Value="sdGeburtsdatum" DateFormat="dd.MM.yyyy" />
+            </span>
+        </RadzenFormField>
+        <RadzenFormField Text="Geschlecht" Variant="Variant.Outlined"><RadzenDropDown TValue="string" @bind-Value="sdGeschlecht" Data="@VhsPerfekt.Application.Personen.Stammdatenaenderung.Geschlechter" AllowClear="true" /></RadzenFormField>
+        <RadzenFormField Text="Sprache für Post" Variant="Variant.Outlined"><RadzenDropDown TValue="string" @bind-Value="sdSprache" Data="@Sprachen.Alle" TextProperty="Name" ValueProperty="Code" /></RadzenFormField>
+    </div>
+    <h3>Anschrift und Kontakt</h3>
+    <div class="vhs-fields">
+        <RadzenFormField Text="Adresszusatz" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="sdZusatz" Placeholder="z. B. c/o" /></RadzenFormField>
+        <RadzenFormField Text="Straße und Hausnummer" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="sdStrasse" /></RadzenFormField>
+        <RadzenFormField Text="PLZ" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="sdPlz" Style="width:90px" /></RadzenFormField>
+        <RadzenFormField Text="Ort" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="sdOrt" /></RadzenFormField>
+        <RadzenFormField Text="Telefon (bevorzugt)" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="sdTelefon" /></RadzenFormField>
+        <RadzenFormField Text="E-Mail (bevorzugt)" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="sdEMail" /></RadzenFormField>
+    </div>
+    <p class="vhs-small vhs-muted">Weitere Adressen, Rufnummern und Einwilligungen stehen oben bei den Stammdaten (mit Verlauf); Vollmachten und Einwilligungen haben eigene Abschnitte.</p>
+    <div class="vhs-fields">
+        <RadzenFormField Text="@(istKorrektur ? "Betroffene Version gültig am *" : "Gültig ab *")" Variant="Variant.Outlined">
+            <RadzenDatePicker TValue="DateOnly?" @bind-Value="aenderungsdatum" DateFormat="dd.MM.yyyy" />
+        </RadzenFormField>
+        <RadzenFormField Text="Grund / Nachweis *" Variant="Variant.Outlined" Style="min-width:320px">
+            <RadzenTextBox @bind-Value="grund" Placeholder="z. B. Heirat, Nachweis: Heiratsurkunde" />
+        </RadzenFormField>
+    </div>
+    @if (fehler is not null)
+    {
+        <div class="vhs-alert vhs-crit" role="alert">@fehler</div>
+    }
+    <div class="vhs-row">
+        <BegruendeterButton Text="@(istKorrektur ? "Korrektur speichern" : "Änderung speichern")" Icon="save"
+                            Freigabe="@AenderungFreigabe" Click="StammdatenSpeichernAsync" IsBusy="@speichert" />
+        <RadzenButton Text="Zurücksetzen" ButtonStyle="ButtonStyle.Light" Click="@(() => StammdatenVorbelegen(true))" />
+    </div>
+</details>
+
+<details class="vhs-card" open="@dsOffen">
+    <summary><b>Datenschutz</b> <span class="vhs-small vhs-muted">– Status @DatenschutzAnzeige.Text(person.Datenschutz) · Auskunft, Check-in-Zugänge, Archivieren, Löschverlangen</span></summary>
+    <div>
+        <b class="vhs-small">Check-in-Zugänge</b> <span class="vhs-small vhs-muted">(persönlicher Link aus der Bestätigungsmail, gemerkte Geräte, Teilnehmerausweise; gespeichert ist nur ein Hash)</span>
+        @if (zugaenge.Count == 0)
+        {
+            <p class="vhs-small vhs-muted" style="margin:4px 0">Keine.</p>
+        }
+        else
+        {
+            <div class="vhs-list">
+                @foreach (var z in zugaenge)
+                {
+                    <div>
+                        <span class="vhs-grow vhs-small">@VhsPerfekt.Domain.Durchfuehrung.TokenAnzeige.Art(z.Art) · erstellt @z.ErstelltAm.ToLocalTime().ToString("dd.MM.yyyy")@(z.ZuletztGenutzt is { } g ? $" · zuletzt genutzt {g.ToLocalTime():dd.MM.yyyy HH:mm}" : "")</span>
+                        @if (z.Gueltig)
+                        {
+                            <BegruendeterButton Text="Sperren" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Freigabe="@VerwaltenFreigabe" Click="@(() => ZugangSperrenAsync(z.Id))"
+                                                Rueckfrage="Dieser Zugang wird gesperrt; der Link bzw. das Gerät funktioniert danach nicht mehr." />
+                        }
+                        else
+                        {
+                            <StatusPille Stil="neutral">gesperrt @z.WiderrufenAm?.ToLocalTime().ToString("dd.MM.yyyy")</StatusPille>
+                        }
+                    </div>
+                }
+            </div>
+            <BegruendeterButton Text="Alle Zugänge sperren" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="AlleZugaengeSperrenAsync"
+                                Rueckfrage="Alle Zugänge dieser Person werden gesperrt (Portal-Links, Kalender-Abos, Geräte)."
+                                Freigabe="@(VerwaltenFreigabe.Und(() => zugaenge.Any(z => z.Gueltig) ? Freigabe.Ja : Freigabe.Nein("Es gibt keine gültigen Zugänge.")))" />
+        }
+    </div>
+    <div class="vhs-row">
+        @if (AuskunftFreigabe.Erlaubt)
+        {
+            <a class="rz-button rz-button-sm rz-variant-filled rz-light rz-shade-default" href="@($"personen/{Id}/auskunft.pdf")" download><span class="rz-button-box"><span class="rz-button-text">Auskunft Art. 15 (PDF)</span></span></a>
+            <a class="rz-button rz-button-sm rz-variant-filled rz-light rz-shade-default" href="@($"personen/{Id}/auskunft.json")" download><span class="rz-button-box"><span class="rz-button-text">Auskunft (JSON)</span></span></a>
+        }
+        else
+        {
+            <BegruendeterButton Text="Auskunft Art. 15" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Freigabe="@AuskunftFreigabe" />
+        }
+        @if (person.Datenschutz == Datenschutzstatus.Aktiv)
+        {
+            <BegruendeterButton Text="Archivieren" Icon="inventory_2" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Freigabe="@VerwaltenFreigabe" Click="ArchivierenAsync" />
+        }
+        else if (!person.IstAnonymisiert)
+        {
+            <BegruendeterButton Text="Reaktivieren" Icon="unarchive" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Freigabe="@VerwaltenFreigabe" Click="ReaktivierenAsync" />
+        }
+        <BegruendeterButton Text="Löschverlangen prüfen" Icon="delete_sweep" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light"
+                            Freigabe="@(person.IstAnonymisiert ? Freigabe.Nein("Die Person ist bereits anonymisiert.") : VerwaltenFreigabe)" Click="LoeschpruefungAsync" />
+    </div>
+    @if (pruefung is { } pr)
+    {
+        <div class="vhs-alert @(pr.Entscheidung.Aktion == Loeschaktion.Anonymisieren ? "vhs-info" : "vhs-warn")">
+            @if (pr.Entscheidung.Aktion == Loeschaktion.Anonymisieren)
+            {
+                <b>Keine Aufbewahrungspflicht:</b> <span>Die Person wird vollständig anonymisiert (Platzhalter, alle Versionen, Kontaktdaten, Postausgang, Suchindex).</span>
+            }
+            else
+            {
+                <b>Aufbewahrungspflicht bis @pr.Entscheidung.GesperrtBis?.ToString("dd.MM.yyyy"):</b>
+                <span>Telefon, E-Mail, Vollmachten und Einwilligungsnachweise werden sofort gelöscht, der Rest wird gesperrt.</span>
+                <ul class="vhs-kompakt">@foreach (var g in pr.Entscheidung.Gruende) { <li>@g</li> }</ul>
+            }
+            @(person.EMail is null ? "Es ist keine E-Mail-Adresse hinterlegt; das Antwortschreiben bitte per Post." : "Ein Antwortschreiben geht in den Postausgang.")
+        </div>
+        <BegruendeterButton Text="Löschverlangen jetzt ausführen" Icon="delete_forever" ButtonStyle="ButtonStyle.Danger" Freigabe="@VerwaltenFreigabe"
+                            Click="LoeschverlangenAsync" IsBusy="@speichert" />
+    }
+</details>
+
+<NaechsteSchritte Schritte="@folgeschritte" />
+
+@code {
+    private bool sperrzugriff, dsOffen;
+    private IReadOnlyList<VhsPerfekt.Application.Anmeldung.PersonBelegung> belegungen = [];
+    private IReadOnlyList<VhsPerfekt.Domain.Anmeldung.Ermaessigung> ermaessigungen = [];
+    private IReadOnlyList<VhsPerfekt.Domain.Programm.Merkmal> personenmerkmale = [];
+    private IReadOnlyList<VhsPerfekt.Domain.Dokumente.Dokument> dokumente = [];
+    private IReadOnlyList<VhsPerfekt.Domain.Durchfuehrung.Zugangstoken> zugaenge = [];
+
+    private async Task ZugangSperrenAsync(Guid tokenId)
+    {
+        await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<VhsPerfekt.Application.Durchfuehrung.CheckinZugang>().WiderrufenAsync(tokenId, "auf Wunsch / Gerät verloren"));
+        Hinweise.Notify(NotificationSeverity.Info, "Gesperrt", "Der Zugang ist gesperrt und protokolliert.");
+        await LadenAsync();
+    }
+
+    private async Task AlleZugaengeSperrenAsync()
+    {
+        var n = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<VhsPerfekt.Application.Durchfuehrung.CheckinZugang>().AlleWiderrufenAsync(Id, "alle Zugänge gesperrt"));
+        Hinweise.Notify(NotificationSeverity.Info, "Gesperrt", $"{n} Zugänge gesperrt.");
+        await LadenAsync();
+    }
+
+    // ---------- Rollen ----------
+    private Personenrolle? rRolle;
+    private bool rHinzu;
+    private DateOnly rDatum;
+    private string? rGrund, rSperre;
+
+    private Freigabe RollenRecht => Schreibschutz.Und(() => Freigabe.NurFuer(rolle, VhsPerfekt.Application.Personen.PersonenrollenDienst.Rollen));
+
+    private Freigabe RollenFreigabe => RollenRecht.Und(() =>
+        rSperre is { } s ? Freigabe.Nein(s)
+        : string.IsNullOrWhiteSpace(rGrund) ? Freigabe.Nein("Bitte einen Grund angeben (steht in der Datenhistorie).")
+        : Freigabe.Ja);
+
+    private async Task RolleOeffnenAsync(Personenrolle r, bool hinzu)
+    {
+        rRolle = r;
+        rHinzu = hinzu;
+        rDatum = DateOnly.FromDateTime(Uhr.GetLocalNow().Date);
+        rGrund = null;
+        await SperreAsync();
+    }
+
+    /// <summary>Beenden gesperrt, solange noch Einsätze, offene Honorare oder Anmeldungen daran hängen (Grund im Tooltip).</summary>
+    private async Task SperreAsync()
+    {
+        rSperre = rRolle is { } r && !rHinzu
+            ? (await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<VhsPerfekt.Application.Personen.PersonenrollenDienst>().PruefenAsync(Id, r, rDatum))).Sperrgrund
+            : null;
+    }
+
+    private async Task RolleSpeichernAsync()
+    {
+        var r = rRolle!.Value;
+        try
+        {
+            await Vorgang.AusfuehrenAsync(d => rHinzu
+                ? d.GetRequiredService<VhsPerfekt.Application.Personen.PersonenrollenDienst>().RolleHinzufuegenAsync(Id, r, rDatum, rGrund!)
+                : d.GetRequiredService<VhsPerfekt.Application.Personen.PersonenrollenDienst>().RolleBeendenAsync(Id, r, rDatum, rGrund!));
+            Hinweise.Notify(NotificationSeverity.Success, "Gespeichert",
+                rHinzu ? $"{PersonMerkmal.RollenAnzeige(r)} ab {rDatum:dd.MM.yyyy}." : $"{PersonMerkmal.RollenAnzeige(r)} endet am {rDatum:dd.MM.yyyy}.");
+            var warHinzu = rHinzu;
+            rRolle = null;
+            await LadenAsync();
+            folgeschritte = warHinzu && r == Personenrolle.Dozierende
+                ?
+                [
+                    new("Beschäftigungsart erfassen", $"personen/{Id}#qualifikationen", "Freiberuflich, angestellt …: bestimmt Honorar und Fahrtkosten", Hauptschritt: true),
+                    new("Honorarvertrag anlegen", $"personen/{Id}#h-honorar", "Honorarmodell und Sätze für die Abrechnung"),
+                    new("Qualifikationen eintragen", $"personen/{Id}#qualifikationen", "z. B. Lehrfreigabe, Prüferlizenz – geprüft an jedem Veranstaltungstag"),
+                    new("Datenhistorie ansehen", $"personen/{Id}/historie?art=Rollen"),
+                ]
+                : warHinzu && r == Personenrolle.Teilnehmende
+                    ? [new("Person anmelden", $"anmeldung?person={Id}", Hauptschritt: true), new("Datenhistorie ansehen", $"personen/{Id}/historie?art=Rollen")]
+                    : [new("Datenhistorie ansehen", $"personen/{Id}/historie?art=Rollen", Hauptschritt: true)];
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            Hinweise.Notify(NotificationSeverity.Error, "Nicht möglich", ex.Message);
+        }
+    }
+
+    private async Task BescheinigungAsync(Guid belegungId)
+    {
+        try
+        {
+            var dok = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<VhsPerfekt.Application.Dokumente.DokumentDienst>()
+                .BescheinigungErstellenAsync(belegungId, VhsPerfekt.Domain.Dokumente.Dokumentart.Teilnahmebescheinigung));
+            Hinweise.Notify(NotificationSeverity.Success, "Archiviert", $"{dok.Titel} erstellt.");
+            await LadenAsync();
+            Navigation.NavigateTo($"dokumente/{dok.Id}.pdf", true);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // z. B. noch keine Anwesenheit erfasst oder bereits ausgestellt (dann im Archiv nachdrucken)
+            Hinweise.Notify(NotificationSeverity.Warning, "Keine neue Bescheinigung", ex.Message);
+        }
+    }
+
+    /// <summary>Grund der Neuausstellung; nach einer Namensänderung mit deren Begründung vorbelegt.</summary>
+    private string neuausstellGrund = "Angaben aktualisiert";
+
+    /// <summary>Druckstück des Antwortbriefs zum Löschverlangen (nur im Speicher dieser Seite, nicht archiviert).</summary>
+    private byte[]? antwortbrief;
+
+    private async Task NeuAusstellenAsync(Guid dokumentId)
+    {
+        try
+        {
+            var dok = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<VhsPerfekt.Application.Dokumente.DokumentDienst>().NeuAusstellenAsync(dokumentId, neuausstellGrund));
+            Hinweise.Notify(NotificationSeverity.Success, "Neu ausgestellt", $"{dok.Titel} – die frühere Ausfertigung ist als ersetzt markiert.");
+            await LadenAsync();
+            Navigation.NavigateTo($"dokumente/{dok.Id}.pdf", true);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Hinweise.Notify(NotificationSeverity.Error, "Nicht möglich", ex.Message);
+        }
+    }
+
+    private async Task AusweisAsync()
+    {
+        try
+        {
+            var dok = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<VhsPerfekt.Application.Dokumente.DokumentDienst>().TeilnehmerausweisAsync(Id));
+            Hinweise.Notify(NotificationSeverity.Success, "Archiviert", "Teilnehmerausweis erstellt.");
+            await LadenAsync();
+            Navigation.NavigateTo($"dokumente/{dok.Id}.pdf", true);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Hinweise.Notify(NotificationSeverity.Error, "Nicht möglich", ex.Message);
+        }
+    }
+    private string? qSchluessel, qWert, qNachweis, qStelle, bGrund;
+    private DateOnly? qAb, qBis, bAb;
+    private Beschaeftigungsart bArt = Beschaeftigungsart.Freiberuflich;
+
+    private Freigabe QualifikationFreigabe => Schreibschutz
+        .Und(() => Freigabe.NurFuer(rolle, VhsPerfekt.Application.Programm.QualifikationsDienst.PflegeRollen))
+        .Und(() => qSchluessel is null || qAb is null ? Freigabe.Nein("Bitte Merkmal und Beginn der Gültigkeit angeben.")
+            : personenmerkmale.FirstOrDefault(m => m.Schluessel == qSchluessel) is { NachweisPflicht: true } && string.IsNullOrWhiteSpace(qNachweis)
+                ? Freigabe.Nein("Für dieses Merkmal ist ein Nachweis Pflicht (Dokument oder Aktenzeichen).")
+                : personenmerkmale.FirstOrDefault(m => m.Schluessel == qSchluessel) is { Typ: not VhsPerfekt.Domain.Programm.Merkmalstyp.JaNein } && string.IsNullOrWhiteSpace(qWert)
+                    ? Freigabe.Nein("Bitte den Wert angeben (z. B. Zulassungsart, freigegebene Sprachen, Anzahl oder Text).") : Freigabe.Ja);
+
+    private async Task QualifikationAsync()
+    {
+        try
+        {
+            await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<VhsPerfekt.Application.Programm.QualifikationsDienst>()
+                .QualifikationSetzenAsync(Id, qSchluessel!, qWert, qNachweis, qStelle, qAb!.Value, qBis));
+            Hinweise.Notify(NotificationSeverity.Success, "Gespeichert", "Qualifikation eingetragen; der Verlauf steht in der Datenhistorie.");
+            qSchluessel = qWert = qNachweis = qStelle = null;
+            qBis = null;
+            await LadenAsync();
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            Hinweise.Notify(NotificationSeverity.Error, "Nicht möglich", ex.Message);
+        }
+    }
+
+    private async Task BeschaeftigungAsync()
+    {
+        try
+        {
+            await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<VhsPerfekt.Application.Programm.QualifikationsDienst>()
+                .BeschaeftigungAendernAsync(Id, bArt, bAb!.Value, bGrund!));
+            Hinweise.Notify(NotificationSeverity.Success, "Gespeichert", $"Beschäftigungsart ab {bAb:dd.MM.yyyy}: {BeschaeftigungAnzeige.Text(bArt)}.");
+            bGrund = null;
+            await LadenAsync();
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            Hinweise.Notify(NotificationSeverity.Error, "Nicht möglich", ex.Message);
+        }
+    }
+    private Rolle? rolle;
+    private Loeschpruefung? pruefung;
+
+    private Freigabe VerwaltenFreigabe => Freigabe.NurFuer(rolle, Rolle.Teilnehmerservice, Rolle.Verwaltungsleitung, Rolle.Leitung);
+
+    private Freigabe AuskunftFreigabe => rolle is null or Rolle.Fachbereichsleitung
+        ? Freigabe.Nein("Auskünfte nach Art. 15 erstellen Teilnehmerservice, Verwaltung und Leitung.")
+        : Freigabe.Ja;
+
+    private async Task ArchivierenAsync()
+    {
+        await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<DatenschutzDienst>().ArchivierenAsync(Id));
+        Hinweise.Notify(NotificationSeverity.Info, "Archiviert", "Die Person ist archiviert und in Listen ausgeblendet.");
+        await LadenAsync();
+    }
+
+    private async Task ReaktivierenAsync()
+    {
+        await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<DatenschutzDienst>().ReaktivierenAsync(Id));
+        Hinweise.Notify(NotificationSeverity.Success, "Reaktiviert", "Die Person ist wieder aktiv.");
+        await LadenAsync();
+    }
+
+    private async Task LoeschpruefungAsync()
+    {
+        dsOffen = true;
+        pruefung = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<DatenschutzDienst>().PruefenAsync(Id));
+    }
+
+    private async Task LoeschverlangenAsync()
+    {
+        speichert = true;
+        try
+        {
+            var ergebnis = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<DatenschutzDienst>().LoeschverlangenAsync(Id));
+            Hinweise.Notify(NotificationSeverity.Success, "Löschverlangen bearbeitet",
+                ergebnis.Entscheidung.Aktion == Loeschaktion.Anonymisieren ? "Die Person wurde anonymisiert." : $"Kontaktdaten gelöscht, Rest gesperrt bis {ergebnis.Entscheidung.GesperrtBis:dd.MM.yyyy}.");
+            pruefung = null;
+            antwortbrief = ergebnis.Antwortbrief;
+            folgeschritte = ergebnis.AntwortEingereiht
+                ? [new("Antwortschreiben im Postausgang ansehen", "postausgang", Hauptschritt: true), new("Protokoll ansehen", "protokoll")]
+                : ergebnis.Antwortbrief is { } brief
+                    ? [new("Antwortbrief herunterladen und versenden", $"personen/{Id}#antwortbrief",
+                        "Druckstück mit Anschrift – wird nicht gespeichert; im Archiv steht nur der Text ohne Anschrift", Hauptschritt: true), new("Protokoll ansehen", "protokoll")]
+                    : [new("Antwort per Brief", "#", Freigabe: Freigabe.Nein("Für die Person ist weder eine E-Mail-Adresse noch eine Anschrift hinterlegt."), Hauptschritt: true),
+                        new("Protokoll ansehen", "protokoll")];
+            sperrzugriff = true;
+            await LadenAsync();
+        }
+        finally
+        {
+            speichert = false;
+        }
+    }
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private Person? person;
+    private PersonenStand? stand;
+
+    private bool istKorrektur, speichert, nameOffen;
+    private string? neuVorname, neuNachname, grund, fehler;
+    private bool sdNurEinName;
+    private string? sdVorsatz, sdNamenszusatz;
+    private string? sdAnrede, sdTitel, sdGeburtsname, sdGeschlecht, sdSprache, sdZusatz, sdStrasse, sdPlz, sdOrt, sdTelefon, sdEMail;
+    private DateOnly? sdGeburtsdatum;
+    private bool sdVorbelegt;
+
+    /// <summary>Dialog mit dem aktuellen Stand füllen (beim Laden einmalig, „Zurücksetzen“ jederzeit).</summary>
+    private void StammdatenVorbelegen(bool erzwingen = false)
+    {
+        if (stand is null || (sdVorbelegt && !erzwingen))
+        {
+            return;
+        }
+
+        var a = VhsPerfekt.Application.Personen.StammdatenEingabe.Aus(stand);
+        (sdAnrede, sdTitel, neuVorname, neuNachname, sdGeburtsname, sdGeburtsdatum, sdGeschlecht, sdSprache) =
+            (a.Anrede, a.Titel, a.Vorname, a.Nachname, a.Geburtsname, a.Geburtsdatum, a.Geschlecht, a.Sprache ?? "de");
+        sdNurEinName = string.IsNullOrEmpty(a.Vorname);
+        (sdVorsatz, sdNamenszusatz) = (a.Vorsatz, a.Zusatz);
+        (sdZusatz, sdStrasse, sdPlz, sdOrt, sdTelefon, sdEMail) = (a.AdressZusatz, a.Strasse, a.Postleitzahl, a.Ort, a.Telefon, a.EMail);
+        sdVorbelegt = true;
+        fehler = null;
+    }
+    private DateOnly? aenderungsdatum;
+    private IReadOnlyList<NaechsterSchritt> folgeschritte = [];
+
+    // Dubletten, Einwilligungen, Vollmachten
+    private IReadOnlyList<DublettenKandidat> dubletten = [];
+    private Kontaktkanal ewKanal = Kontaktkanal.EMail;
+    private Kontaktzweck ewZweck = Kontaktzweck.Werbung;
+    private bool ewErteilt = true;
+    private DateOnly? ewAb;
+    private string? ewNachweis;
+    private Bevollmaechtigtenart vmArt = Bevollmaechtigtenart.Person;
+    private string? vmSuche, vmPersonName, vmNachweis;
+    private Guid? vmPersonId, vmOrganisationId;
+    private DateOnly? vmVon, vmBis;
+    private IReadOnlyList<PersonZeile> vmTreffer = [];
+    private IReadOnlyList<Organisation> organisationen = [];
+
+    private Freigabe VollmachtFreigabe => !Schreibschutz.Erlaubt ? Schreibschutz :
+        (vmArt == Bevollmaechtigtenart.Person ? vmPersonId : vmOrganisationId) is null
+            ? Freigabe.Nein(vmArt == Bevollmaechtigtenart.Person ? "Bitte die bevollmächtigte Person suchen und auswählen." : "Bitte eine Organisation auswählen.")
+            : vmVon is null || string.IsNullOrWhiteSpace(vmNachweis)
+                ? Freigabe.Nein("Bitte Beginn und Nachweis angeben. Ohne Nachweis keine Vollmacht.")
+                : vmBis is { } b && b < vmVon
+                    ? Freigabe.Nein("Das Ende liegt vor dem Beginn.")
+                    : Freigabe.Ja;
+
+    private Freigabe MailFreigabe => string.IsNullOrWhiteSpace(person?.EMail)
+        ? Freigabe.Nein("Für diese Person ist keine E-Mail-Adresse hinterlegt.")
+        : Freigabe.Ja;
+
+    private Freigabe Schreibschutz => person is { Datenschutz: not Datenschutzstatus.Aktiv } p
+        ? Freigabe.Nein($"Der Datensatz ist {DatenschutzAnzeige.Text(p.Datenschutz)} und daher schreibgeschützt.")
+        : Freigabe.Ja;
+
+    private Freigabe AenderungFreigabe => !Schreibschutz.Erlaubt ? Schreibschutz :
+        (!sdNurEinName && string.IsNullOrWhiteSpace(neuVorname)) || string.IsNullOrWhiteSpace(neuNachname)
+            ? Freigabe.Nein(sdNurEinName ? "Bitte den Namen laut Ausweis im Feld Nachname eintragen." : "Bitte Vor- und Nachnamen eintragen – oder „Nur ein Name laut Ausweis“ ankreuzen.")
+            : aenderungsdatum is null
+                ? Freigabe.Nein(istKorrektur ? "Bitte angeben, für welchen Tag die zu korrigierende Version gilt." : "Bitte das Datum angeben, ab dem die Änderung gilt.")
+                : string.IsNullOrWhiteSpace(grund)
+                    ? Freigabe.Nein("Ein Grund ist Pflicht, damit die Änderung später nachvollziehbar ist.")
+                    : Freigabe.Ja;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LadenAsync();
+        aenderungsdatum ??= DateOnly.FromDateTime(Uhr.GetLocalNow().Date);
+        ewAb ??= DateOnly.FromDateTime(Uhr.GetLocalNow().Date);
+        vmVon ??= DateOnly.FromDateTime(Uhr.GetLocalNow().Date);
+        qAb ??= DateOnly.FromDateTime(Uhr.GetLocalNow().Date);
+        bAb ??= DateOnly.FromDateTime(Uhr.GetLocalNow().Date);
+        organisationen = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IOrganisationen>().AlleAsync());
+        folgeschritte = [new("Datenhistorie ansehen", $"personen/{Id}/historie"), new("Zur Personenliste", "personen")];
+    }
+
+    private async Task LadenAsync()
+    {
+        person = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IPersonenSpeicher>().LadenAsync(Id));
+        rolle ??= (await Vorgang.BenutzerAsync()).Rolle;
+        if (person?.Datenschutz == Datenschutzstatus.Gesperrt && !sperrzugriff)
+        {
+            sperrzugriff = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<DatenschutzDienst>().SperrzugriffAsync(Id));
+        }
+        var jetzt = Uhr.GetLocalNow();
+        stand = person?.StandAm(DateOnly.FromDateTime(jetzt.Date), jetzt);
+        if (person is not null && (person.Datenschutz != Datenschutzstatus.Gesperrt || sperrzugriff))
+        {
+            await Vorgang.AusfuehrenAsync(async d =>
+            {
+                var anmeldung = d.GetRequiredService<VhsPerfekt.Application.Anmeldung.AnmeldungDienst>();
+                belegungen = await anmeldung.BelegungenDerPersonAsync(Id);
+                ermaessigungen = await anmeldung.ErmaessigungenAsync(Id);
+                personenmerkmale = await d.GetRequiredService<VhsPerfekt.Application.Programm.QualifikationsDienst>().PersonenmerkmaleAsync();
+                dokumente = await d.GetRequiredService<VhsPerfekt.Application.Dokumente.DokumentDienst>().DerPersonAsync(Id);
+                zugaenge = await d.GetRequiredService<VhsPerfekt.Application.Durchfuehrung.CheckinZugang>().DerPersonAsync(Id);
+            });
+        }
+        StammdatenVorbelegen();
+        if (stand?.Name is { } name)
+        {
+            dubletten = person!.Status == Personenstatus.Zusammengefuehrt
+                ? []
+                : await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IDublettenSuche>()
+                    .KandidatenAsync(name.Vorname, name.Nachname, person.Geburtsdatum, Id));
+        }
+    }
+
+    private async Task StammdatenSpeichernAsync()
+    {
+        fehler = null;
+        speichert = true;
+        try
+        {
+            var eingabe = new VhsPerfekt.Application.Personen.StammdatenEingabe(sdAnrede, sdTitel, sdNurEinName ? "" : neuVorname!, neuNachname!, sdGeburtsname, sdGeburtsdatum, sdGeschlecht,
+                sdSprache, sdZusatz, sdStrasse, sdPlz, sdOrt, sdTelefon, sdEMail, sdVorsatz, sdNamenszusatz);
+            var ergebnis = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<VhsPerfekt.Application.Personen.Stammdatenaenderung>()
+                .AendernAsync(Id, eingabe, istKorrektur, aenderungsdatum!.Value, grund!));
+            Hinweise.Notify(NotificationSeverity.Success, "Gespeichert",
+                $"{string.Join(", ", ergebnis.Geaendert)} {(istKorrektur ? "korrigiert" : $"geändert ab {aenderungsdatum:dd.MM.yyyy}")}.");
+            if (ergebnis.NameGeaendert)
+            {
+                neuausstellGrund = $"Namensänderung: {grund}";
+            }
+
+            grund = null;
+            nameOffen = false;
+            sdVorbelegt = false;
+            await LadenAsync();
+            var schritte = new List<NaechsterSchritt>
+            {
+                new("Änderung in der Datenhistorie ansehen", $"personen/{Id}/historie", Hauptschritt: true),
+            };
+            // Bescheinigungen tragen den Namen: nur bei Namensänderung neu ausstellen anbieten.
+            if (ergebnis.NameGeaendert)
+            {
+                schritte.Add(new("Bescheinigungen neu ausstellen", $"personen/{Id}#dokumente", "Unten bei den Dokumenten „Neu ausstellen“ – mit dem neuen Namen",
+                    Freigabe: dokumente.Any(x => x.ErsetztDurch is null && x.Art is VhsPerfekt.Domain.Dokumente.Dokumentart.Teilnahmebescheinigung or VhsPerfekt.Domain.Dokumente.Dokumentart.Bildungsurlaub)
+                        ? Freigabe.Ja : Freigabe.Nein("Es gibt keine Bescheinigungen, die neu ausgestellt werden müssten.")));
+            }
+
+            schritte.Add(new("Zur Personenliste", "personen"));
+            folgeschritte = schritte;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            fehler = ex.Message;
+            nameOffen = true;
+        }
+        finally
+        {
+            speichert = false;
+        }
+    }
+
+    private async Task EinwilligungSpeichernAsync()
+    {
+        await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<PersonenDienst>()
+            .EinwilligungSetzenAsync(Id, ewKanal, ewZweck, ewErteilt, ewAb!.Value, ewNachweis!));
+        Hinweise.Notify(NotificationSeverity.Success, "Gespeichert", $"Einwilligung {Einwilligung.KanalAnzeige(ewKanal)} · {Einwilligung.ZweckAnzeige(ewZweck)} gespeichert.");
+        ewNachweis = null;
+        await LadenAsync();
+        folgeschritte = [new("Änderung in der Datenhistorie ansehen", $"personen/{Id}/historie?art=Einwilligungen", Hauptschritt: true), new("Zur Personenliste", "personen")];
+    }
+
+    private async Task VollmachtSucheAsync()
+    {
+        vmTreffer = string.IsNullOrWhiteSpace(vmSuche)
+            ? []
+            : (await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IPersonenAbfrage>().VorschlaegeAsync(vmSuche, new PersonenFilter(), 8)))
+                .Where(t => t.Id != Id).ToList();
+    }
+
+    private async Task VollmachtErteilenAsync()
+    {
+        var (bevId, bevName) = vmArt == Bevollmaechtigtenart.Person
+            ? (vmPersonId!.Value, vmPersonName!)
+            : (vmOrganisationId!.Value, organisationen.First(o => o.Id == vmOrganisationId).Name);
+        try
+        {
+            await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<PersonenDienst>()
+                .VollmachtErteilenAsync(Id, vmArt, bevId, bevName, vmNachweis!, vmVon!.Value, vmBis?.AddDays(1)));
+            Hinweise.Notify(NotificationSeverity.Success, "Gespeichert", $"{bevName} darf {stand?.NameMitTitel} jetzt buchen.");
+            vmNachweis = vmSuche = null;
+            vmPersonId = vmOrganisationId = null;
+            vmTreffer = [];
+            await LadenAsync();
+            folgeschritte = [new("Vollmacht in der Datenhistorie ansehen", $"personen/{Id}/historie?art=Vollmachten", Hauptschritt: true)];
+        }
+        catch (InvalidOperationException ex)
+        {
+            Hinweise.Notify(NotificationSeverity.Error, "Nicht möglich", ex.Message);
+        }
+    }
+
+    private async Task VollmachtWiderrufenAsync(Guid vollmachtId)
+    {
+        var heute = DateOnly.FromDateTime(Uhr.GetLocalNow().Date);
+        await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<PersonenDienst>()
+            .VollmachtWiderrufenAsync(Id, vollmachtId, heute, "Widerruf"));
+        Hinweise.Notify(NotificationSeverity.Info, "Widerrufen", "Die Vollmacht gilt ab heute nicht mehr; sie bleibt in der Historie.");
+        await LadenAsync();
+    }
+    private async Task TestmailAsync()
+    {
+        if (person?.EMail is null || stand is null)
+        {
+            return;
+        }
+
+        await Vorgang.AusfuehrenAsync(async d =>
+        {
+            await d.GetRequiredService<PostausgangDienst>().KundenmailEinreihenAsync(person.EMail, stand.NameMitTitel,
+                "Testnachricht Ihrer Volkshochschule",
+                $"Guten Tag {stand.NameMitTitel},\n\ndies ist eine Testnachricht aus VhsPerfekt.\n\nIhre Volkshochschule",
+                person.Sprache, person.Id);
+            await d.GetRequiredService<INachrichtenSpeicher>().SpeichernAsync();
+        });
+        Hinweise.Notify(NotificationSeverity.Info, "Im Postausgang", "Die Testmail liegt im Postausgang und wird simuliert zugestellt.");
+        folgeschritte = [new("Postausgang ansehen", "postausgang", Hauptschritt: true), new("Zur Personenliste", "personen")];
+    }
+}

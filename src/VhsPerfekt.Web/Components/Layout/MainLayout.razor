@@ -1,0 +1,153 @@
+@inherits LayoutComponentBase
+@using VhsPerfekt.Application.Stammdaten
+@using VhsPerfekt.Domain.Stammdaten
+@inject VhsPerfekt.Web.Zugang.IAnmeldeBruecke Bruecke
+@inject NavigationManager Navigation
+@inject Vorgang Vorgang
+@inject IConfiguration Konfiguration
+@inject DialogService Dialoge
+
+<RadzenComponents />
+
+<div class="vhs-app">
+    <Testsystemhinweis />
+    <Spielzeitleiste />
+    <aside class="vhs-side">
+        <div class="vhs-brand" title="@einrichtung?.Name"><b>VhsPerfekt</b><span>@(einrichtung?.Kurzname ?? "Volkshochschule")</span></div>
+        <nav class="vhs-nav" aria-label="Hauptnavigation">
+            @foreach (var gruppe in Navigationspunkte.GroupBy(n => n.Gruppe))
+            {
+                <div class="vhs-grp">@gruppe.Key</div>
+                @foreach (var punkt in gruppe)
+                {
+                    @if ((punkt.Gesperrt ?? GesperrtFuerRolle(punkt)) is { } grund)
+                    {
+                        <span class="vhs-why vhs-nav-off" tabindex="0" data-why="@grund" aria-disabled="true">@punkt.Titel</span>
+                    }
+                    else
+                    {
+                        <NavLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="on">@punkt.Titel</NavLink>
+                    }
+                }
+            }
+        </nav>
+        <div class="vhs-foot">Phase B · bis Iteration 9<br />Entwicklungsstand, Mock-Anbindungen<br /><a href="impressum">Impressum</a></div>
+    </aside>
+    <div class="vhs-main">
+        <header class="vhs-top">
+            <GlobaleSuche />
+            <button type="button" class="vhs-btn vhs-btn-schnell" data-schnellauswahl @onclick="SchnellauswahlAsync"
+                    title="Schnellauswahl für Anrufe und Anliegen am Tresen (auch mit F8)">⚡ Schnell <kbd>F8</kbd></button>
+            <AuthorizeView>
+                <Authorized>
+                    @{
+                        var benutzer = VhsPerfekt.Adapters.Mocks.MockAnmeldung.AlsBenutzer(context.User);
+                    }
+                    <div class="vhs-role">
+                        <span>Angemeldet als <b>@benutzer?.Name</b></span>
+                        @if (benutzer is { Rollen.Count: > 1 })
+                        {
+                            <form method="post" action="rolle-wechseln" class="vhs-inline">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="zurueck" value="@AktuellerPfad" />
+                                <label for="rolle-wahl">Rolle</label>
+                                <select id="rolle-wahl" name="rolle" class="vhs-select" data-auto-absenden
+                                        title="Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr.">
+                                    @foreach (var r in benutzer.Rollen)
+                                    {
+                                        <option value="@r" selected="@(r == benutzer.Rolle)">@r.Anzeigename()</option>
+                                    }
+                                </select>
+                                <noscript><button type="submit" class="vhs-linkbutton">wechseln</button></noscript>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="vhs-why" tabindex="0" data-why="Ihrem Konto ist nur diese eine Rolle zugeordnet.">Rolle&nbsp;<b>@benutzer?.Rolle?.Anzeigename()</b></span>
+                        }
+                        <a href="hilfe" class="vhs-link" title="Bedienung, Abläufe Schritt für Schritt, geführte Touren">Hilfe</a>
+                        <a href="meine-einstellungen" class="vhs-link" title="Wie Sie angesprochen werden (Du/Sie, förmlich/freundlich)">Meine Einstellungen</a>
+                        @if (Bruecke.TestanmeldungErlaubt)
+                        {
+                            <a href="anmelden" class="vhs-link" title="Mit einem anderen Demokonto anmelden (nur Übungsbetrieb)">Konto wechseln</a>
+                        }
+                        <a href="konto/sicherheit" class="vhs-link" title="Passwort, zweiter Faktor, Passkeys, verknüpfte Konten">Anmeldung und Sicherheit</a>
+                        @if (benutzer?.Rolle == Rolle.Systemverwaltung)
+                        {
+                            <a href="verwaltung/zugaenge" class="vhs-link" title="Zugänge aller Konten: Zugangslinks, Sperren, zweiten Faktor zurücksetzen">Zugänge</a>
+                        }
+                        <form method="post" action="abmelden" class="vhs-inline">
+                            <AntiforgeryToken />
+                            <button type="submit" class="vhs-linkbutton">Abmelden</button>
+                        </form>
+                    </div>
+                </Authorized>
+            </AuthorizeView>
+            <span class="vhs-proto" title="Alle Mails und Schnittstellen werden nur simuliert; nichts verlässt das System.">@(Konfiguration.GetValue("Testsystem:Aktiv", false) ? "Testsystem" : "Entwicklung") · Mock-Anbindungen</span>
+        </header>
+        <main class="vhs-content">
+            @Body
+        </main>
+    </div>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Es ist ein unerwarteter Fehler aufgetreten.
+    <a href="." class="reload">Neu laden</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private sealed record Navigationspunkt(string Gruppe, string Titel, string Ziel, string? Gesperrt = null);
+
+
+    private static readonly IReadOnlyList<Navigationspunkt> Navigationspunkte =
+    [
+        new("Übersicht", "Start", ""),
+        new("Übersicht", "Aufgaben", "aufgaben"),
+        new("Übersicht", "Dashboard", "dashboard"),
+        new("Übersicht", "Hilfe", "hilfe"),
+        new("Programm", "Kurse", "kurse"),
+        new("Programm", "Raumplan", "raumplan"),
+        new("Programm", "Orte", "orte"),
+        new("Programm", "Info-Monitore", "monitore"),
+        new("Programm", "Schlüssel", "schluessel"),
+        new("Programm", "Qualifikationen", "qualifikationen"),
+        new("Programm", "Ferien und Feiertage", "ferien"),
+        new("Teilnahme", "Anmeldung", "anmeldung"),
+        new("Teilnahme", "Personen", "personen"),
+        new("Teilnahme", "Anwesenheit", "anwesenheit"),
+        new("Teilnahme", "Unterrichts-Apps", "unterrichts-apps"),
+        new("Teilnahme", "Integrationskurse", "integration"),
+        new("Teilnahme", "Anliegen Kursleitungen", "portal-anliegen"),
+        new("Verwaltung", "Finanzen", "finanzen"),
+        new("Verwaltung", "Postausgang", "postausgang"),
+        new("Verwaltung", "Vorlagen", "vorlagen"),
+        new("Verwaltung", "Protokoll", "protokoll"),
+        new("Verwaltung", "Datenschutz", "datenschutz"),
+        new("Verwaltung", "Auswertungen", "auswertungen"),
+        new("Verwaltung", "SmartStatistics", "statistik"),
+        new("Verwaltung", "Import", "import"),
+        new("Verwaltung", "Betrieb", "betrieb"),
+        new("Verwaltung", "Einstellungen", "einstellungen"),
+        new("Verwaltung", "Dokumentation", "dokumentation"),
+    ];
+
+    private Einrichtung? einrichtung;
+    private Freigabe dokuRecht = Freigabe.Ja;
+
+    // Spezifikation und Kommentare nur für Leitung, Verwaltungsleitung, Systemverwaltung (Dienst prüft erneut).
+    private string? GesperrtFuerRolle(Navigationspunkt punkt)
+        => punkt.Ziel == "dokumentation" && !dokuRecht.Erlaubt ? dokuRecht.Begruendung : null;
+
+    private string AktuellerPfad => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    private Task SchnellauswahlAsync()
+        => Dialoge.OpenAsync<SchnellauswahlDialog>("⚡ Schnellauswahl", options: new DialogOptions { Width = "620px", CloseDialogOnEsc = true, CloseDialogOnOverlayClick = true });
+
+    protected override async Task OnInitializedAsync()
+    {
+        einrichtung = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IStammdaten>().EinrichtungAsync());
+        dokuRecht = Freigabe.NurFuer((await Vorgang.BenutzerAsync()).Rolle, VhsPerfekt.Application.Dokumentation.KommentarDienst.Rollen);
+    }
+}

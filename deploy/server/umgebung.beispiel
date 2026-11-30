@@ -1,0 +1,23 @@
+# /etc/vhsperfekt/vhsperfekt.env – bewusste Schalter und Geheimnisse (root:vhsperfekt, 0640). NICHT ins Repository.
+# Der Kit-Schritt einrichten.sh legt die Datei an, falls sie fehlt; postgresql.sh trägt die Datenbankverbindung ein.
+# Nach Änderungen: .\deploy\server\deploy.ps1 -Neustart
+
+# ---- Anmeldung (ASP.NET Core Identity) ----
+# Ersten Zugang (Systemverwaltung) auf dem Server erzeugen – Link zum Passwort-Setzen, danach zweiter Faktor (siehe docs/bereitstellung.md):
+#   sudo -u vhsperfekt bash -c 'set -a; . /etc/vhsperfekt/vhsperfekt.env; cd /opt/vhsperfekt; ASPNETCORE_ENVIRONMENT=Testsystem PathBase=/vhsperfekt \
+#     OeffentlicheAdresse=https://liebler.iui.hs-osnabrueck.de/vhsperfekt/ Speicher__Schluessel=/var/lib/vhsperfekt/schluessel ./VhsPerfekt.Web --zugangslink <kennung>'
+# Verfahren (Kacheln): ohne Angabe Passwort und Passkey, dazu SAML/OIDC, sobald unten konfiguriert.
+#Anmeldung__Verfahren=Saml,Passwort,Passkey
+#Anmeldung__MfaBeiSsoVerlangen=true
+#Anmeldung__SsoPerMailZuordnen=false
+#Saml__IdpEntityId=
+#Saml__Anzeigename=Konto der Stadt
+#Oidc__Authority=
+#Oidc__ClientId=
+#Oidc__ClientSecret=
+
+# Lerninstanz (Anmeldung per Klick mit Demokonten, keine echten Daten): nur auf einer eigenen Instanz setzen
+#Instanz__Art=Lernen
+
+# Massendaten für realistische Listen (Standard im Testsystem: 3000); 0 = nur die benannten Demopersonen
+#Demodaten__Massendaten=3000

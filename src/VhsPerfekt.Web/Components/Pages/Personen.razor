@@ -1,0 +1,638 @@
+﻿@page "/personen"
+@using System.Diagnostics
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using VhsPerfekt.Application.Personen
+@using VhsPerfekt.Application.Stammdaten
+@using VhsPerfekt.Domain.Personen
+@using VhsPerfekt.Domain.Stammdaten
+@implements IDisposable
+@inject Vorgang Vorgang
+@inject NavigationManager Navigation
+@inject NotificationService Hinweise
+
+<PageTitle>Personen · VhsPerfekt</PageTitle>
+
+<div class="vhs-head">
+    <div>
+        <h1>Personen</h1>
+        <p class="vhs-sub">Suchen statt blättern: Name, früherer Name, E-Mail, Geburtsdatum oder Ort. Schreibweisen wie „Yilmaz“/„Yılmaz“ werden gleich behandelt.</p>
+    </div>
+    <div class="vhs-row">
+        <BegruendeterButton Text="Person anlegen" Icon="person_add" Click="@(() => { formularOffen = true; rundschreibenOffen = false; })" />
+        <BegruendeterButton Text="@($"Alle {zahlen?.Gesamt ?? 0} Treffer anschreiben")" Icon="forward_to_inbox" ButtonStyle="ButtonStyle.Light"
+                            Freigabe="@RundschreibenFreigabe" Click="@(async () => { rundschreibenOffen = true; formularOffen = false; vorschau = null; await ArchivLadenAsync(); })" />
+        @if (zahlen is { Gesamt: > 0 })
+        {
+            <a class="rz-button rz-button-md rz-variant-filled rz-light rz-shade-default" href="@ExportAdresse" download
+               title="Alle Treffer mit den gesetzten Filtern als Excel-Datei (der Export wird protokolliert)">
+                <span class="rz-button-box"><RadzenIcon Icon="download" /><span class="rz-button-text">Excel</span></span>
+            </a>
+        }
+        else
+        {
+            <BegruendeterButton Text="Excel" Icon="download" ButtonStyle="ButtonStyle.Light" Freigabe="@(Freigabe.Nein("Keine Treffer zum Exportieren."))" />
+        }
+    </div>
+</div>
+
+@if (formularOffen)
+{
+    <section class="vhs-card">
+        <h2>Neue Person</h2>
+        <div class="vhs-fields">
+            <RadzenFormField Text="Titel" Variant="Variant.Outlined" Style="max-width:9em"><RadzenTextBox @bind-Value="titel" Placeholder="z. B. Dr." /></RadzenFormField>
+            <RadzenFormField Text="@(nurEinName ? "Vorname (keiner)" : "Vorname *")" Variant="Variant.Outlined">
+                <RadzenTextBox @bind-Value="vorname" @bind-Value:after="DublettenPruefenAsync" Disabled="@nurEinName"
+                               title="@(nurEinName ? "Nur ein Name laut Ausweis: Der Name steht im Feld Nachname, ein Vorname wird nicht erfasst." : null)" />
+            </RadzenFormField>
+            <RadzenFormField Text="Nachname *" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="nachname" @bind-Value:after="DublettenPruefenAsync" /></RadzenFormField>
+            <RadzenFormField Text="Vorsatz" Variant="Variant.Outlined" Style="max-width:8em"><RadzenTextBox @bind-Value="vorsatz" Placeholder="z. B. von" title="Namensvorsatz wie „von“, „van der“: steht vor dem Nachnamen, sortiert wird nach dem Nachnamen" /></RadzenFormField>
+            <RadzenFormField Text="Namenszusatz" Variant="Variant.Outlined" Style="max-width:8em"><RadzenTextBox @bind-Value="zusatz" Placeholder="z. B. jun." /></RadzenFormField>
+            <label class="vhs-small" style="align-self:center" title="z. B. bei Ausweisen aus Indonesien oder Afghanistan: Der einzige Name kommt ins Feld Nachname.">
+                <input type="checkbox" @bind="nurEinName" @bind:after="NurEinNameGeaendertAsync" data-testid="nur-ein-name" /> Nur ein Name laut Ausweis
+            </label>
+            <RadzenFormField Text="Geburtsdatum" Variant="Variant.Outlined">
+                <RadzenDatePicker TValue="DateOnly?" @bind-Value="geburtsdatum" @bind-Value:after="DublettenPruefenAsync" DateFormat="dd.MM.yyyy" />
+            </RadzenFormField>
+            <RadzenFormField Text="E-Mail" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="eMail" /></RadzenFormField>
+            <RadzenFormField Text="Korrespondenzsprache" Variant="Variant.Outlined">
+                <RadzenDropDown TValue="string" @bind-Value="sprache" Data="@Sprachen.Alle" TextProperty="Name" ValueProperty="Code" />
+            </RadzenFormField>
+        </div>
+        @if (Titelerkennung.Erkannt(vorname, nachname) is { } erkannt)
+        {
+            <div class="vhs-alert vhs-info" role="status" data-testid="titel-erkannt">
+                „@erkannt“ steht im Namen und sieht wie ein akademischer Grad aus. Titel werden getrennt gespeichert (für Anrede, Sortierung und Suche).
+                <RadzenButton Text="Als Titel übernehmen" Icon="school" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Info" Click="TitelUebernehmenAsync" />
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(nachname) && string.IsNullOrWhiteSpace(vorsatz) && Namensvorsatz.Zerlegen(vorname, nachname!) is { Vorsatz.Length: > 0 } nv)
+        {
+            <div class="vhs-alert vhs-info" role="status" data-testid="vorsatz-erkannt">
+                „@nv.Vorsatz“ sieht wie ein Namensvorsatz aus. Getrennt gespeichert erscheint die Person unter „@nv.Nachname“ in der Liste und wird mit „@nv.Vorsatz @nv.Nachname“ angesprochen.
+                <RadzenButton Text="Als Vorsatz übernehmen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Info" Click="VorsatzUebernehmen" />
+            </div>
+        }
+        @if (kandidaten.Count > 0)
+        {
+            <div class="vhs-alert vhs-warn" role="alert">
+                <b>Mögliche Dublette:</b> Mit gleichem Geburtsdatum gibt es schon
+                <ul class="vhs-kompakt">
+                    @foreach (var k in kandidaten)
+                    {
+                        <li><a href="@($"personen/{k.Id}")" target="_blank">@k.Anzeigename</a>@(k.Wohnort is null ? "" : $", {k.Wohnort}") – @k.Grund</li>
+                    }
+                </ul>
+                <label><input type="checkbox" @bind="dublettenGeprueft" /> Geprüft: Es ist trotzdem eine andere Person.</label>
+            </div>
+        }
+        else if (geburtsdatum is null && !string.IsNullOrWhiteSpace(nachname))
+        {
+            <p class="vhs-small vhs-muted">Tipp: Mit Geburtsdatum prüft das System, ob die Person schon erfasst ist.</p>
+        }
+        @if (fehler is not null)
+        {
+            <div class="vhs-alert vhs-crit" role="alert">@fehler</div>
+        }
+        <div class="vhs-row">
+            <BegruendeterButton Text="Speichern" Icon="save" Click="SpeichernAsync" IsBusy="@speichert" Freigabe="@SpeichernFreigabe" />
+            <RadzenButton Text="Abbrechen" ButtonStyle="ButtonStyle.Light" Click="@(() => { formularOffen = false; fehler = null; kandidaten = []; })" />
+        </div>
+    </section>
+}
+
+@if (rundschreibenOffen)
+{
+    <section class="vhs-card">
+        <h2>Rundschreiben an alle @zahlen?.Gesamt Treffer</h2>
+        <p class="vhs-small vhs-muted" style="margin-top:-6px">Jede Mail landet im Postausgang und bekommt den Übersetzungslink in der Sprache der Person. Werbung geht nur an Personen mit Einwilligung.</p>
+        <RadzenRadioButtonList TValue="Kontaktzweck" @bind-Value="zweck" @bind-Value:after="@(() => vorschau = null)" Orientation="Orientation.Horizontal">
+            <Items>
+                <RadzenRadioButtonListItem Text="Kursorganisation (z. B. Raumänderung)" Value="Kontaktzweck.Kursorganisation" />
+                <RadzenRadioButtonListItem Text="Werbung (z. B. neues Programm)" Value="Kontaktzweck.Werbung" />
+            </Items>
+        </RadzenRadioButtonList>
+        <RadzenFormField Text="Betreff *" Variant="Variant.Outlined" Style="width:100%"><RadzenTextBox @bind-Value="betreff" Immediate="true" /></RadzenFormField>
+        <div class="vhs-row">
+            <RadzenFormField Text="Gestaltung" Variant="Variant.Outlined">
+                <RadzenDropDown TValue="VhsPerfekt.Domain.Vorlagen.Gestaltung" @bind-Value="gestaltung" @bind-Value:after="@(() => vorschauHtml = null)"
+                                Data="@Gestaltungen" TextProperty="Text" ValueProperty="Wert" />
+            </RadzenFormField>
+            <RadzenFormField Text="Anrede {Anrede}" Variant="Variant.Outlined">
+                <RadzenDropDown TValue="Anredestil" @bind-Value="anredestil" Data="@Anredestile" TextProperty="Text" ValueProperty="Wert" />
+            </RadzenFormField>
+            <span class="vhs-small vhs-muted" style="align-self:center">Platzhalter: {Anrede}, {Vorname}, {Nachname}, {Name} · Personen mit eigener Ansprache (Du/Sie) werden so angesprochen</span>
+        </div>
+        <RadzenHtmlEditor @bind-Value="text" @bind-Value:after="@(() => vorschauHtml = null)" Style="height:260px;width:100%" aria-label="Text des Rundschreibens">
+            <RadzenHtmlEditorUndo /><RadzenHtmlEditorRedo /><RadzenHtmlEditorSeparator />
+            <RadzenHtmlEditorBold /><RadzenHtmlEditorItalic /><RadzenHtmlEditorUnderline /><RadzenHtmlEditorSeparator />
+            <RadzenHtmlEditorFormatBlock /><RadzenHtmlEditorColor /><RadzenHtmlEditorSeparator />
+            <RadzenHtmlEditorAlignLeft /><RadzenHtmlEditorAlignCenter /><RadzenHtmlEditorAlignRight /><RadzenHtmlEditorSeparator />
+            <RadzenHtmlEditorUnorderedList /><RadzenHtmlEditorOrderedList /><RadzenHtmlEditorLink /><RadzenHtmlEditorUnlink /><RadzenHtmlEditorRemoveFormat />
+        </RadzenHtmlEditor>
+        @if (vorschauHtml is not null)
+        {
+            <h3>Vorschau mit Musterwerten</h3>
+            <div class="vhs-rundschreiben-vorschau">@((MarkupString)vorschauHtml)</div>
+        }
+        @if (vorschau is { } v)
+        {
+            <div class="vhs-alert vhs-info">
+                @v.Treffer Treffer · @v.MitEMail mit E-Mail-Adresse · <b>@v.Empfaenger Empfänger</b>
+                @if (v.OhneEinwilligung > 0) { <span> · @v.OhneEinwilligung ohne Einwilligung werden übersprungen</span> }
+            </div>
+        }
+        <div class="vhs-row">
+            <RadzenButton Text="Vorschau" Icon="visibility" ButtonStyle="ButtonStyle.Light" Click="MailvorschauAsync" />
+            <RadzenButton Text="Empfänger zählen" Icon="calculate" ButtonStyle="ButtonStyle.Light" Click="VorschauAsync" IsBusy="@rechnet" />
+            <BegruendeterButton Text="In den Postausgang legen" Icon="send" Click="RundschreibenSendenAsync" IsBusy="@sendet"
+                                Freigabe="@SendenFreigabe" />
+            <RadzenButton Text="Abbrechen" ButtonStyle="ButtonStyle.Light" Click="@(() => rundschreibenOffen = false)" />
+        </div>
+        @if (archiv.Count > 0)
+        {
+            <h3>Gesendete Rundschreiben</h3>
+            <div class="vhs-list">
+                @foreach (var r in archiv)
+                {
+                    <div>
+                        <span class="vhs-grow"><b>@r.Betreff</b><br /><span class="vhs-small vhs-muted">@r.GesendetAm.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @r.GesendetVon ·
+                            @r.Zielgruppe · @r.Eingereiht Mails · @VhsPerfekt.Domain.Vorlagen.Briefgestaltung.Anzeige(r.Gestaltung)</span></span>
+                        <RadzenButton Text="Ansehen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => ArchivAnsehenAsync(r))" />
+                        <RadzenButton Text="Als Vorlage übernehmen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => AlsVorlage(r))" />
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}
+
+<NaechsteSchritte Titel="@folgeTitel" Schritte="@folgeschritte" />
+
+<section class="vhs-card">
+    <div class="vhs-suche">
+        <RadzenIcon Icon="search" />
+        <input type="search" @bind="suche" @bind:event="oninput" @bind:after="SucheGeaendert" placeholder="z. B. yilmaz, müller emsdetten, 12.08.1986"
+               aria-label="Personen suchen" autofocus />
+    </div>
+
+    @if (zahlen is { } z)
+    {
+        <div class="vhs-filter">
+            <span class="vhs-filter-lbl">Rolle</span>
+            @foreach (var (r, n) in z.Rollen)
+            {
+                @Chip(PersonMerkmal.RollenAnzeige(r), n, filter.Rolle == r, () => Setzen(filter with { Rolle = filter.Rolle == r ? null : r }))
+            }
+            <span class="vhs-filter-lbl">Status</span>
+            @foreach (var (s, n) in z.Status)
+            {
+                @Chip(PersonenstatusAnzeige.Text(s), n, filter.Status == s, () => Setzen(filter with { Status = filter.Status == s ? null : s }))
+            }
+            <span class="vhs-filter-lbl">Fachbereich</span>
+            @foreach (var (nr, n) in z.Fachbereiche)
+            {
+                @Chip($"FB {nr}", n, filter.Fachbereich == nr, () => Setzen(filter with { Fachbereich = filter.Fachbereich == nr ? null : nr }), FachbereichName(nr))
+            }
+            <span class="vhs-filter-lbl">Datenschutz</span>
+            @foreach (var (d, n) in z.Datenschutz ?? new Dictionary<VhsPerfekt.Domain.Datenschutz.Datenschutzstatus, int>())
+            {
+                @Chip(VhsPerfekt.Domain.Datenschutz.DatenschutzAnzeige.Text(d), n, filter.Datenschutz == d, () => Setzen(filter with { Datenschutz = filter.Datenschutz == d ? null : d }),
+                    "Standardmäßig werden nur aktive Personen gezeigt")
+            }
+            <span class="vhs-filter-lbl">Hinweise</span>
+            @Chip("mögliche Dubletten", z.DublettenHinweise, filter.NurDublettenHinweise, () => Setzen(filter with { NurDublettenHinweise = !filter.NurDublettenHinweise }))
+            @if (z.DublettenHinweise > 0)
+            {
+                <a href="personen/dubletten" class="vhs-small">Dubletten vergleichen</a>
+            }
+            @if (!filter.IstLeer)
+            {
+                <button class="vhs-linkbutton" @onclick="@(async () => { suche = null; await Setzen(new PersonenFilter()); })">alle Filter zurücksetzen</button>
+            }
+        </div>
+    }
+
+    @if (filter.Unscharf)
+    {
+        <div class="vhs-alert" role="status">Keine genaue Schreibweise für „@filter.Suche“ gefunden – angezeigt werden Personen mit ähnlicher Schreibweise (z. B. Tippfehler, Schmidt/Schmitt).</div>
+    }
+    <div class="vhs-vliste-kopf" aria-hidden="true">
+        <span>Name</span><span>Geburtsdatum</span><span>Wohnort</span><span>Rollen</span><span>Status</span>
+    </div>
+    <div class="vhs-vliste" role="list" aria-label="Personen" data-liste="personen">
+        <Virtualize @ref="liste" TItem="PersonZeile" ItemsProvider="LadenAsync" ItemComparer="@GleicheId" ItemSize="46" OverscanCount="15" Context="p">
+            <ItemContent>
+                <a @key="p.Id" class="vhs-vzeile" role="listitem" data-zeile="@p.Id" href="@Ruecksprung.Detail($"personen/{p.Id}", ListenUrl)">
+                    <span class="vhs-vname">
+                        <b>@p.Anzeigename</b>
+                        @if (dublettenIds.Contains(p.Id))
+                        {
+                            <span class="vhs-why" tabindex="-1" data-why="Mögliche Dublette: gleiches Geburtsdatum, ähnlicher Name. Auf der Personenseite vergleichen.">
+                                <StatusPille Stil="warn">Dublette?</StatusPille>
+                            </span>
+                        }
+                        <span class="vhs-small vhs-muted vhs-ellipse">@p.EMail</span>
+                    </span>
+                    <span class="vhs-mono vhs-small">@p.Geburtsdatum?.ToString("dd.MM.yyyy")</span>
+                    <span class="vhs-small">@p.Wohnort</span>
+                    <span class="vhs-small">@PersonMerkmal.RollenAnzeige(p.Rollen)@(p.Fachbereiche.Count > 0 ? $" · FB {string.Join(", ", p.Fachbereiche)}" : "")</span>
+                    <span><StatusPille Stil="@StatusStil(p.Status)">@PersonenstatusAnzeige.Text(p.Status)</StatusPille></span>
+                </a>
+            </ItemContent>
+            <Placeholder>
+                <div class="vhs-vzeile vhs-muted">wird geladen …</div>
+            </Placeholder>
+            <EmptyContent>
+                <div class="vhs-vzeile vhs-muted">Keine Personen gefunden. Suchbegriff kürzen oder Filter zurücksetzen.</div>
+            </EmptyContent>
+        </Virtualize>
+    </div>
+    <p class="vhs-small vhs-muted" style="margin:0">@(zahlen?.Gesamt ?? 0) Treffer · beim Scrollen werden je @Blockgroesse weitere nachgeladen</p>
+</section>
+
+@code {
+    private const int Blockgroesse = 50;
+
+    private static readonly IEqualityComparer<PersonZeile> GleicheId = EqualityComparer<PersonZeile>.Create((a, b) => a?.Id == b?.Id, z => z.Id.GetHashCode());
+
+    private Virtualize<PersonZeile>? liste;
+    private PersonenFilter filter = new();
+    private string? suche;
+
+    // Listenzustand in der Adresse (Suche und Filterchips): teilbar, Browser-Zurück und „← Zurück zur Liste“ stellen ihn wieder her.
+    [SupplyParameterFromQuery(Name = "q")]
+    private string? SucheAusAdresse { get; set; }
+
+    [SupplyParameterFromQuery(Name = "rolle")]
+    private string? RolleAusAdresse { get; set; }
+
+    [SupplyParameterFromQuery(Name = "status")]
+    private string? StatusAusAdresse { get; set; }
+
+    [SupplyParameterFromQuery(Name = "fb")]
+    private int? FbAusAdresse { get; set; }
+
+    [SupplyParameterFromQuery(Name = "ds")]
+    private string? DatenschutzAusAdresse { get; set; }
+
+    [SupplyParameterFromQuery(Name = "dubletten")]
+    private bool? DublettenAusAdresse { get; set; }
+
+    private bool zustandSchreiben;
+
+    private string ListenUrl => Ruecksprung.Url("personen",
+        ("q", string.IsNullOrWhiteSpace(filter.Suche) ? null : filter.Suche.Trim()), ("rolle", filter.Rolle?.ToString()), ("status", filter.Status?.ToString()),
+        ("fb", filter.Fachbereich?.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("ds", filter.Datenschutz?.ToString()),
+        ("dubletten", filter.NurDublettenHinweise ? "true" : null));
+
+    private PersonenFilter FilterAusAdresse() => new(
+        string.IsNullOrWhiteSpace(SucheAusAdresse) ? null : SucheAusAdresse,
+        Enum.TryParse<Personenrolle>(RolleAusAdresse, out var r) ? r : null,
+        Enum.TryParse<Personenstatus>(StatusAusAdresse, out var s) ? s : null,
+        FbAusAdresse,
+        DublettenAusAdresse == true,
+        Enum.TryParse<VhsPerfekt.Domain.Datenschutz.Datenschutzstatus>(DatenschutzAusAdresse, out var d) ? d : null);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && RendererInfo.IsInteractive)
+        {
+            zustandSchreiben = true;
+            Ruecksprung.ZustandSetzen(Navigation, ListenUrl);
+        }
+    }
+    private Filterzahlen? zahlen;
+    private IReadOnlyList<Fachbereich> fachbereiche = [];
+    private HashSet<Guid> dublettenIds = [];
+    private readonly List<PersonZeile> geladen = [];
+    private bool ende;
+    private double? ersteMs;
+    private readonly SemaphoreSlim ladesperre = new(1, 1);
+    private CancellationTokenSource? sucheVerzoegerung;
+
+    // Anlegen
+    [SupplyParameterFromQuery(Name = "neu")]
+    private int? Neu { get; set; }
+
+    private bool formularOffen, speichert, dublettenGeprueft;
+    private string? titel, vorname, nachname, eMail, fehler, vorsatz, zusatz;
+    private bool nurEinName;
+    private string sprache = "de";
+    private DateOnly? geburtsdatum;
+    private IReadOnlyList<DublettenKandidat> kandidaten = [];
+
+    // Rundschreiben
+    private bool rundschreibenOffen, rechnet, sendet;
+    private Kontaktzweck zweck = Kontaktzweck.Kursorganisation;
+    private string? betreff, text, vorschauHtml;
+    private RundschreibenVorschau? vorschau;
+    private VhsPerfekt.Domain.Vorlagen.Gestaltung gestaltung = VhsPerfekt.Domain.Vorlagen.Gestaltung.Briefkopf;
+    private Anredestil anredestil = Anredestil.Foermlich;
+    private IReadOnlyList<VhsPerfekt.Domain.Vorlagen.GesendetesRundschreiben> archiv = [];
+
+    private static readonly IReadOnlyList<(string Text, VhsPerfekt.Domain.Vorlagen.Gestaltung Wert)> GestaltungenListe =
+        Enum.GetValues<VhsPerfekt.Domain.Vorlagen.Gestaltung>().Select(g => (VhsPerfekt.Domain.Vorlagen.Briefgestaltung.Anzeige(g), g)).ToList();
+
+    private static System.Collections.IEnumerable Gestaltungen => GestaltungenListe.Select(x => new { x.Text, x.Wert }).ToList();
+
+    private static System.Collections.IEnumerable Anredestile => new[]
+    {
+        new { Text = "förmlich („Sehr geehrte Frau …“)", Wert = Anredestil.Foermlich },
+        new { Text = "freundlich („Guten Tag Frau …“)", Wert = Anredestil.Informell },
+    };
+
+    private async Task MailvorschauAsync()
+        => vorschauHtml = await Vorgang.AusfuehrenAsync(d => Task.FromResult(d.GetRequiredService<Rundschreiben>().VorschauHtml(text, gestaltung)));
+
+    private async Task ArchivLadenAsync()
+        => archiv = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<Rundschreiben>().ArchivAsync(20));
+
+    private async Task ArchivAnsehenAsync(VhsPerfekt.Domain.Vorlagen.GesendetesRundschreiben r)
+        => vorschauHtml = await Vorgang.AusfuehrenAsync(d => Task.FromResult(d.GetRequiredService<Rundschreiben>().VorschauHtml(r.Html, r.Gestaltung)));
+
+    /// <summary>Titel, Text, Gestaltung und Anrede übernehmen; Zielgruppe (Filter) und Empfängerzählung bleiben neu (QA-66).</summary>
+    private void AlsVorlage(VhsPerfekt.Domain.Vorlagen.GesendetesRundschreiben r)
+    {
+        (betreff, text, gestaltung, anredestil, zweck) = (r.Betreff, r.Html, r.Gestaltung, r.Anredestil, r.Zweck);
+        vorschau = null;
+        vorschauHtml = null;
+    }
+
+    /// <summary>Zielgruppe lesbar für das Archiv: Suche und gesetzte Filter.</summary>
+    private string ZielgruppeText()
+    {
+        var teile = new List<string>();
+        if (!string.IsNullOrWhiteSpace(filter.Suche)) teile.Add($"Suche „{filter.Suche}“");
+        if (filter.Rolle is { } r) teile.Add(PersonMerkmal.RollenAnzeige(r));
+        if (filter.Status is { } s) teile.Add(PersonenstatusAnzeige.Text(s));
+        if (filter.Fachbereich is { } fb) teile.Add($"FB {fb}");
+        return teile.Count == 0 ? "alle Personen" : string.Join(" · ", teile);
+    }
+
+    private string? folgeTitel;
+    private IReadOnlyList<NaechsterSchritt> folgeschritte = [];
+
+    private Freigabe SpeichernFreigabe =>
+        (!nurEinName && string.IsNullOrWhiteSpace(vorname)) || string.IsNullOrWhiteSpace(nachname)
+            ? Freigabe.Nein(nurEinName ? "Bitte den Namen laut Ausweis im Feld Nachname eintragen." : "Bitte zuerst Vor- und Nachnamen eintragen (Pflichtfelder) – oder „Nur ein Name laut Ausweis“ ankreuzen.")
+            : kandidaten.Count > 0 && !dublettenGeprueft
+                ? Freigabe.Nein("Es gibt eine mögliche Dublette. Bitte prüfen und bestätigen, dass es eine andere Person ist – oder die vorhandene Person öffnen.")
+                : Freigabe.Ja;
+
+    private Freigabe RundschreibenFreigabe => zahlen is not { Gesamt: > 0 }
+        ? Freigabe.Nein("Keine Treffer: Suche oder Filter anpassen.")
+        : Freigabe.Ja;
+
+    private Freigabe SendenFreigabe =>
+        string.IsNullOrWhiteSpace(betreff) || string.IsNullOrWhiteSpace(text)
+            ? Freigabe.Nein("Bitte Betreff und Text eingeben.")
+            : vorschau is null
+                ? Freigabe.Nein("Bitte zuerst „Empfänger zählen“: so sehen Sie vor dem Versand, wie viele Mails entstehen.")
+                : vorschau.Empfaenger == 0
+                    ? Freigabe.Nein("Keine Empfänger: Niemand in der Trefferliste hat eine E-Mail-Adresse (bzw. eine Einwilligung).")
+                    : Freigabe.Ja;
+
+    private string ExportAdresse
+    {
+        get
+        {
+            var teile = new List<string>();
+            if (!string.IsNullOrWhiteSpace(filter.Suche)) teile.Add($"suche={Uri.EscapeDataString(filter.Suche)}");
+            if (filter.Rolle is { } r) teile.Add($"rolle={r}");
+            if (filter.Status is { } s) teile.Add($"status={s}");
+            if (filter.Fachbereich is { } fb) teile.Add($"fb={fb}");
+            if (filter.NurDublettenHinweise) teile.Add("dubletten=true");
+            return "personen/export" + (teile.Count > 0 ? "?" + string.Join("&", teile) : "");
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        formularOffen = Neu == 1;
+        filter = FilterAusAdresse();
+        suche = filter.Suche;
+        fachbereiche = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IStammdaten>().FachbereicheAsync());
+        await HinweiseUndZahlenLadenAsync();
+    }
+
+    private async Task HinweiseUndZahlenLadenAsync()
+    {
+        var paare = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IDublettenSuche>().PaareAsync());
+        dublettenIds = paare.SelectMany(p => new[] { p.A, p.B }).ToHashSet();
+        await ZaehlenAsync();
+    }
+
+    /// <summary>Zählt; findet eine Suche genau nichts, wird sie unscharf wiederholt (ähnliche Schreibweisen, QA-60).</summary>
+    private async Task ZaehlenAsync()
+    {
+        filter = filter with { Unscharf = false };
+        zahlen = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IPersonenAbfrage>().ZaehlenAsync(filter));
+        if (zahlen is { Gesamt: 0 } && !string.IsNullOrWhiteSpace(filter.Suche))
+        {
+            var unscharf = filter with { Unscharf = true };
+            var z = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IPersonenAbfrage>().ZaehlenAsync(unscharf));
+            if (z is { Gesamt: > 0 })
+            {
+                (filter, zahlen) = (unscharf, z);
+            }
+        }
+    }
+
+    /// <summary>Virtualize fragt nach Positionen; geladen wird per Keyset in Blöcken, bis die Position erreicht ist.</summary>
+    private async ValueTask<ItemsProviderResult<PersonZeile>> LadenAsync(ItemsProviderRequest anfrage)
+    {
+        await ladesperre.WaitAsync(anfrage.CancellationToken);
+        try
+        {
+            var aktuellerFilter = filter;
+            // Mindestens den ersten Block laden: Virtualize fragt beim ersten Rendern auch mit Anzahl 0 an.
+            while (!ende && (geladen.Count == 0 || geladen.Count < anfrage.StartIndex + anfrage.Count))
+            {
+                var nach = geladen.Count == 0 ? null : Seitenschluessel.Von(geladen[^1]);
+                var uhr = Stopwatch.StartNew();
+                var block = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IPersonenAbfrage>()
+                    .SeiteAsync(aktuellerFilter, nach, Blockgroesse, anfrage.CancellationToken));
+                if (geladen.Count == 0)
+                {
+                    ersteMs = uhr.Elapsed.TotalMilliseconds;
+                }
+
+                geladen.AddRange(block);
+                ende = block.Count < Blockgroesse;
+            }
+
+            var gesamt = ende ? geladen.Count : Math.Max(zahlen?.Gesamt ?? 0, geladen.Count + 1);
+            return new ItemsProviderResult<PersonZeile>(geladen.Skip(anfrage.StartIndex).Take(anfrage.Count).ToList(), gesamt);
+        }
+        finally
+        {
+            ladesperre.Release();
+        }
+    }
+
+    private async Task Setzen(PersonenFilter neu)
+    {
+        filter = neu with { Suche = suche };
+        geladen.Clear();
+        ende = false;
+        ersteMs = null;
+        vorschau = null;
+        await ZaehlenAsync();
+        if (zustandSchreiben)
+        {
+            Ruecksprung.ZustandSetzen(Navigation, ListenUrl);
+        }
+
+        if (liste is not null)
+        {
+            await liste.RefreshDataAsync();
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SucheGeaendert()
+    {
+        sucheVerzoegerung?.Cancel();
+        sucheVerzoegerung = new CancellationTokenSource();
+        var token = sucheVerzoegerung.Token;
+        try
+        {
+            await Task.Delay(250, token);
+            await Setzen(filter);
+        }
+        catch (TaskCanceledException)
+        {
+            // Nutzer tippt noch.
+        }
+    }
+
+    private RenderFragment Chip(string text, int anzahl, bool an, Func<Task> klick, string? titel = null) => __builder =>
+    {
+        <button class="vhs-chip @(an ? "on" : "")" title="@titel" disabled="@(anzahl == 0 && !an)" @onclick="klick" aria-pressed="@(an ? "true" : "false")">
+            @text <span class="vhs-chip-n">@anzahl</span>
+        </button>
+    };
+
+    private string FachbereichName(int nr) => fachbereiche.FirstOrDefault(f => f.Nr == nr)?.Anzeige ?? $"FB {nr}";
+
+    private static string StatusStil(Personenstatus s) => s switch
+    {
+        Personenstatus.Aktiv => "gut",
+        Personenstatus.Ruhend => "neutral",
+        Personenstatus.LoeschungVorgemerkt => "warn",
+        _ => "info",
+    };
+
+    private void VorsatzUebernehmen()
+    {
+        var (v, vs, n, z) = Namensvorsatz.Zerlegen(vorname, nachname ?? "");
+        (vorname, vorsatz, nachname) = (v, vs, n);
+        zusatz = string.IsNullOrWhiteSpace(zusatz) && z.Length > 0 ? z : zusatz;
+    }
+
+    private async Task NurEinNameGeaendertAsync()
+    {
+        if (nurEinName)
+        {
+            vorname = null;
+        }
+
+        await DublettenPruefenAsync();
+    }
+
+    private async Task TitelUebernehmenAsync()
+    {
+        var (erkannt, v, n) = Titelerkennung.Abtrennen(vorname, nachname);
+        if (erkannt is null || v.Length == 0 || n.Length == 0)
+        {
+            return;
+        }
+
+        titel = Titelerkennung.Zusammen(titel, erkannt);
+        vorname = v;
+        nachname = n;
+        await DublettenPruefenAsync();
+    }
+
+    private async Task DublettenPruefenAsync()
+    {
+        dublettenGeprueft = false;
+        kandidaten = (!nurEinName && string.IsNullOrWhiteSpace(vorname)) || string.IsNullOrWhiteSpace(nachname)
+            ? []
+            : await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IDublettenSuche>().KandidatenAsync(nurEinName ? "" : vorname!, nachname!, geburtsdatum));
+    }
+
+    private async Task SpeichernAsync()
+    {
+        fehler = null;
+        speichert = true;
+        try
+        {
+            var person = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<PersonenDienst>()
+                .AnlegenAsync(nurEinName ? "" : vorname!, nachname!, geburtsdatum, eMail, sprache, titel: titel, vorsatz: vorsatz, zusatz: zusatz));
+            var name = person.Anzeigename;
+            Hinweise.Notify(NotificationSeverity.Success, "Gespeichert", $"{name} wurde angelegt und protokolliert.");
+            folgeTitel = $"{name} wurde angelegt. Wie geht es weiter?";
+            folgeschritte =
+            [
+                new("Person öffnen", $"personen/{person.Id}", "Adresse, Einwilligungen und Vollmachten ergänzen", Hauptschritt: true),
+                new("Zu einem Kurs anmelden", $"anmeldung?person={person.Id}", "Tresen-Assistent mit dieser Person starten"),
+                new("Weitere Person anlegen", "personen?neu=1"),
+            ];
+            titel = vorname = nachname = eMail = vorsatz = zusatz = null;
+            nurEinName = false;
+            geburtsdatum = null;
+            sprache = "de";
+            kandidaten = [];
+            formularOffen = false;
+            await HinweiseUndZahlenLadenAsync();
+            await Setzen(filter);
+        }
+        catch (ArgumentException ex)
+        {
+            fehler = ex.Message;
+        }
+        finally
+        {
+            speichert = false;
+        }
+    }
+
+    private async Task VorschauAsync()
+    {
+        rechnet = true;
+        vorschau = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<Rundschreiben>().VorschauAsync(filter, zweck));
+        rechnet = false;
+    }
+
+    private async Task RundschreibenSendenAsync()
+    {
+        sendet = true;
+        try
+        {
+            var zielgruppe = ZielgruppeText();
+            var ergebnis = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<Rundschreiben>()
+                .SendenGestaltetAsync(filter, zweck, betreff!, text!, gestaltung, anredestil, zielgruppe));
+            Hinweise.Notify(NotificationSeverity.Success, "Im Postausgang", $"{ergebnis.Eingereiht} Mails eingereiht, {ergebnis.Uebersprungen} übersprungen.");
+            rundschreibenOffen = false;
+            folgeTitel = $"{ergebnis.Eingereiht} Mails liegen im Postausgang.";
+            folgeschritte = [new("Postausgang ansehen", "postausgang", Hauptschritt: true), new("Protokoll ansehen", "protokoll")];
+            betreff = text = vorschauHtml = null;
+            vorschau = null;
+            await ArchivLadenAsync();
+        }
+        finally
+        {
+            sendet = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        sucheVerzoegerung?.Cancel();
+        sucheVerzoegerung?.Dispose();
+        ladesperre.Dispose();
+    }
+}

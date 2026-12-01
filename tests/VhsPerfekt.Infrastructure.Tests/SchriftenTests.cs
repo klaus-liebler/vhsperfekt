@@ -47,7 +47,7 @@ public sealed class SchriftenTests
     public void Brief_PDF_bettet_Liberation_ein_und_nutzt_keine_Systemschrift()
     {
         var pdf = new BriefPdf(new QrCodeErzeuger()).Erzeugen(new Brief(
-            "Volkshochschule Test", "Bildungsweg 1 · 48282 Emsdetten", ["Jan Kowalski", "Hauptstraße 1", "48282 Emsdetten"], "Emsdetten, 16.11.2026",
+            "Volkshochschule Test", "Bildungsweg 1 · 00110 Wiesenau", ["Jan Kowalski", "Hauptstraße 1", "00110 Wiesenau"], "Wiesenau, 16.11.2026",
             "Rechnung R-2026-00001", ["Bitte überweisen Sie den Betrag."], [("Betrag", "49,00 €")], null, null, "Ihre vhs", null,
             new Uri("https://vhs.example/brief/abc"), null, null));
 

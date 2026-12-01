@@ -1,6 +1,6 @@
-# Abnahme – Klick-Drehbuch für die vhs Emsdetten Greven Saerbeck (Stand nach Iteration 8)
+# Abnahme – Klick-Drehbuch für die vhs Auental (Stand nach Iteration 8)
 
-**Teilnehmende:** 2–3 Verwaltungsmitarbeitende der vhs EGS (z. B. Teilnehmerservice, Fachbereichsleitung, Buchhaltung/Integrationskurs-Team)
+**Teilnehmende:** 2–3 Verwaltungsmitarbeitende der vhs Auental (z. B. Teilnehmerservice, Fachbereichsleitung, Buchhaltung/Integrationskurs-Team)
 **Dauer:** 60–90 Minuten · **Adresse:** die lokale Testinstanz (z. B. `http://localhost:5189`) · **Daten:** ausschließlich fiktive Demodaten
 
 > **Datumsangaben:** Die Demodaten sind auf den 16.11.2026 zugeschnitten und werden beim Anlegen einer neuen Datenbank um ganze Wochen auf das aktuelle Datum verschoben (Kurse, Termine, Fristen, Rechnungen, Aufgaben …). Kursnummern und Semester heißen dann ggf. anders als unten (z. B. `27F-501` statt `26H-501`) – die Endziffern bleiben gleich.
@@ -38,7 +38,7 @@ Moderation: Pro Aufgabe die Zeit (Start bis „fertig“ oder Abbruch) und Beoba
 ## 1. Person anlegen und Namensänderung
 
 - **Testkonto:** Doris Gärtner · **Startpunkt:** Startseite → **Person anlegen**
-- **Aufgabe:** Legen Sie *Mira Albers*, geboren 12.03.1992, mit E-Mail und Anschrift in Emsdetten an. Frau Albers hat
+- **Aufgabe:** Legen Sie *Mira Albers*, geboren 12.03.1992, mit E-Mail und Anschrift in Wiesenau an. Frau Albers hat
   geheiratet und heißt ab dem 1. des Monats *Mira Albers-Kühn*, ihr Geburtsname ist *Albers* – tragen Sie das über
   **Stammdaten ändern** auf der Personenseite ein.
 - **Erwartung:**

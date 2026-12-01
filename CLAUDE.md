@@ -1,6 +1,6 @@
 # VhsPerfekt – Übergabe für Claude Code
 
-Webbasierte Verwaltung einer Volkshochschule. Pilot: **vhs Emsdetten Greven Saerbeck (vhs EGS)**. Einfach für Verwaltung,
+Webbasierte Verwaltung einer Volkshochschule. Pilot: eine Volkshochschule in NRW; Demodaten und Bilder zeigen die erfundene **vhs Auental** (Orte Wiesenau, Brückenhain, Lehmbeck – alles fiktiv, keine echten Einrichtungs- oder Ortsnamen). Einfach für Verwaltung,
 Kursleitungen und Teilnehmende; Routinen automatisiert, aber immer protokolliert. Ansprechpartner: Klaus.
 
 ## Konzeptdokumente
@@ -28,7 +28,7 @@ src/VhsPerfekt.Infrastructure  EF Core (VhsPerfektDbContext, Schema per EnsureCr
 src/VhsPerfekt.Adapters.Mocks  Sitzungs-Claims (MockAnmeldung), Mail/Schnittstellen, Übersetzer, Virenprüfung, Geokodierer, BAMF (Mocks)
 src/VhsPerfekt.Web             Anmeldung (Zugang/: ASP.NET Core Identity), Blazor-Seiten (Components/Pages, Bausteine, Layout), Shop-API, Portale, Demodaten (Entwicklung/)
 tests/…                     Domain, Application, Infrastructure (Wegwerf-Datenbank je Test aus Vorlage, Schema wie im Betrieb), Web (ShopTestHost), Shop.Komponente (Headless-Edge)
-tools/Testdaten             Startdaten vhs EGS (testbenutzer-vhs-egs.json, logo), Beispiel-CSV für Importe
+tools/Testdaten             Startdaten vhs Auental (testbenutzer-vhs-auental.json, logo), Beispiel-CSV für Importe
 deploy/server               Bereitstellungs-Kit (Runbook, Schritt-Skripte, deploy.ps1)
 ```
 

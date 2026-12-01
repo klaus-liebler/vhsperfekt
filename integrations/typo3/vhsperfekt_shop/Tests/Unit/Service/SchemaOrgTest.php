@@ -18,7 +18,7 @@ final class SchemaOrgTest extends TestCase
     #[Test]
     public function kursMitInstanzOrtUndAngebot(): void
     {
-        $d = SchemaOrg::kurs(self::detail(), 'vhs Emsdetten-Greven-Saerbeck', 'https://www.vhs.example/kurse/26h-501-englisch-a2-konversation');
+        $d = SchemaOrg::kurs(self::detail(), 'vhs Auental', 'https://www.vhs.example/kurse/26h-501-englisch-a2-konversation');
 
         self::assertSame('Course', $d['@type']);
         self::assertSame('26H-501', $d['courseCode']);
@@ -30,7 +30,7 @@ final class SchemaOrgTest extends TestCase
         self::assertSame('2026-09-29', $instanz['startDate']);
         self::assertSame('2027-01-12', $instanz['endDate']);
         self::assertSame('PostalAddress', $instanz['location']['address']['@type']);
-        self::assertSame('48282', $instanz['location']['address']['postalCode']);
+        self::assertSame('00110', $instanz['location']['address']['postalCode']);
         self::assertContains('Barrierefreier Zugang (DIN 18040)', array_column($instanz['location']['amenityFeature'], 'name'));
         self::assertSame(12, $instanz['courseSchedule']['repeatCount']);
     }

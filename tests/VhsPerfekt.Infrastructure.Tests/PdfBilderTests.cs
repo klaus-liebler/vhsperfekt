@@ -16,7 +16,7 @@ public sealed class PdfBilderTests
     private static int Bilder(byte[] pdf) => Regex.Matches(Encoding.Latin1.GetString(pdf), @"/Subtype\s*/Image").Count;
 
     private static Brief Brief(string? persoenlicherQr) => new(
-        "Volkshochschule Test", "Bildungsweg 1 · 48282 Emsdetten", ["Jan Kowalski", "Hauptstraße 1", "48282 Emsdetten"], "Emsdetten, 15.11.2026",
+        "Volkshochschule Test", "Bildungsweg 1 · 00110 Wiesenau", ["Jan Kowalski", "Hauptstraße 1", "00110 Wiesenau"], "Wiesenau, 15.11.2026",
         "Teilnahmebescheinigung", ["Sie haben am Kurs teilgenommen."], [("Kurs", "26H-501 Englisch A2")], null, null, "Ihre vhs", null,
         new Uri("https://vhs.example/brief/abc"), persoenlicherQr, persoenlicherQr is null ? null : "Ihr Ausweis");
 
@@ -36,7 +36,7 @@ public sealed class PdfBilderTests
 
     private static Briefkopf MitLogo()
     {
-        var e = new VhsPerfekt.Domain.Stammdaten.Einrichtung("Volkshochschule Test", "vhs Test", ["Emsdetten"], "NRW");
+        var e = new VhsPerfekt.Domain.Stammdaten.Einrichtung("Volkshochschule Test", "vhs Test", ["Wiesenau"], "NRW");
         e.LogoSetzen(new QrCodeErzeuger().Png("Logo")); // irgendein gültiges PNG
         e.WebsiteSetzen("www.vhs.example");
         var k = new Briefkopf();

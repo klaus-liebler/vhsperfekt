@@ -116,7 +116,7 @@ public sealed class ArchitekturTests
         {
             var p = Person.Anlegen($"Vor{i}", $"Nach{i}", heute.AddYears(-3), jetzt.AddYears(-3), heute.AddYears(-30 - i), $"p{i}@example.org");
             p.RolleHinzufuegen(Personenrolle.Teilnehmende | Personenrolle.Dozierende, heute.AddYears(-3), Erfassung.Erst(jetzt.AddYears(-3)));
-            var a = p.AdresseHinzufuegen(null, "Weg 1", "48282", "Emsdetten", heute.AddYears(-3), Erfassung.Erst(jetzt.AddYears(-3)));
+            var a = p.AdresseHinzufuegen(null, "Weg 1", "00110", "Wiesenau", heute.AddYears(-3), Erfassung.Erst(jetzt.AddYears(-3)));
             p.AdressKennzeichnenAb(AdressKennzeichenArt.UeblicherAufenthaltsort, a, heute.AddYears(-3), Erfassung.Erst(jetzt.AddYears(-3)));
             // zufällige Änderungen in Vergangenheit und Zukunft
             var tag = heute.AddDays(zufall.Next(-200, 40));
@@ -124,7 +124,7 @@ public sealed class ArchitekturTests
             {
                 case 0: p.NameAendernAb($"Vor{i}", $"Neu{i}", tag, "Heirat", jetzt); break;
                 case 1: p.RolleBeendenAb(Personenrolle.Dozierende, tag, Erfassung.Aenderung(jetzt, "Ende")); break;
-                case 2: p.UmzugAb(a, null, "Neuweg 2", "48268", "Greven", tag, Erfassung.Aenderung(jetzt, "Umzug")); break;
+                case 2: p.UmzugAb(a, null, "Neuweg 2", "00120", "Brückenhain", tag, Erfassung.Aenderung(jetzt, "Umzug")); break;
                 case 3: p.AngabeAendern(MerkmalArt.Titel, "Dr.", tag, Erfassung.Aenderung(jetzt, "Promotion"), korrektur: false); break;
                 default: p.SpracheAendernAb("tr", tag, Erfassung.Aenderung(jetzt, "Wunsch")); break;
             }

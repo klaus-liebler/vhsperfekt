@@ -29,9 +29,9 @@ public sealed class InfomonitorTests
         Zeitzone.Festlegen("Europe/Berlin");
         await using var t = await TestDatenbank.ErzeugenAsync();
         var heute = DateOnly.FromDateTime(t.Uhr.GetLocalNow().LocalDateTime); // 15.11.2026, 8:00
-        var haus = new Ort(Ortsart.Gebaeude, "Haus Emsdetten");
+        var haus = new Ort(Ortsart.Gebaeude, "Haus Wiesenau");
         var raum = new Ort(Ortsart.Raum, "Seminarraum", haus.Id, "E 1.01");
-        var fremd = new Ort(Ortsart.Gebaeude, "Haus Greven");
+        var fremd = new Ort(Ortsart.Gebaeude, "Haus Brückenhain");
         var semester = new Semester("Herbst 2026", "26H", new DateOnly(2026, 8, 24), new DateOnly(2027, 2, 28));
         var art = new Kursart("Sprachen", Nutzungsart.Seminar, [], Buchungsrichtlinie.Oeffentlich);
         var kurs = new Kurs("26H-100", "Englisch B1", semester, 8, art, 1, 12);
@@ -47,16 +47,16 @@ public sealed class InfomonitorTests
             db.AddRange(haus, raum, fremd, semester, art, kurs, anderswo);
             await db.SaveChangesAsync(ct);
             await Should.ThrowAsync<InvalidOperationException>(() => Dienst(t, db, Tresen).AnlegenAsync("Foyer", haus.Id, null, ct));
-            (_, geheimnis) = await Dienst(t, db, Verwaltungsleitung).AnlegenAsync("Foyer Emsdetten", haus.Id, null, ct);
+            (_, geheimnis) = await Dienst(t, db, Verwaltungsleitung).AnlegenAsync("Foyer Wiesenau", haus.Id, null, ct);
         }
 
         await using (var db = t.NeuerKontext())
         {
             var inhalt = (await Dienst(t, db, Tresen).InhaltAsync(geheimnis, ct))!;   // Bildschirm braucht keine Rolle
-            inhalt.Ort.ShouldBe("Haus Emsdetten");
+            inhalt.Ort.ShouldBe("Haus Wiesenau");
             inhalt.Jetzt.Select(z => z.Beginn.Hour).ShouldBe([7]);
             inhalt.Spaeter.Select(z => (z.Beginn.Hour, z.Ausgefallen)).ShouldBe([(10, false), (18, true)]);
-            inhalt.Spaeter.ShouldAllBe(z => z.Titel == "Englisch B1");                 // Greven erscheint nicht
+            inhalt.Spaeter.ShouldAllBe(z => z.Titel == "Englisch B1");                 // Brückenhain erscheint nicht
             (await Dienst(t, db, Tresen).InhaltAsync("falsch", ct)).ShouldBeNull();
         }
 

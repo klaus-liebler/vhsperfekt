@@ -31,8 +31,8 @@ public class DokumentationTests
     }
 
     [Theory]
-    [InlineData("[x](https://www.vhs-egs.de)", "href=\"https://www.vhs-egs.de\"")]
-    [InlineData("[x](mailto:info@vhs-egs.de)", "href=\"mailto:info@vhs-egs.de\"")]
+    [InlineData("[x](https://www.vhs-auental.example.org)", "href=\"https://www.vhs-auental.example.org\"")]
+    [InlineData("[x](mailto:info@vhs-auental.example.org)", "href=\"mailto:info@vhs-auental.example.org\"")]
     [InlineData("[x](#bedienung)", "href=\"#bedienung\"")]
     public void Erlaubte_Links_bleiben(string markdown, string erwartet)
         => MarkdownDarstellung.AlsHtml(markdown).ShouldContain(erwartet);

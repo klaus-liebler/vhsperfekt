@@ -14,13 +14,13 @@ public class DatenhistorieTests
     private static Person PersonMitAllenAenderungen()
     {
         var p = Person.Anlegen("Olena", "Kovalenko", new DateOnly(2025, 3, 1), T0, new DateOnly(1991, 1, 21), "olena@example.org", "uk", "Teilnehmerservice");
-        var w1 = p.AdresseHinzufuegen(null, "Lindenstraße 14", "48282", "Emsdetten", new DateOnly(2025, 3, 1), Erfassung.Erst(T0));
+        var w1 = p.AdresseHinzufuegen(null, "Lindenstraße 14", "00110", "Wiesenau", new DateOnly(2025, 3, 1), Erfassung.Erst(T0));
         p.AdressKennzeichnenAb(AdressKennzeichenArt.UeblicherAufenthaltsort, w1, new DateOnly(2025, 3, 1), Erfassung.Erst(T0));
         var nr = p.RufnummerHinzufuegen(RufnummerArt.Mobil, "+49 151 1", Messagingdienst.Sms, true, true, new DateOnly(2025, 3, 1), Erfassung.Erst(T0));
 
         p.NameAendernAb("Olena", "Kovalenko-Weber", new DateOnly(2025, 4, 1), "Heirat", T(1), "J. Krüger");                      // Name
         p.GeburtsdatumKorrigieren(new DateOnly(1991, 1, 12), Erfassung.Korrektur(T(2), "Pass", "J. Krüger"));                      // Geburtsdatum
-        p.UmzugAb(w1, null, "Grevener Damm 120", "48282", "Emsdetten", new DateOnly(2025, 6, 1), Erfassung.Aenderung(T(3), "Umzug")); // Adressen
+        p.UmzugAb(w1, null, "Brückenhainer Damm 120", "00110", "Wiesenau", new DateOnly(2025, 6, 1), Erfassung.Aenderung(T(3), "Umzug")); // Adressen
         p.RufnummerAendernAb(nr, RufnummerArt.Mobil, "+49 151 1", Messagingdienst.Sms | Messagingdienst.Signal, true, true,
             new DateOnly(2025, 6, 1), Erfassung.Aenderung(T(4), "Signal"));                                                         // Telefon
         p.EMailHinzufuegen(EMailArt.Dienstlich, "o.kovalenko@firma.example", false, new DateOnly(2025, 6, 1), Erfassung.Aenderung(T(5), "neu")); // E-Mail
@@ -58,8 +58,8 @@ public class DatenhistorieTests
         geburt.NeuerWert.ShouldBe("12.01.1991");
 
         var aufenthalt = eintraege.Single(e => e.Feld == "Üblicher Aufenthaltsort" && e.Art == Erfassungsart.AenderungAbDatum);
-        aufenthalt.AlterWert.ShouldBe("Lindenstraße 14, 48282 Emsdetten");
-        aufenthalt.NeuerWert.ShouldBe("Grevener Damm 120, 48282 Emsdetten");
+        aufenthalt.AlterWert.ShouldBe("Lindenstraße 14, 00110 Wiesenau");
+        aufenthalt.NeuerWert.ShouldBe("Brückenhainer Damm 120, 00110 Wiesenau");
 
         eintraege.ShouldContain(e => e.Feld == "Postadresse" && e.Art == Erfassungsart.Beendet);
     }
@@ -84,7 +84,7 @@ public class DatenhistorieTests
         alterName.GueltigBis.ShouldBe(new DateOnly(2025, 4, 1));
 
         var auszug = eintraege.Single(e => e.Feld == "Postadresse" && e.Art == Erfassungsart.Beendet);
-        auszug.AlterWert.ShouldBe("Lindenstraße 14, 48282 Emsdetten");
+        auszug.AlterWert.ShouldBe("Lindenstraße 14, 00110 Wiesenau");
         auszug.NeuerWert.ShouldBe("(aufgegeben)");
     }
 }

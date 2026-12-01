@@ -1,9 +1,9 @@
 namespace VhsPerfekt.Application.Betrieb;
 
 /// <summary>Eine Volkshochschule (Mandant). Je Mandant gibt es eine eigene Datenbank (siehe docs/mandanten.md).</summary>
-/// <param name="Kennung">Kurzkennung, z. B. „vhs-egs“ (Teil von Pfad oder Hostname).</param>
+/// <param name="Kennung">Kurzkennung, z. B. „vhs-auental“ (Teil von Pfad oder Hostname).</param>
 /// <param name="Verbindung">SQLite-Verbindungszeichenfolge der Datenbank dieses Mandanten.</param>
-/// <param name="Host">Optional: Hostname, unter dem der Mandant erreichbar ist (z. B. „vhs-egs.example.org“).</param>
+/// <param name="Host">Optional: Hostname, unter dem der Mandant erreichbar ist (z. B. „vhs-auental.example.org“).</param>
 public sealed record Mandant(string Kennung, string Verbindung, string? Host = null);
 
 /// <summary>
@@ -33,7 +33,7 @@ public sealed class Mandanten
 
     public bool Mehrere => _nachKennung.Count > 1;
 
-    /// <summary>Mandant aus Hostname (exakt) oder erstem Pfadsegment („/vhs-egs/…“); sonst der Standard-Mandant.</summary>
+    /// <summary>Mandant aus Hostname (exakt) oder erstem Pfadsegment („/vhs-auental/…“); sonst der Standard-Mandant.</summary>
     public Mandant Aufloesen(string? host, string? pfad)
     {
         if (!Mehrere)

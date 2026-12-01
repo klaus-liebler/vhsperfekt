@@ -4,7 +4,7 @@ namespace VhsPerfekt.Domain.Tests.Gemeinsam;
 
 public class EinrichtungImpressumTests
 {
-    private static Einrichtung Neu() => new("Volkshochschule Test", "vhs Test", ["Emsdetten"], "NRW");
+    private static Einrichtung Neu() => new("Volkshochschule Test", "vhs Test", ["Wiesenau"], "NRW");
 
     [Fact]
     public void Leeres_Impressum_bedeutet_Platzhalter()

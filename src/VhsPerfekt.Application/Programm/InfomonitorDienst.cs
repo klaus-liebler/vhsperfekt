@@ -61,7 +61,7 @@ public sealed class InfomonitorDienst(IInfomonitorSpeicher speicher, IProgrammSp
         await RechtAsync(abbruch);
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new ArgumentException("Bitte einen Namen angeben, z. B. „Foyer Emsdetten“.", nameof(name));
+            throw new ArgumentException("Bitte einen Namen angeben, z. B. „Foyer Wiesenau“.", nameof(name));
         }
 
         var (m, geheimnis) = Infomonitor.Anlegen(name, ortId, ueberschrift, uhr.GetLocalNow());

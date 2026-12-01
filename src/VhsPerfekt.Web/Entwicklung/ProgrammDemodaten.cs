@@ -9,7 +9,7 @@ using VhsPerfekt.Infrastructure.Personen;
 namespace VhsPerfekt.Web.Entwicklung;
 
 /// <summary>
-/// Programm-Demodaten für die vhs Emsdetten Greven Saerbeck: echte Ortsnamen, fiktive Gebäude, Räume und Adressen,
+/// Programm-Demodaten für die erfundene vhs Auental: fiktive Orte, Gebäude, Räume und Adressen,
 /// 40 Kurse über die 8 Fachbereiche (u. a. Integrationskurs, hybrider Vortrag, unbefristeter Kurs).
 /// </summary>
 internal static class ProgrammDemodaten
@@ -76,7 +76,7 @@ internal static class ProgrammDemodaten
         var fruehjahr = new Semester(Demozeit.Semestername(z.Kuerzel("27F")), z.Kuerzel("27F"), z.D(2027, 2, 1), z.D(2027, 7, 31));
         db.Semester.AddRange(herbst, fruehjahr);
 
-        // Orte (echte Ortsnamen, fiktive Gebäude, Adressen und Räume)
+        // Orte (alles fiktiv: Ortsnamen, Gebäude, Adressen und Räume)
         var orte = new List<Ort>();
         Ort Neu(Ort o)
         {
@@ -87,7 +87,7 @@ internal static class ProgrammDemodaten
         void Merk(Ort o, string schluessel, string? wert = null, string? nachweis = null, DateOnly? bis = null)
             => o.MerkmalSetzenAb(m[schluessel], wert, nachweis, z.D(2024, 1, 1), bis, e);
 
-        var ems = Neu(new Ort(Ortsart.Liegenschaft, "vhs-Haus Emsdetten (fiktiv)").MitAdresse("Bildungsweg 1", "48282", "Emsdetten", 52.1730, 7.5268)
+        var ems = Neu(new Ort(Ortsart.Liegenschaft, "vhs-Haus Wiesenau (fiktiv)").MitAdresse("Bildungsweg 1", "00110", "Wiesenau", 52.1730, 7.5268)
             .MitLage("Zufahrt über den Bildungsweg; Parkplatz hinter Haus B, Bushaltestelle 100 m entfernt."));
         Merk(ems, "park", "20 Plätze");
         Merk(ems, "oepnv", "Bus 230/231");
@@ -132,10 +132,10 @@ internal static class ProgrammDemodaten
         Merk(r["B 1.05"], "nbf", "1. OG ohne Aufzug");
         Merk(r["B 1.05"], "bamf", "gemeldet", "BAMF-Meldung Kursort (fiktiv)", z.D(2026, 12, 31)); // läuft bald ab → Aufgabe
 
-        var greven = Neu(new Ort(Ortsart.Liegenschaft, "Bildungszentrum Greven (fiktiv)").MitAdresse("Am Bildungshaus 3", "48268", "Greven", 52.0917, 7.6086)
+        var brückenhain = Neu(new Ort(Ortsart.Liegenschaft, "Bildungszentrum Brückenhain (fiktiv)").MitAdresse("Am Bildungshaus 3", "00120", "Brückenhain", 52.0917, 7.6086)
             .MitLage("Eingang an der Rückseite, Fahrradstellplätze am Eingang."));
-        Merk(greven, "oepnv", "Bahnhof Greven, 5 Minuten zu Fuß");
-        var gHaupt = Neu(new Ort(Ortsart.Gebaeude, "Hauptgebäude", greven.Id).MitLage("Ein Gebäude, alle Räume ebenerdig oder mit Aufzug."));
+        Merk(brückenhain, "oepnv", "Bahnhof Brückenhain, 5 Minuten zu Fuß");
+        var gHaupt = Neu(new Ort(Ortsart.Gebaeude, "Hauptgebäude", brückenhain.Id).MitLage("Ein Gebäude, alle Räume ebenerdig oder mit Aufzug."));
         Merk(gHaupt, "bf");
         Merk(gHaupt, "lift");
         r["G 1.01"] = Neu(new Ort(Ortsart.Raum, "Seminarraum", gHaupt.Id, "G 1.01").MitLage("1. OG, gegenüber dem Aufzug.")
@@ -146,10 +146,10 @@ internal static class ProgrammDemodaten
         r["G 0.10"] = Neu(new Ort(Ortsart.Raum, "Bewegungsraum", gHaupt.Id, "G 0.10").MitLage("Erdgeschoss, am Ende des Flurs.")
             .MitKapazitaet(Nutzungsart.Bewegung, 18));
 
-        var saerbeck = Neu(new Ort(Ortsart.Liegenschaft, "Bürgerhaus Saerbeck (fiktiv)").MitAdresse("Dorfplatz 2", "48369", "Saerbeck", 52.1745, 7.6330)
+        var lehmbeck = Neu(new Ort(Ortsart.Liegenschaft, "Bürgerhaus Lehmbeck (fiktiv)").MitAdresse("Dorfplatz 2", "00130", "Lehmbeck", 52.1745, 7.6330)
             .MitLage("Am Dorfplatz; Parkplätze vor dem Haus."));
-        Merk(saerbeck, "park");
-        var sHaus = Neu(new Ort(Ortsart.Gebaeude, "Bürgerhaus", saerbeck.Id).MitLage("Haupteingang ebenerdig."));
+        Merk(lehmbeck, "park");
+        var sHaus = Neu(new Ort(Ortsart.Gebaeude, "Bürgerhaus", lehmbeck.Id).MitLage("Haupteingang ebenerdig."));
         Merk(sHaus, "bf");
         r["S Saal"] = Neu(new Ort(Ortsart.Raum, "Saal", sHaus.Id, "S Saal").MitLage("Erdgeschoss, große Flügeltür.")
             .MitKapazitaet(Nutzungsart.Vortrag, 60).MitKapazitaet(Nutzungsart.Seminar, 25).MitKapazitaet(Nutzungsart.Bewegung, 20));
@@ -160,8 +160,8 @@ internal static class ProgrammDemodaten
             .MitKapazitaet(Nutzungsart.Seminar, 30));
         r["Online 2"] = Neu(new Ort(Ortsart.VirtuellerRaum, "vhs.cloud Raum 2", kurzname: "Online 2").MitKapazitaet(Nutzungsart.Online, 50)
             .MitKapazitaet(Nutzungsart.Seminar, 20));
-        r["Treffpunkt"] = Neu(new Ort(Ortsart.AllgemeinerOrt, "Treffpunkt Emsufer (Parkplatz an der Brücke)", kurzname: "Treffpunkt Ems")
-            .MitAdresse("Am Emsufer", "48282", "Emsdetten", 52.1782, 7.5321).MitLage("Treffpunkt am Infoschild auf dem Parkplatz an der Brücke.")
+        r["Treffpunkt"] = Neu(new Ort(Ortsart.AllgemeinerOrt, "Treffpunkt Aueufer (Parkplatz an der Brücke)", kurzname: "Treffpunkt Aue")
+            .MitAdresse("Am Aueufer", "00110", "Wiesenau", 52.1782, 7.5321).MitLage("Treffpunkt am Infoschild auf dem Parkplatz an der Brücke.")
             .MitKapazitaet(Nutzungsart.Exkursion, 25).MitKapazitaet(Nutzungsart.Bewegung, 20));
         db.Orte.AddRange(orte);
 
@@ -192,7 +192,7 @@ internal static class ProgrammDemodaten
         Plan[] plaene =
         [
             new("26H-101", "Klimaanpassung im eigenen Garten", 1, "Vortrag", "A 0.01", [don], "19:00", 90, "2026-11-26", 1, 0, 5, 120, Hybrid: "Online 1"),
-            new("26H-102", "Exkursion: Vögel an der Ems", 1, "Exkursion", "Treffpunkt", [sa], "08:00", 180, "2026-11-21", 1, 12, 6, 20),
+            new("26H-102", "Exkursion: Vögel an der Aue", 1, "Exkursion", "Treffpunkt", [sa], "08:00", 180, "2026-11-21", 1, 12, 6, 20),
             new("26H-103", "Repair-Café: Reparieren lernen", 1, "Kreativ", "B 1.03", [sa], "10:00", 240, "2026-11-28", 2, 25, 6, 12),
             new("26H-104", "Nachhaltig einkaufen und kochen", 1, "Kochen", "A 0.05", [mi], "18:00", 180, "2026-12-02", 2, 39, 6, 12),
             new("26H-201", "Aquarellmalerei für Fortgeschrittene", 2, "Kreativ", "B 1.03", [mo], "18:30", 150, "2026-10-05", 8, 132, 6, 10),
@@ -226,9 +226,9 @@ internal static class ProgrammDemodaten
             new("26H-704", "Pilates fortlaufend (10er-Karte)", 7, "Fortlaufend", "B 1.01", [mo], "18:00", 60, "2026-09-07", null, 89, 0, 14),
             new("26H-801", "Yoga am Abend", 8, "Bewegung", "B 1.01", [don], "19:00", 90, "2026-10-08", 10, 84, 8, 16),
             new("26H-802", "Zumba", 8, "Bewegung", "G 0.10", [mo], "19:00", 60, "2026-10-05", 10, 59, 8, 18),
-            new("26H-803", "Nordic Walking an der Ems", 8, "Bewegung", "Treffpunkt", [sa], "09:00", 90, "2026-09-26", 8, 49, 6, 15),
+            new("26H-803", "Nordic Walking an der Aue", 8, "Bewegung", "Treffpunkt", [sa], "09:00", 90, "2026-09-26", 8, 49, 6, 15),
             new("26H-804", "Qigong", 8, "Bewegung", "B 1.01", [mi], "10:00", 75, "2026-09-30", 10, 69, 6, 14),
-            new("26H-805", "Rückengymnastik in Saerbeck", 8, "Bewegung", "S Saal", [di], "18:00", 60, "2026-10-06", 10, 59, 8, 16),
+            new("26H-805", "Rückengymnastik in Lehmbeck", 8, "Bewegung", "S Saal", [di], "18:00", 60, "2026-10-06", 10, 59, 8, 16),
             new("26H-806", "Fit ab 60", 8, "Bewegung", "G 0.10", [don], "10:00", 60, "2026-10-01", 10, 59, 6, 14),
             new("27F-801", "Yoga am Morgen", 8, "Bewegung", "B 1.01", [di], "09:00", 90, "2027-02-23", 10, 84, 8, 16, Status: Kursstatus.Entwurf),
         ];

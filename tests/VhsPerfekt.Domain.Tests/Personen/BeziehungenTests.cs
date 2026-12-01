@@ -74,7 +74,7 @@ public class BeziehungenTests
     {
         var ziel = Person.Anlegen("Mehmet", "Yılmaz", new DateOnly(2025, 1, 1), Start, new DateOnly(1988, 5, 3), "mehmet@example.org", "tr");
         var dublette = Person.Anlegen("Mehmet", "Yilmaz", new DateOnly(2026, 3, 1), Start.AddDays(60), new DateOnly(1988, 5, 3), "m.yilmaz@example.org");
-        var adresse = dublette.AdresseHinzufuegen(null, "Lindenstraße 3", "48282", "Emsdetten", new DateOnly(2026, 3, 1), Erfassung.Erst(Start.AddDays(60)));
+        var adresse = dublette.AdresseHinzufuegen(null, "Lindenstraße 3", "00110", "Wiesenau", new DateOnly(2026, 3, 1), Erfassung.Erst(Start.AddDays(60)));
         dublette.AdressKennzeichnenAb(AdressKennzeichenArt.UeblicherAufenthaltsort, adresse, new DateOnly(2026, 3, 1), Erfassung.Erst(Start.AddDays(60)));
         dublette.RolleHinzufuegen(Personenrolle.Teilnehmende, new DateOnly(2026, 3, 1), Erfassung.Erst(Start.AddDays(60)));
         var dublettenVersionen = dublette.AlleVersionen.Count();
@@ -85,7 +85,7 @@ public class BeziehungenTests
         stand.EMails.Select(e => e.Adresse).ShouldBe(["mehmet@example.org", "m.yilmaz@example.org"], ignoreOrder: true);
         stand.Aufenthaltsort!.Strasse.ShouldBe("Lindenstraße 3");
         stand.Rollen.HasFlag(Personenrolle.Teilnehmende).ShouldBeTrue();
-        ziel.Wohnort.ShouldBe("Emsdetten");
+        ziel.Wohnort.ShouldBe("Wiesenau");
 
         dublette.Status.ShouldBe(Personenstatus.Zusammengefuehrt);
         dublette.ZusammengefuehrtIn.ShouldBe(ziel.Id);

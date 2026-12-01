@@ -76,26 +76,10 @@ public static class Statistik
 
     private static readonly Dictionary<string, string> Kreise = new(StringComparer.Ordinal)
     {
-        ["48282"] = "Kreis Steinfurt",
-        ["48268"] = "Kreis Steinfurt",
-        ["48369"] = "Kreis Steinfurt",
-        ["48356"] = "Kreis Steinfurt",
-        ["48291"] = "Kreis Steinfurt",
-        ["48431"] = "Kreis Steinfurt",
-        ["48565"] = "Kreis Steinfurt",
-        ["48143"] = "Stadt Münster",
-        ["48145"] = "Stadt Münster",
-        ["48147"] = "Stadt Münster",
-        ["48149"] = "Stadt Münster",
-        ["48151"] = "Stadt Münster",
-        ["48153"] = "Stadt Münster",
-        ["48155"] = "Stadt Münster",
-        ["48157"] = "Stadt Münster",
-        ["48159"] = "Stadt Münster",
-        ["48161"] = "Stadt Münster",
-        ["48163"] = "Stadt Münster",
-        ["48165"] = "Stadt Münster",
-        ["48167"] = "Stadt Münster",
+        ["00110"] = "Kreis Auental",
+        ["00120"] = "Kreis Auental",
+        ["00130"] = "Kreis Auental",
+        ["00150"] = "Kreis Auental",
     };
 
     /// <summary>Kreis bzw. grobes Gebiet aus der Postleitzahl (keine genaue Adresse).</summary>

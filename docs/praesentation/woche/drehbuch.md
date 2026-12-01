@@ -1,6 +1,6 @@
 # Drehbuch „Eine turbulente Woche an der vhs“
 
-Echte Bildschirmfotos der laufenden Anwendung im Schulungsbetrieb (Spielzeit Mo 23.–Fr 27.11.2026, Demodaten der vhs EGS).
+Echte Bildschirmfotos der laufenden Anwendung im Schulungsbetrieb (Spielzeit Mo 23.–Fr 27.11.2026, Demodaten der vhs Auental).
 Die Ereignisse entstehen durch Klicks in der echten Oberfläche (`aufnahmen.json`, `tools/praesentation/app-bilder.mjs`);
 Folien: `szenen.py` → `folien.json` → `py -3 tools/praesentation/praesentation.py woche`. Ablauf siehe `README.md`.
 

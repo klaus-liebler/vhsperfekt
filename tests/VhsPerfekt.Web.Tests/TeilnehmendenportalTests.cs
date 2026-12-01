@@ -231,9 +231,9 @@ public sealed class TeilnehmendenportalTests
         await PortalAsync(w, async p => { await p.MandatWiderrufenAsync(mandat.Id, Ct); return 0; });
         (await PortalAsync(w, p => p.DatenAsync(Ct))).Mandate.Single().Aktiv.ShouldBeFalse();
 
-        await PortalAsync(w, async p => { await p.AdresseAendernAsync("Neue Str. 5", "48268", "Greven", Ct); await p.TelefonSetzenAsync("0171 1234567", Ct); return 0; });
+        await PortalAsync(w, async p => { await p.AdresseAendernAsync("Neue Str. 5", "00120", "Brückenhain", Ct); await p.TelefonSetzenAsync("0171 1234567", Ct); return 0; });
         var d2 = await PortalAsync(w, p => p.DatenAsync(Ct));
-        d2.Ort.ShouldBe("Greven");
+        d2.Ort.ShouldBe("Brückenhain");
         d2.Telefon.ShouldBe("0171 1234567");
     }
 

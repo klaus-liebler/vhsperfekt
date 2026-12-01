@@ -40,7 +40,7 @@ public sealed class RollenUndStammdatenTests
         var jetzt = h.Uhr.GetLocalNow();
         var p = Person.Anlegen("Paula", "Peters", new DateOnly(2024, 1, 1), jetzt.AddYears(-2), new DateOnly(1985, 5, 5), "paula@example.org");
         p.RolleHinzufuegen(Personenrolle.Teilnehmende, new DateOnly(2024, 1, 1), Erfassung.Erst(jetzt.AddYears(-2)));
-        p.AdresseHinzufuegen(null, "Lindenstraße 1", "48282", "Emsdetten", new DateOnly(2024, 1, 1), Erfassung.Erst(jetzt.AddYears(-2)));
+        p.AdresseHinzufuegen(null, "Lindenstraße 1", "00110", "Wiesenau", new DateOnly(2024, 1, 1), Erfassung.Erst(jetzt.AddYears(-2)));
         db.Personen.Add(p);
         db.Benutzerkonten.Add(new Benutzerkonto("tn-paula", "Paula Peters", "Teilnehmende (Portal)", [Rolle.Teilnehmende], [], p.Id));
         await db.SaveChangesAsync(Ct);
@@ -150,7 +150,7 @@ public sealed class RollenUndStammdatenTests
             var p = await db.Personen.SingleAsync(x => x.Id == pid, Ct);
             var alt = p.Adressen.Single().AdressId;
             p.AdressKennzeichnenAb(AdressKennzeichenArt.UeblicherAufenthaltsort, alt, new DateOnly(2024, 1, 1), Erfassung.Erst(h.Uhr.GetLocalNow()));
-            p.UmzugAb(alt, null, "Bergweg 2", "48268", "Greven", umzug, Erfassung.Aenderung(h.Uhr.GetLocalNow(), "Umzug gemeldet"));
+            p.UmzugAb(alt, null, "Bergweg 2", "00120", "Brückenhain", umzug, Erfassung.Aenderung(h.Uhr.GetLocalNow(), "Umzug gemeldet"));
             await db.SaveChangesAsync(Ct);
         }
 
@@ -171,8 +171,8 @@ public sealed class RollenUndStammdatenTests
         h.Uhr.Advance(TimeSpan.FromMinutes(1));
         var jetzt = h.Uhr.GetLocalNow();
         var person = await MitAsync(h, Tresen, d => d.GetRequiredService<IPersonenSpeicher>().LadenAsync(pid, Ct));
-        person!.StandAm(umzug.AddDays(-5), jetzt).Aufenthaltsort!.Ort.ShouldBe("Greven");
-        person.StandAm(umzug.AddDays(-11), jetzt).Aufenthaltsort!.Ort.ShouldBe("Emsdetten");
+        person!.StandAm(umzug.AddDays(-5), jetzt).Aufenthaltsort!.Ort.ShouldBe("Brückenhain");
+        person.StandAm(umzug.AddDays(-11), jetzt).Aufenthaltsort!.Ort.ShouldBe("Wiesenau");
         Datenhistorie.Erstellen(person).ShouldContain(e => e.Art == Erfassungsart.Korrektur && e.Grund == "Meldebescheinigung");
     }
 }

@@ -111,7 +111,7 @@ internal sealed class ShopTestHost : IAsyncDisposable
         var heute = DateOnly.FromDateTime(jetzt.Date);
         var semester = new Semester($"Semester {nummer}", nummer[..3], heute.AddDays(-30), heute.AddDays(300));
         var art = new Kursart($"Art {nummer}", Nutzungsart.Bewegung, [], richtlinie ?? Buchungsrichtlinie.Oeffentlich, sichtbarkeit);
-        var haus = new Ort(Ortsart.Gebaeude, $"Haus {nummer}").MitAdresse("Bildungsweg 1", "48282", "Emsdetten");
+        var haus = new Ort(Ortsart.Gebaeude, $"Haus {nummer}").MitAdresse("Bildungsweg 1", "00110", "Wiesenau");
         var raum = new Ort(Ortsart.Raum, "Bewegungsraum", haus.Id, "B 1.01").MitKapazitaet(Nutzungsart.Bewegung, 30);
         var kurs = new Kurs(nummer, titel ?? $"Yoga {nummer}", semester, 8, art, 1, max).MitBeschreibung("Sanftes Yoga für alle.");
         kurs.EntgeltSetzenAb(Geld.Euro(84), Geld.Euro(63), semester.Beginn, Erfassung.Erst(jetzt.AddMonths(-1)));
@@ -168,7 +168,7 @@ internal sealed class ShopTestHost : IAsyncDisposable
 
     public static object Anfrage(string zahlart = "rechnung", string vorname = "Erika", string agb = "2026-08") => new
     {
-        teilnehmer = new { vorname, nachname = "Muster", geburtsdatum = "1985-04-01", eMail = "erika@example.org", strasse = "Hauptstr. 1", postleitzahl = "48282", ort = "Emsdetten", sprache = "de" },
+        teilnehmer = new { vorname, nachname = "Muster", geburtsdatum = "1985-04-01", eMail = "erika@example.org", strasse = "Hauptstr. 1", postleitzahl = "00110", ort = "Wiesenau", sprache = "de" },
         zahlart,
         lastschrift = zahlart == "lastschrift" ? new { kontoinhaber = "Erika Muster", iban = "DE89 3704 0044 0532 0130 00", bic = (string?)null } : null,
         einwilligungen = new object[]

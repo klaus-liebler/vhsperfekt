@@ -81,27 +81,27 @@ public class IntegrationTests
     }
 
     /// <summary>
-    /// Integrationskurs montags 08:00–12:00 (5,33 UE) ab 02.11.2026 im Bildungshaus Emsdetten (mit Koordinaten).
-    /// Abschnitte für den Test: Modul 1 = 16 UE (drei Termine), Modul 2 = 16 UE. Teilnehmende: Greven (befreit), Emsdetten (Kostenbeitrag), Rheine (befreit).
+    /// Integrationskurs montags 08:00–12:00 (5,33 UE) ab 02.11.2026 im Bildungshaus Wiesenau (mit Koordinaten).
+    /// Abschnitte für den Test: Modul 1 = 16 UE (drei Termine), Modul 2 = 16 UE. Teilnehmende: Brückenhain (befreit), Wiesenau (Kostenbeitrag), Kalkbrügge (befreit).
     /// </summary>
     private static async Task<(Kurs Kurs, List<Person> P, Person Dozentin)> KursAsync(TestDatenbank t)
     {
         var jetzt = t.Uhr.GetLocalNow();
         var semester = new Semester("Herbst 2026", "26H", new DateOnly(2026, 8, 24), new DateOnly(2027, 6, 30));
         var art = new Kursart("Integrationskurs", Nutzungsart.Integrationskurs, [], Buchungsrichtlinie.Integrationskurs, Sichtbarkeit.Intern);
-        var haus = new Ort(Ortsart.Liegenschaft, "Bildungshaus Emsdetten").MitAdresse("Bildungsweg 1", "48282", "Emsdetten", 52.1730, 7.5268);
+        var haus = new Ort(Ortsart.Liegenschaft, "Bildungshaus Wiesenau").MitAdresse("Bildungsweg 1", "00110", "Wiesenau", 52.1730, 7.5268);
         var raum = new Ort(Ortsart.Raum, "Kursraum", haus.Id, "A 1.10").MitKapazitaet(Nutzungsart.Integrationskurs, 25);
         var dozentin = Person.Anlegen("Maria", "Rossi", new DateOnly(2020, 1, 1), jetzt.AddYears(-5), null, "maria@example.org");
         dozentin.RolleHinzufuegen(Personenrolle.Dozierende, new DateOnly(2020, 1, 1), Erfassung.Erst(jetzt.AddYears(-5)));
         dozentin.BeschaeftigungAendernAb(Beschaeftigungsart.Freiberuflich, new DateOnly(2020, 1, 1), Erfassung.Erst(jetzt.AddYears(-5)));
-        dozentin.AdresseHinzufuegen(null, "Marktstr. 1", "48268", "Greven", new DateOnly(2020, 1, 1), Erfassung.Erst(jetzt.AddYears(-5)));
+        dozentin.AdresseHinzufuegen(null, "Marktstr. 1", "00120", "Brückenhain", new DateOnly(2020, 1, 1), Erfassung.Erst(jetzt.AddYears(-5)));
         var kurs = new Kurs("26H-401", "Integrationskurs Modul 1–2", semester, 4, art, 1, 20).MitTeam([new KursDozent(dozentin.Id, true)]);
         kurs.SerieFestlegen(new Serienregel
         {
             Start = new DateOnly(2026, 11, 2), Anzahl = 6, Wochentage = [DayOfWeek.Monday], Beginn = new TimeOnly(8, 0), DauerMinuten = 240, OrtIds = [raum.Id],
         }, Kalender.OhneFerien, new DateOnly(2027, 6, 30));
         kurs.StatusSetzen(Kursstatus.Veroeffentlicht);
-        var orte = new[] { ("48268", "Greven"), ("48282", "Emsdetten"), ("48429", "Rheine") };
+        var orte = new[] { ("00120", "Brückenhain"), ("00110", "Wiesenau"), ("00140", "Kalkbrügge") };
         var liste = orte.Select((o, i) =>
         {
             var p = Person.Anlegen($"Vorname{i + 1}", $"Nachname{i + 1}", new DateOnly(2025, 1, 1), jetzt.AddYears(-1), new DateOnly(1990, 1, i + 1), $"p{i + 1}@example.org");
@@ -136,9 +136,9 @@ public class IntegrationTests
         var ct = TestContext.Current.CancellationToken;
         await w.Integration.BerechtigungErfassenAsync(p[0].Id, Berechtigungsart.Berechtigungsschein, "TN-1001", "BAMF", new DateOnly(2026, 9, 1), new DateOnly(2027, 9, 1), 700, true,
             "Bürgergeld", true, ct);
-        await w.Integration.BerechtigungErfassenAsync(p[1].Id, Berechtigungsart.Verpflichtung, "TN-1002", "Ausländerbehörde Kreis Steinfurt", new DateOnly(2026, 9, 1), null, 700, false,
+        await w.Integration.BerechtigungErfassenAsync(p[1].Id, Berechtigungsart.Verpflichtung, "TN-1002", "Ausländerbehörde Kreis Auental", new DateOnly(2026, 9, 1), null, 700, false,
             null, false, ct);
-        await w.Integration.BerechtigungErfassenAsync(p[2].Id, Berechtigungsart.Verpflichtung, "TN-1003", "Jobcenter Kreis Steinfurt", new DateOnly(2026, 9, 1), null, 700, true,
+        await w.Integration.BerechtigungErfassenAsync(p[2].Id, Berechtigungsart.Verpflichtung, "TN-1003", "Jobcenter Kreis Auental", new DateOnly(2026, 9, 1), null, 700, true,
             "Bürgergeld", true, ct);
         foreach (var x in p)
         {
@@ -305,7 +305,7 @@ public class IntegrationTests
         await BerechtigungenUndAusweiseAsync(t, p);
         await using var db = t.NeuerKontext();
         var w = Erzeugen(t, db, Ik);
-        var antrag = await w.Integration.FahrtkostenBeantragenAsync(kurs.Id, p[0].Id, 2026, 11, 6300, abbruch: ct); // Greven → Emsdetten
+        var antrag = await w.Integration.FahrtkostenBeantragenAsync(kurs.Id, p[0].Id, 2026, 11, 6300, abbruch: ct); // Brückenhain → Wiesenau
         antrag.EntfernungKm.ShouldBeInRange(13m, 18m);
         (await Should.ThrowAsync<InvalidOperationException>(() => w.Integration.FahrtkostenBeantragenAsync(kurs.Id, p[1].Id, 2026, 11, 6300, abbruch: ct)))
             .Message.ShouldContain("kostenbefreiten");
@@ -335,7 +335,7 @@ public class IntegrationTests
         var vorschau = await w.Honorare.VorschauAsync(dozentin.Id, new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), ct);
         var fahrt = vorschau.Berechnungen.Single().Ergebnis.Positionen.Where(x => x.Art == "Fahrtkosten").ToList();
         fahrt.Count.ShouldBe(2); // 02.11. und 09.11.
-        fahrt[0].Menge!.Value.ShouldBeInRange(26m, 36m); // Greven ↔ Emsdetten, hin und zurück (Luftlinie × 1,3)
+        fahrt[0].Menge!.Value.ShouldBeInRange(26m, 36m); // Brückenhain ↔ Wiesenau, hin und zurück (Luftlinie × 1,3)
         fahrt[0].Text.ShouldContain("km × 0,30 €");
     }
 
@@ -350,7 +350,7 @@ public class IntegrationTests
             await Should.ThrowAsync<InvalidOperationException>(async () =>
             {
                 var w0 = Erzeugen(t, db, Ik);
-                var pr0 = await w0.Integration.PruefungAnlegenAsync(Pruefungsart.Dtz, new DateTime(2027, 1, 16, 9, 0, 0), "Emsdetten", kurs.Id, ct);
+                var pr0 = await w0.Integration.PruefungAnlegenAsync(Pruefungsart.Dtz, new DateTime(2027, 1, 16, 9, 0, 0), "Wiesenau", kurs.Id, ct);
                 await w0.Integration.PruefungAnmeldenAsync(pr0.Id, [p[0].Id], ct); // ohne Berechtigung
             });
         }
@@ -358,7 +358,7 @@ public class IntegrationTests
         await BerechtigungenUndAusweiseAsync(t, p);
         await using var db2 = t.NeuerKontext();
         var w = Erzeugen(t, db2, Ik);
-        var lid = await w.Integration.PruefungAnlegenAsync(Pruefungsart.Lid, new DateTime(2027, 1, 23, 9, 0, 0), "Emsdetten", kurs.Id, ct);
+        var lid = await w.Integration.PruefungAnlegenAsync(Pruefungsart.Lid, new DateTime(2027, 1, 23, 9, 0, 0), "Wiesenau", kurs.Id, ct);
         (await w.Integration.PruefungAnmeldenAsync(lid.Id, [p[0].Id, p[1].Id], ct)).ShouldStartWith("BAMF-MOCK-PR-");
         var anmeldung = await db2.Set<Pruefungsanmeldung>().FirstAsync(a => a.PersonId == p[0].Id, ct);
         await Should.ThrowAsync<InvalidOperationException>(() => w.Integration.ErgebnisSetzenAsync(anmeldung.Id, Pruefungsergebnis.Bestanden, 14, ct));

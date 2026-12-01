@@ -11,7 +11,7 @@
     "ende": "2027-01-12T19:30:00",
     "termine": 12,
     "zeiten": "Di 18:00–19:30",
-    "ort": "A 1.12 Kursraum, Emsdetten",
+    "ort": "A 1.12 Kursraum, Wiesenau",
     "entgeltCent": 9800,
     "ermaessigtCent": 7300,
     "barrierefrei": true,
@@ -139,9 +139,9 @@
     {
       "name": "A 1.12 Kursraum",
       "strasse": "Bildungsweg 1",
-      "postleitzahl": "48282",
-      "stadt": "Emsdetten",
-      "wegbeschreibung": "vhs-Haus Emsdetten (fiktiv), Bildungsweg 1, 48282 Emsdetten.\r\nZufahrt über den Bildungsweg; Parkplatz hinter Haus B, Bushaltestelle 100 m entfernt.\r\nHaus A: Haus A liegt direkt an der Straße; Haupteingang mit Rampe, Tresen im Erdgeschoss links.\r\nZum Raum A 1.12: 1. OG, rechts, zweite Tür.\r\nKarte: https://www.openstreetmap.org/?mlat=52.173&mlon=7.5268#map=18/52.173/7.5268",
+      "postleitzahl": "00110",
+      "stadt": "Wiesenau",
+      "wegbeschreibung": "vhs-Haus Wiesenau (fiktiv), Bildungsweg 1, 00110 Wiesenau.\r\nZufahrt über den Bildungsweg; Parkplatz hinter Haus B, Bushaltestelle 100 m entfernt.\r\nHaus A: Haus A liegt direkt an der Straße; Haupteingang mit Rampe, Tresen im Erdgeschoss links.\r\nZum Raum A 1.12: 1. OG, rechts, zweite Tür.\r\nKarte: https://www.openstreetmap.org/?mlat=52.173&mlon=7.5268#map=18/52.173/7.5268",
       "merkmale": [
         "Beamer",
         "Barrierefreier Zugang (DIN 18040)",

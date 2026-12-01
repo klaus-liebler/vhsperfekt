@@ -144,7 +144,7 @@ public sealed class Buchungsvollmacht : BitemporaleVersion<Buchungsvollmacht>
     /// <summary>Namen ergänzen (gebündelt aus Personen bzw. Organisationen gelesen).</summary>
     public void NameSetzen(string name) => BevollmaechtigterName = name;
 
-    /// <summary>z. B. "Sorgerecht, Geburtsurkunde" oder "Betreuerausweis AG Steinfurt".</summary>
+    /// <summary>z. B. "Sorgerecht, Geburtsurkunde" oder "Betreuerausweis AG Wiesenau".</summary>
     public string Nachweis { get; private set; }
 
     internal void Anonymisieren()

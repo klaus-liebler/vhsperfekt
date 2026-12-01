@@ -16,11 +16,11 @@ public sealed class ShopOptionen
 
     public string AgbVersion { get; set; } = "2026-08";
 
-    public string AgbUrl { get; set; } = "https://www.vhs-egs.de/agb";
+    public string AgbUrl { get; set; } = "https://www.vhs-auental.example.org/agb";
 
     public string DatenschutzVersion { get; set; } = "2026-08";
 
-    public string DatenschutzUrl { get; set; } = "https://www.vhs-egs.de/datenschutz";
+    public string DatenschutzUrl { get; set; } = "https://www.vhs-auental.example.org/datenschutz";
 
     /// <summary>Version des Mandatstextes (SEPA-Lastschrift).</summary>
     public string MandatVersion { get; set; } = "2026-08";

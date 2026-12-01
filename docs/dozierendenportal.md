@@ -6,7 +6,7 @@
   Programmheft (aktuelles Semester, optional je Fachbereich). Inhalt ist immer `…/k/{kursnummer}` – der Code bleibt gültig,
   auch wenn sich die Website ändert.
 - `/k/{kursnummer}` ohne gemerktes Gerät: Weiterleitung auf die Kursseite (`Shop:KursSeite`, Standard
-  `shop/kurs.html#kurs={nummer}`; für TYPO3 z. B. `https://www.vhs-egs.de/kurse/{slug}`) mit „In den Warenkorb“.
+  `shop/kurs.html#kurs={nummer}`; für TYPO3 z. B. `https://www.vhs-auental.example.org/kurse/{slug}`) mit „In den Warenkorb“.
 - **Schnellanmeldung**: mit gemerktem Gerät (normale Kamera-App) oder im persönlichen Check-in-Link (dort „Einchecken“
   und den Kurs-QR scannen) erscheint eine Bestätigungsseite mit Kurs, Preis (ggf. ermäßigt) und bisheriger Zahlart
   (Lastschrift nur mit aktivem Mandat). AGB und Datenschutz einmal bestätigen, dann „Verbindlich anmelden“ – dieselbe

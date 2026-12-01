@@ -36,7 +36,7 @@ public class SchemaValidierungTests
         return fehler;
     }
 
-    private static Finanzeinstellungen Einstellungen() => new("Volkshochschule Emsdetten Greven Saerbeck", "Bildungsweg 1\n48282 Emsdetten",
+    private static Finanzeinstellungen Einstellungen() => new("Volkshochschule Auental", "Bildungsweg 1\n48282 Wiesenau",
         Iban.AusBlzUndKonto("40351060", "72000011"), "WELADED1STF", "DE98ZZZ09999999999", "311/5970/1234");
 
     private static Zahlungslauf Lauf(Zahlungslaufart art, bool mitBic)
@@ -75,11 +75,11 @@ public class SchemaValidierungTests
     [Fact]
     public void XRechnung_ist_gueltig_nach_UBL_2_1()
     {
-        var beleg = new Beleg(Belegart.Rechnung, new DateOnly(2026, 11, 15), null, Guid.NewGuid(), "Stadtwerke Emsdetten", "Moorbrückenstraße 30\n48282 Emsdetten",
+        var beleg = new Beleg(Belegart.Rechnung, new DateOnly(2026, 11, 15), null, Guid.NewGuid(), "Stadtwerke Wiesenau", "Moorbrückenstraße 30\n48282 Wiesenau",
             [new Belegposition("Firmenkurs 26H-404 Deutsch am Arbeitsplatz – 8 Teilnehmende", 72000, 8, 9000, kursId: Guid.NewGuid(), art: Positionsart.Kursentgelt),
              new Belegposition("Lehrmaterial", 4550)], Jetzt, "Test", new DateOnly(2026, 11, 29));
         beleg.Festschreiben(new Nummernkreis(Belegart.Rechnung, 2026), Jetzt, "Test");
-        var empf = new Belegempfaenger(null, Guid.NewGuid(), "Stadtwerke Emsdetten", ["Stadtwerke Emsdetten", "Moorbrückenstraße 30", "48282 Emsdetten"],
+        var empf = new Belegempfaenger(null, Guid.NewGuid(), "Stadtwerke Wiesenau", ["Stadtwerke Wiesenau", "Moorbrückenstraße 30", "00110 Wiesenau"],
             "rechnung@stadtwerke.example", "de", "05566-12345-67");
         var xml = XRechnung.Erzeugen(beleg, empf, Einstellungen());
         Validieren(xml, Pfad("ubl-2.1", "maindoc", "UBL-Invoice-2.1.xsd")).ShouldBeEmpty();

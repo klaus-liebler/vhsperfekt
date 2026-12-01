@@ -104,7 +104,7 @@ public static class XRechnung
             a.Plz is null ? null : new XElement(Cbc + "PostalZone", a.Plz),
             new XElement(Cac + "Country", new XElement(Cbc + "IdentificationCode", "DE")));
 
-    /// <summary>Liest Straße, PLZ und Ort aus einer mehrzeiligen Anschrift („Musterstr. 1“ / „48282 Emsdetten“).</summary>
+    /// <summary>Liest Straße, PLZ und Ort aus einer mehrzeiligen Anschrift („Musterstr. 1“ / „00110 Wiesenau“).</summary>
     private static (string? Strasse, string Ort, string? Plz) Ortsangaben(string anschrift)
     {
         var zeilen = anschrift.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

@@ -26,9 +26,9 @@
 
   <ItemGroup>
     <!-- Startdaten der Pilot-VHS: wird beim ersten Start in eine leere Datenbank geladen. -->
-    <Content Include="..\..\tools\Testdaten\testbenutzer-vhs-egs.json" Link="Startdaten\testbenutzer-vhs-egs.json"
+    <Content Include="..\..\tools\Testdaten\testbenutzer-vhs-auental.json" Link="Startdaten\testbenutzer-vhs-auental.json"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\tools\Testdaten\logo-vhs-egs.png" Link="Startdaten\logo-vhs-egs.png"
+    <Content Include="..\..\tools\Testdaten\logo-vhs-auental.png" Link="Startdaten\logo-vhs-auental.png"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

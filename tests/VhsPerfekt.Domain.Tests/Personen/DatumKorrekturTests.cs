@@ -16,9 +16,9 @@ public sealed class DatumKorrekturTests
     private static (Person P, Guid Alt, Guid Neu) MitUmzug()
     {
         var p = Person.Anlegen("Erika", "Muster", new DateOnly(2020, 1, 1), Anfang);
-        var alt = p.AdresseHinzufuegen(null, "Lindenstr. 5", "48282", "Emsdetten", new DateOnly(2020, 1, 1), Erfassung.Erst(Anfang));
+        var alt = p.AdresseHinzufuegen(null, "Lindenstr. 5", "00110", "Wiesenau", new DateOnly(2020, 1, 1), Erfassung.Erst(Anfang));
         p.AdressKennzeichnenAb(AdressKennzeichenArt.UeblicherAufenthaltsort, alt, new DateOnly(2020, 1, 1), Erfassung.Erst(Anfang));
-        var neu = p.UmzugAb(alt, null, "Bergweg 2", "48268", "Greven", new DateOnly(2026, 8, 1), Erfassung.Aenderung(Gemeldet, "Umzug gemeldet"));
+        var neu = p.UmzugAb(alt, null, "Bergweg 2", "00120", "Brückenhain", new DateOnly(2026, 8, 1), Erfassung.Aenderung(Gemeldet, "Umzug gemeldet"));
         return (p, alt, neu);
     }
 
@@ -26,15 +26,15 @@ public sealed class DatumKorrekturTests
     public void Umzugsdatum_korrigieren_verschiebt_Ende_der_alten_und_Beginn_der_neuen_Adresse()
     {
         var (p, _, neu) = MitUmzug();
-        p.StandAm(new DateOnly(2026, 7, 10), Korrigiert).Aufenthaltsort!.Ort.ShouldBe("Emsdetten");
+        p.StandAm(new DateOnly(2026, 7, 10), Korrigiert).Aufenthaltsort!.Ort.ShouldBe("Wiesenau");
 
         p.UmzugsdatumKorrigieren(neu, new DateOnly(2026, 7, 1), Erfassung.Korrektur(Korrigiert, "Meldebescheinigung: Umzug am 01.07."));
 
         var jetzt = Korrigiert.AddMinutes(1);
-        p.StandAm(new DateOnly(2026, 7, 10), jetzt).Aufenthaltsort!.Ort.ShouldBe("Greven");
-        p.StandAm(new DateOnly(2026, 6, 30), jetzt).Aufenthaltsort!.Ort.ShouldBe("Emsdetten");
-        // Früherer Wissensstand: „Wohin hätten wir am 10.07. geschrieben?“ – nach Emsdetten.
-        p.StandAm(new DateOnly(2026, 7, 10), new DateTimeOffset(2026, 7, 10, 12, 0, 0, TimeSpan.FromHours(2))).Aufenthaltsort!.Ort.ShouldBe("Emsdetten");
+        p.StandAm(new DateOnly(2026, 7, 10), jetzt).Aufenthaltsort!.Ort.ShouldBe("Brückenhain");
+        p.StandAm(new DateOnly(2026, 6, 30), jetzt).Aufenthaltsort!.Ort.ShouldBe("Wiesenau");
+        // Früherer Wissensstand: „Wohin hätten wir am 10.07. geschrieben?“ – nach Wiesenau.
+        p.StandAm(new DateOnly(2026, 7, 10), new DateTimeOffset(2026, 7, 10, 12, 0, 0, TimeSpan.FromHours(2))).Aufenthaltsort!.Ort.ShouldBe("Wiesenau");
         // Strenges Modell: nichts überschrieben, die korrigierten Zeilen verweisen auf denselben Vorgang.
         var ersetzt = p.Adressen.Where(a => a.ErsetztAm == Korrigiert).ToList();
         ersetzt.Count.ShouldBe(3); // Ende der alten Adresse, deren Endemarke und Beginn der neuen

@@ -124,7 +124,7 @@ public static class Textvorlagen
         ["Kursnummer"] = "26H-501",
         ["Kurstitel"] = "Englisch A2 – Konversation",
         ["Beginn"] = "Di 29.09.2026, 18:00 Uhr",
-        ["Ort"] = "vhs-Haus Emsdetten › Haus A › A 1.12 Kursraum",
+        ["Ort"] = "vhs-Haus Wiesenau › Haus A › A 1.12 Kursraum",
         ["Termine"] = "12 Termine, dienstags 18:00–19:30 Uhr",
         ["Entgelt"] = "98,00 €",
         ["Zahlart"] = "SEPA-Lastschrift",
@@ -136,7 +136,7 @@ public static class Textvorlagen
         ["NeuerKurs"] = "26H-503 Niederländisch für die Grenzregion",
         ["Veranstaltung"] = "Mo 23.11.2026, 18:00 Uhr",
         ["Kontingent"] = "10er-Kontingent: 3 besucht, 1 eingebucht, 6 verbleibend",
-        ["Einrichtung"] = "Volkshochschule Emsdetten Greven Saerbeck",
+        ["Einrichtung"] = "Volkshochschule Auental",
         ["Checkinlink"] = "https://vhs.example/checkin/geraet/…",
     };
 }

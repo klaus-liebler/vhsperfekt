@@ -205,9 +205,9 @@ TAGE = [
 def bauen():
     vorhanden = {p.stem for p in (ORDNER / 'bilder').glob('*.jpg')}
     folien = [{
-        'id': 'titel', 'hintergrund': 'hell', 'logo': 'bilder/vhsperfekt-logo-hell.png', 'logo2': 'bilder/logo-vhs-egs.png', 'eyebrow': 'VhsPerfekt im Alltag',
+        'id': 'titel', 'hintergrund': 'hell', 'logo': 'bilder/vhsperfekt-logo-hell.png', 'logo2': 'bilder/logo-vhs-auental.png', 'eyebrow': 'VhsPerfekt im Alltag',
         'h1': 'Eine turbulente Woche an der vhs',
-        'lead': 'Fünf Tage am Tresen, im Büro und unterwegs – mit Volkshochschule Emsdetten Greven Saerbeck als Beispiel.',
+        'lead': 'Fünf Tage am Tresen, im Büro und unterwegs – mit Volkshochschule Auental als Beispiel.',
         'fuss': 'Echte Bildschirmfotos der laufenden Anwendung · Teilnehmende und Kursleitungen sind erfunden', 'fuss_rechts': '[Datum · Vortragende/r]',
         'notiz': 'Wir begleiten das Team der vhs durch eine Woche. Alle Bilder sind echte Bildschirmfotos aus einem Testsystem. '
                  'Alle Namen – auch die der Mitarbeitenden – und alle Daten sind frei erfunden. '
@@ -220,7 +220,7 @@ def bauen():
                    'lead': 'Dazu erfundene Teilnehmende (u. a. Olena Kovalenko, Nadia Haddad, Sabine Weber) und Kursleitungen (u. a. Ruben Daubner).',
                    'notiz': 'Die Rollen entsprechen den Zuständigkeiten auf der Teamseite; jede Rolle sieht in VhsPerfekt ihre eigenen Körbe und Rechte.'})
     drehbuch = ['# Drehbuch „Eine turbulente Woche an der vhs“', '',
-                'Echte Bildschirmfotos der laufenden Anwendung im Schulungsbetrieb (Spielzeit Mo 23.–Fr 27.11.2026, Demodaten der vhs EGS).',
+                'Echte Bildschirmfotos der laufenden Anwendung im Schulungsbetrieb (Spielzeit Mo 23.–Fr 27.11.2026, Demodaten der vhs Auental).',
                 'Die Ereignisse entstehen durch Klicks in der echten Oberfläche (`aufnahmen.json`, `tools/praesentation/app-bilder.mjs`);',
                 'Folien: `szenen.py` → `folien.json` → `py -3 tools/praesentation/praesentation.py woche`. Ablauf siehe `README.md`.', '']
     fehlend = []

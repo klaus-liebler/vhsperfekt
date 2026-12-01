@@ -145,8 +145,8 @@ Ein Arbeitspaket ist fertig, wenn es die Bedienregeln aus der Anforderungsanalys
 - [ ] Claude: Iteration 0 starten (Solution, Docker, Mock-Login, Versionierungsbasis, Protokoll, Outbox).
 - [ ] Klaus: Eine anonymisierte Exportprobe aus KuferSQL besorgen (für die Datenübernahme).
 - [ ] Klaus: Zwei oder drei Personen aus der Verwaltung für die Abnahme A benennen.
-- [ ] Mit der vhs EGS klären: Wie werden Barzahlungen heute abgewickelt (Kasse der Kommune, eigene Kasse mit TSE)? Grundlage für FA-145
-- [ ] Mit der vhs EGS klären: aktuelle BAMF-Sätze für Erstattung und Kostenbeitrag je UE (im System Platzhalter 4,71 € und 2,29 €)
-- [ ] Mit der vhs EGS klären: weitere intern vergebene Lehrfreigaben (z. B. Online-Lehre, Prüferlizenzen)
+- [ ] Mit der Pilot-vhs klären: Wie werden Barzahlungen heute abgewickelt (Kasse der Kommune, eigene Kasse mit TSE)? Grundlage für FA-145
+- [ ] Mit der Pilot-vhs klären: aktuelle BAMF-Sätze für Erstattung und Kostenbeitrag je UE (im System Platzhalter 4,71 € und 2,29 €)
+- [ ] Mit der Pilot-vhs klären: weitere intern vergebene Lehrfreigaben (z. B. Online-Lehre, Prüferlizenzen)
 - [ ] Mit der Kämmerei klären: Sachkonten für den Buchungsexport an die Finanzsoftware
 - [ ] Mit der Kommune klären: Anbindung von Virenscanner und Übersetzungsdienst (heute Mock)

@@ -91,7 +91,7 @@ public sealed class DemodatenZeitbezugTests
             heute);
     }
 
-    /// <summary>Feste Uhrzeit (10:00 in Emsdetten) an einem Tag – der Test hängt nie vom echten Datum ab.</summary>
+    /// <summary>Feste Uhrzeit (10:00 in Wiesenau) an einem Tag – der Test hängt nie vom echten Datum ab.</summary>
     private static DateTimeOffset Um10(string tag)
     {
         var d = DateOnly.Parse(tag, System.Globalization.CultureInfo.InvariantCulture);

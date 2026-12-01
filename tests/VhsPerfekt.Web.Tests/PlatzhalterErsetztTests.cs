@@ -46,7 +46,7 @@ public sealed class PlatzhalterErsetztTests
         p.RolleHinzufuegen(Personenrolle.Teilnehmende, new DateOnly(2024, 1, 1), Erfassung.Erst(jetzt.AddYears(-1)));
         if (mitAdresse)
         {
-            p.AdresseHinzufuegen(null, "Lindenstraße 14", "48282", "Emsdetten", new DateOnly(2024, 1, 1), Erfassung.Erst(jetzt.AddYears(-1)));
+            p.AdresseHinzufuegen(null, "Lindenstraße 14", "00110", "Wiesenau", new DateOnly(2024, 1, 1), Erfassung.Erst(jetzt.AddYears(-1)));
         }
 
         db.Personen.Add(p);

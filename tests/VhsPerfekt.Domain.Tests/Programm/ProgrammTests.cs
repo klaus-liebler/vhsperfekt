@@ -154,7 +154,7 @@ public class KursUndPlanungTests
             new Merkmal("beamer", "Beamer", "Ausstattung"),
         };
         var e = Erfassung.Erst(Jetzt.AddYears(-1));
-        var liegenschaft = new Ort(Ortsart.Liegenschaft, "Bildungszentrum").MitAdresse("Am Markt 1", "48282", "Emsdetten", 52.17, 7.53)
+        var liegenschaft = new Ort(Ortsart.Liegenschaft, "Bildungszentrum").MitAdresse("Am Markt 1", "00110", "Wiesenau", 52.17, 7.53)
             .MitLage("Parken hinter dem Haus.");
         var gebaeude = new Ort(Ortsart.Gebaeude, "Haus A", liegenschaft.Id).MitLage("Haupteingang mit Rampe.");
         gebaeude.MerkmalSetzenAb(katalog[0], null, null, new DateOnly(2020, 1, 1), null, e);
@@ -164,7 +164,7 @@ public class KursUndPlanungTests
         raum.MerkmalSetzenAb(katalog[1], "Altbau-OG ohne Aufzug", null, new DateOnly(2020, 1, 1), null, e);
         raum.MerkmalSetzenAb(katalog[2], "gemeldet", "BAMF-Schreiben vom 01.10.2024", new DateOnly(2024, 10, 1), new DateOnly(2026, 12, 31), e);
         var online = new Ort(Ortsart.VirtuellerRaum, "Online-Raum 1").MitKapazitaet(Nutzungsart.Online, 100);
-        var treffpunkt = new Ort(Ortsart.AllgemeinerOrt, "Treffpunkt Emsauen").MitKapazitaet(Nutzungsart.Exkursion, 25).MitKapazitaet(Nutzungsart.Seminar, 25);
+        var treffpunkt = new Ort(Ortsart.AllgemeinerOrt, "Treffpunkt Auenwiesen").MitKapazitaet(Nutzungsart.Exkursion, 25).MitKapazitaet(Nutzungsart.Seminar, 25);
         return (new Ortsverzeichnis([liegenschaft, gebaeude, raum, online, treffpunkt], katalog), gebaeude, raum, online, treffpunkt);
     }
 
@@ -214,7 +214,7 @@ public class KursUndPlanungTests
 
         var weg = v.Wegbeschreibung(raum);
 
-        weg.ShouldContain("Am Markt 1, 48282 Emsdetten");
+        weg.ShouldContain("Am Markt 1, 00110 Wiesenau");
         weg.ShouldContain("Haupteingang mit Rampe.");
         weg.ShouldContain("Zum Raum R 2.14: 2. OG rechts.");
         weg.ShouldContain("openstreetmap.org/?mlat=52.17&mlon=7.53");

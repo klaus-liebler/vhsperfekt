@@ -21,6 +21,6 @@
     "Behalten": 14
   },
   "Shop": {
-    "ErlaubteOrigins": [ "https://www.vhs-egs.de" ]
+    "ErlaubteOrigins": [ "https://www.vhs-auental.example.org" ]
   }
 }

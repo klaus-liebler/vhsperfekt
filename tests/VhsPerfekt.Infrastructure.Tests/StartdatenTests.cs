@@ -7,7 +7,7 @@ namespace VhsPerfekt.Infrastructure.Tests;
 
 public class StartdatenTests
 {
-    private static string Datei => Path.Combine(AppContext.BaseDirectory, "testbenutzer-vhs-egs.json");
+    private static string Datei => Path.Combine(AppContext.BaseDirectory, "testbenutzer-vhs-auental.json");
 
     [Fact]
     public async Task Startdaten_der_vhs_EGS_werden_vollstaendig_geladen()
@@ -20,9 +20,9 @@ public class StartdatenTests
 
         ergebnis.ShouldBe(new StartdatenErgebnis(true, 8, 11, 11));
         var einrichtung = await db.Einrichtungen.SingleAsync(ct);
-        einrichtung.Kurzname.ShouldBe("vhs EGS");
-        einrichtung.Orte.ShouldBe(["Emsdetten", "Greven", "Saerbeck"]);
-        einrichtung.OrteAnzeige.ShouldBe("Emsdetten · Greven · Saerbeck (NRW)");
+        einrichtung.Kurzname.ShouldBe("vhs Auental");
+        einrichtung.Orte.ShouldBe(["Wiesenau", "Brückenhain", "Lehmbeck"]);
+        einrichtung.OrteAnzeige.ShouldBe("Wiesenau · Brückenhain · Lehmbeck (NRW)");
 
         var fb = await db.Fachbereiche.OrderBy(f => f.Nr).ToListAsync(ct);
         fb.Select(f => f.Nr).ShouldBe([1, 2, 3, 4, 5, 6, 7, 8]);

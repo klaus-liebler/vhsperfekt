@@ -29,7 +29,7 @@ const I = (n) => path.join(HIER, 'symbole', n + '.png');
   pres.layout = 'LAYOUT_WIDE'; // 13.333 x 7.5
   pres.title = 'VhsPerfekt – Funktionsüberblick';
   pres.author = 'Klaus Liebler';
-  pres.company = 'vhs Emsdetten Greven Saerbeck';
+  pres.company = 'vhs Auental';
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   const C = pres.SchemeColor;
 
@@ -192,10 +192,10 @@ const I = (n) => path.join(HIER, 'symbole', n + '.png');
     s.addText('Volkshochschule, einfach verwaltet', { x: 0.75, y: 4.0, w: 6, h: 0.5, fontSize: 22, color: 'BFE3E0', margin: 0, isTextBox: true, objectName: 'untertitel' });
     s.addText('Funktionsüberblick aus Sicht von Verwaltung, Kursleitungen und Teilnehmenden', { x: 0.75, y: 4.55, w: 5.8, h: 0.75, fontSize: 16, color: C.background1, margin: 0, isTextBox: true, objectName: 'zweck' });
     s.addText([
-      { text: 'Pilot: vhs Emsdetten Greven Saerbeck', options: { breakLine: true } },
+      { text: 'Pilot: vhs Auental', options: { breakLine: true } },
       { text: 'Stand: November 2026' },
     ], { x: 0.75, y: 5.9, w: 5.5, h: 0.7, fontSize: 13, color: '9CC9C6', margin: 0, isTextBox: true, objectName: 'stand' });
-    s.addNotes('Begrüßung. VhsPerfekt ist eine webbasierte Verwaltung für Volkshochschulen, entwickelt mit der vhs Emsdetten Greven Saerbeck als Pilot. In den nächsten 30 Minuten zeige ich, was die Software heute aus Sicht der Nutzerinnen und Nutzer kann – Verwaltung, Kursleitungen und Teilnehmende. Alle Screenshots stammen aus dem aktuellen Stand mit fiktiven Testdaten.');
+    s.addNotes('Begrüßung. VhsPerfekt ist eine webbasierte Verwaltung für Volkshochschulen, entwickelt mit der vhs Auental als Pilot. In den nächsten 30 Minuten zeige ich, was die Software heute aus Sicht der Nutzerinnen und Nutzer kann – Verwaltung, Kursleitungen und Teilnehmende. Alle Screenshots stammen aus dem aktuellen Stand mit fiktiven Testdaten.');
   }
 
   pres.addSection({ title: 'Überblick' });
@@ -402,7 +402,7 @@ const I = (n) => path.join(HIER, 'symbole', n + '.png');
   {
     const s = inhalt('2 · Kurse & Teilnahme', 'Raumplan und Orte', 'Kurse & Teilnahme');
     punkte(s, [
-      ['Wochenansicht je Raum', 'Belegung über alle Standorte – Emsdetten, Greven, Saerbeck und online.'],
+      ['Wochenansicht je Raum', 'Belegung über alle Standorte – Wiesenau, Brückenhain, Lehmbeck und online.'],
       ['Konflikte sofort sichtbar', 'Doppelbelegungen werden rot markiert, mit Sprung zum Kurs.'],
       ['Räume mit Merkmalen', 'Barrierefrei, Plätze, Ausstattung – Kurse fordern „mind. n“ an.'],
     ], 0.6, 1.65, 4.1, { abstand: 1.35 });
@@ -563,7 +563,7 @@ const I = (n) => path.join(HIER, 'symbole', n + '.png');
   {
     const s = inhalt('Stand und Ausblick', 'Wo wir stehen – und was als Nächstes kommt', 'Ausblick');
     spalte(s, 0.6, 'fertig', 'Fertig (I0–I10)', ['Personen, Programm, Anmeldung, Durchführung', 'Aufgaben, Finanzen/GoBD, Integrationskurse', 'Webshop, beide Portale', 'Hilfe, Touren, Dokumentation'], false);
-    spalte(s, 4.74, 'deploy', 'Als Nächstes', ['Testsystem in Betrieb nehmen', 'Abnahme mit der vhs EGS anhand der Touren', 'Vor dem Produktivbetrieb: Datenbank-Migrationen'], true);
+    spalte(s, 4.74, 'deploy', 'Als Nächstes', ['Testsystem in Betrieb nehmen', 'Abnahme mit der vhs Auental anhand der Touren', 'Vor dem Produktivbetrieb: Datenbank-Migrationen'], true);
     spalte(s, 8.88, 'klaeren', 'Offen zu klären', ['Barzahlung am Tresen', 'BAMF-Erstattungs- und Kostenbeitragssätze', 'Sachkonten für den Export an die Kämmerei', 'Echter Virenscanner und Übersetzer (heute simuliert)'], false);
     s.addNotes('Zum Stand: Die geplanten Iterationen sind umgesetzt, von den Personen bis zu den Portalen, dazu Hilfe und Touren. Als Nächstes geht das Testsystem in Betrieb; dann folgt die Abnahme mit der vhs entlang der Touren. Vor einem Produktivbetrieb werden Datenbank-Migrationen eingeführt. Offen sind einige fachliche Klärungen: Barzahlung, die aktuellen BAMF-Sätze, die Sachkonten für die Kämmerei sowie echte Anbindungen für Virenprüfung und Übersetzung, die heute noch simuliert sind.');
   }

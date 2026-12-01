@@ -99,18 +99,18 @@ internal static class Demodaten
         var olena = Person.Anlegen("Olena", "Kovalenko", z.D(2025, 3, 1), start, z.D(1991, 1, 21),
             "olena.kovalenko@example.org", "uk", Von);
         olena.RolleHinzufuegen(Personenrolle.Teilnehmende, z.D(2025, 3, 1), Erfassung.Erst(start, Von));
-        var wohnung1 = olena.AdresseHinzufuegen(null, "Lindenstraße 14", "48282", "Emsdetten", z.D(2025, 3, 1), Erfassung.Erst(start, Von));
+        var wohnung1 = olena.AdresseHinzufuegen(null, "Lindenstraße 14", "00110", "Wiesenau", z.D(2025, 3, 1), Erfassung.Erst(start, Von));
         olena.AdressKennzeichnenAb(AdressKennzeichenArt.UeblicherAufenthaltsort, wohnung1, z.D(2025, 3, 1), Erfassung.Erst(start, Von));
         var handy = olena.RufnummerHinzufuegen(RufnummerArt.Mobil, "+49 151 00000001", Messagingdienst.Anruf | Messagingdienst.Sms | Messagingdienst.WhatsApp,
             true, true, z.D(2025, 3, 1), Erfassung.Erst(start, Von, "Einwilligung schriftlich bei Anmeldung"));
 
         var coErfasst = z.DTO(2026, 6, 3, 11, 15);
-        var co = olena.AdresseHinzufuegen("c/o Flüchtlingsberatung", "Kirchplatz 2", "48268", "Greven", z.D(2026, 6, 1),
+        var co = olena.AdresseHinzufuegen("c/o Flüchtlingsberatung", "Kirchplatz 2", "00120", "Brückenhain", z.D(2026, 6, 1),
             Erfassung.Aenderung(coErfasst, "Post soll über die Beratungsstelle laufen (Wunsch der Teilnehmerin)", Von));
         olena.AdressKennzeichnenAb(AdressKennzeichenArt.Korrespondenzadresse, co, z.D(2026, 6, 1),
             Erfassung.Aenderung(coErfasst, "Post soll über die Beratungsstelle laufen (Wunsch der Teilnehmerin)", Von));
 
-        olena.UmzugAb(wohnung1, null, "Grevener Damm 120", "48282", "Emsdetten", z.D(2026, 8, 1),
+        olena.UmzugAb(wohnung1, null, "Brückenhainer Damm 120", "00110", "Wiesenau", z.D(2026, 8, 1),
             Erfassung.Aenderung(z.DTO(2026, 8, 10, 9, 30), "Umzug, Nachweis: Meldebescheinigung", Von));
         olena.RufnummerAendernAb(handy, RufnummerArt.Mobil, "+49 151 00000001",
             Messagingdienst.Anruf | Messagingdienst.Sms | Messagingdienst.WhatsApp | Messagingdienst.Signal, true, true, z.D(2026, 9, 1),

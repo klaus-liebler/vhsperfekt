@@ -345,7 +345,7 @@ public class DurchfuehrungTests
         await using var t = await TestDatenbank.ErzeugenAsync();
         var erfasst = new DateTimeOffset(2025, 1, 10, 9, 0, 0, Mez);
         var teilnehmerin = Person.Anlegen("Julia", "Schmitz", new DateOnly(2020, 1, 1), erfasst.AddYears(-5), new DateOnly(1990, 4, 2));
-        var adr = teilnehmerin.AdresseHinzufuegen(null, "Alte Straße 1", "48282", "Emsdetten", new DateOnly(2020, 1, 1), Erfassung.Erst(erfasst.AddYears(-5)));
+        var adr = teilnehmerin.AdresseHinzufuegen(null, "Alte Straße 1", "00110", "Wiesenau", new DateOnly(2020, 1, 1), Erfassung.Erst(erfasst.AddYears(-5)));
         teilnehmerin.AdressKennzeichnenAb(AdressKennzeichenArt.UeblicherAufenthaltsort, adr, new DateOnly(2020, 1, 1), Erfassung.Erst(erfasst.AddYears(-5)));
         var leitung = Person.Anlegen("Anna", "Schmidt", new DateOnly(2019, 3, 1), erfasst.AddYears(-6));
 
@@ -363,7 +363,7 @@ public class DurchfuehrungTests
 
             var p = await db.Personen.SingleAsync(x => x.Id == teilnehmerin.Id, ct);
             p.NameAendernAb("Julia", "Wagner", new DateOnly(2025, 8, 1), "Heirat", new DateTimeOffset(2025, 8, 5, 10, 0, 0, TimeSpan.FromHours(2)));
-            p.UmzugAb(adr, null, "Neuer Weg 5", "48268", "Greven", new DateOnly(2026, 2, 1), Erfassung.Aenderung(new DateTimeOffset(2026, 2, 3, 9, 0, 0, Mez), "Umzug"));
+            p.UmzugAb(adr, null, "Neuer Weg 5", "00120", "Brückenhain", new DateOnly(2026, 2, 1), Erfassung.Aenderung(new DateTimeOffset(2026, 2, 3, 9, 0, 0, Mez), "Umzug"));
             var l = await db.Personen.SingleAsync(x => x.Id == leitung.Id, ct);
             l.NameAendernAb("Anna", "Becker", new DateOnly(2025, 6, 14), "Heirat", new DateTimeOffset(2025, 7, 2, 14, 0, 0, TimeSpan.FromHours(2)));
             await db.SaveChangesAsync(ct);

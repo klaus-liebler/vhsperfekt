@@ -126,13 +126,13 @@ internal static class QualifikationsDemodaten
         {
             p.QualifikationSetzenAb(katalog["uebungsleiter"], null, $"Lizenz Nr. {zufall.Next(10000, 99999)} (fiktiv)", "LandesSportBund NRW", z.D(2023, 1, 1),
                 z.D(new DateOnly(2026 + zufall.Next(1, 3), 12, 31)), e);
-            p.QualifikationSetzenAb(katalog["erste-hilfe"], null, "Bescheinigung Erste-Hilfe-Kurs (fiktiv)", "DRK Kreisverband Steinfurt", z.D(2025, 2, 1),
+            p.QualifikationSetzenAb(katalog["erste-hilfe"], null, "Bescheinigung Erste-Hilfe-Kurs (fiktiv)", "DRK Kreisverband Auental", z.D(2025, 2, 1),
                 z.D(2027, 1, 31), e);
         }
 
         if (dozierende.FirstOrDefault(d => d.Fachbereiche.Contains(3) && !mitZulassung.Contains(d.Id)) is { } fz)
         {
-            fz.QualifikationSetzenAb(katalog["fuehrungszeugnis"], null, $"Erweitertes Führungszeugnis vom {z.D(2026, 1, 15):dd.MM.yyyy} (Einsicht vermerkt)", "Stadt Emsdetten, Bürgerbüro",
+            fz.QualifikationSetzenAb(katalog["fuehrungszeugnis"], null, $"Erweitertes Führungszeugnis vom {z.D(2026, 1, 15):dd.MM.yyyy} (Einsicht vermerkt)", "Stadt Wiesenau, Bürgerbüro",
                 z.D(2026, 1, 15), z.D(2031, 1, 14), e);
         }
 
@@ -205,7 +205,7 @@ internal static class QualifikationsDemodaten
 
             var werte = personId == ohne ? sprachen.Select(s => s == "Italienisch" ? "Französisch" : "Italienisch").Distinct().ToList() : sprachen;
             p.QualifikationSetzenAb(freigabe, string.Join(", ", werte), $"Hospitation und Gespräch mit der Fachbereichsleitung, Protokoll FB5-{2024}-{++nr:000} (fiktiv)",
-                "vhs Emsdetten-Greven-Saerbeck", z.D(2024, 8, 1), null, e);
+                "vhs Auental", z.D(2024, 8, 1), null, e);
             if (werte.Contains(Sprachfreigabe.DeutschWert) && katalog.TryGetValue("daf-daz", out var daf))
             {
                 p.QualifikationSetzenAb(daf, null, "Zertifikat Zusatzqualifikation DaF/DaZ (fiktiv)", "Goethe-Institut", z.D(2021, 3, 1), null, e);

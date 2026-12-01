@@ -46,7 +46,7 @@ internal static class IntegrationDemodaten
                 var pid = belegungen[i].PersonId;
                 var befreit = i % 3 != 1;
                 await integration.BerechtigungErfassenAsync(pid, i % 2 == 0 ? Berechtigungsart.Berechtigungsschein : Berechtigungsart.Verpflichtung, $"TN-{4711000 + nr++}",
-                    i % 2 == 0 ? "BAMF" : "Jobcenter Kreis Steinfurt", z.D(2026, 8, 1).AddDays(i), z.D(2027, 8, 1), art == Integrationskursart.Allgemein ? 700 : 1000,
+                    i % 2 == 0 ? "BAMF" : "Jobcenter Kreis Auental", z.D(2026, 8, 1).AddDays(i), z.D(2027, 8, 1), art == Integrationskursart.Allgemein ? 700 : 1000,
                     befreit, befreit ? "Bezug von Bürgergeld" : null, befreit && i % 2 == 0);
                 if (i < belegungen.Count - 2)
                 {
@@ -73,7 +73,7 @@ internal static class IntegrationDemodaten
 
         if (await db.Kurse.IgnoreAutoIncludes().FirstOrDefaultAsync(k => k.Kursnummer == z.Nr("26H-401")) is { } kurs401)
         {
-            await integration.PruefungAnlegenAsync(Pruefungsart.Dtz, z.DT(2027, 2, 20, 9, 0), "vhs-Haus Emsdetten, A 1.10", kurs401.Id);
+            await integration.PruefungAnlegenAsync(Pruefungsart.Dtz, z.DT(2027, 2, 20, 9, 0), "vhs-Haus Wiesenau, A 1.10", kurs401.Id);
         }
 
         await d.GetRequiredService<IntegrationRoutinen>().AufgabenAbgleichenAsync();

@@ -21,7 +21,7 @@ public sealed class Infomonitor
 
     public Guid Id { get; private set; }
 
-    /// <summary>Bezeichnung in der Verwaltung, z. B. „Foyer Emsdetten“.</summary>
+    /// <summary>Bezeichnung in der Verwaltung, z. B. „Foyer Wiesenau“.</summary>
     public string Name { get; private set; }
 
     /// <summary>Standort (Gebäude); gezeigt werden seine Räume. <c>null</c> = alle Orte.</summary>

@@ -33,7 +33,7 @@
 
  { "titel": "Mo 17:30", "stunden": 6 },
  { "titel": "Monitor-Formular", "konto": "Frieda Albrecht", "pfad": "/monitore", "klick": ["+ Monitor hinzufügen"] },
- { "titel": "Monitor ausfüllen", "tippe": [["Name", "Foyer Emsdetten"], ["Überschrift", "Willkommen in der vhs"]] },
+ { "titel": "Monitor ausfüllen", "tippe": [["Name", "Foyer Wiesenau"], ["Überschrift", "Willkommen in der vhs"]] },
  { "datei": "mo-1730-monitore.png", "klick": ["dialog:Anlegen"], "klickwarte": 3000, "lassen": true },
  { "titel": "Monitor-Adresse merken", "js": "(() => { const i = document.querySelector('input[aria-label=\"Adresse des Bildschirms\"]'); if (!i) throw new Error('keine Adresse'); localStorage.setItem('monitor', i.value); return i.value; })()" },
  { "titel": "Mo 18:30", "konto": "Doris Gärtner", "stunden": 1 },

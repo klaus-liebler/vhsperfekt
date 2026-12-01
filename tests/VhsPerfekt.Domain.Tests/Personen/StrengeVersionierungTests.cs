@@ -16,14 +16,14 @@ public class StrengeVersionierungTests
     public void Beenden_der_Gueltigkeit_ersetzt_die_alte_Zeile_statt_sie_zu_aendern()
     {
         var p = Person.Anlegen("Erika", "Muster", new DateOnly(2020, 1, 1), new DateTimeOffset(2020, 1, 10, 9, 0, 0, TimeSpan.FromHours(1)));
-        var linden = p.AdresseHinzufuegen(null, "Lindenstr. 5", "48282", "Emsdetten", new DateOnly(2020, 1, 1), Erfassung.Erst(new DateTimeOffset(2020, 1, 10, 9, 0, 0, TimeSpan.FromHours(1))));
+        var linden = p.AdresseHinzufuegen(null, "Lindenstr. 5", "00110", "Wiesenau", new DateOnly(2020, 1, 1), Erfassung.Erst(new DateTimeOffset(2020, 1, 10, 9, 0, 0, TimeSpan.FromHours(1))));
         p.AdressKennzeichnenAb(AdressKennzeichenArt.UeblicherAufenthaltsort, linden, new DateOnly(2020, 1, 1), Erfassung.Erst(new DateTimeOffset(2020, 1, 10, 9, 0, 0, TimeSpan.FromHours(1))));
         var zeileA = p.Adressen.Single();
         var vorher = p.AlleVersionen.Select(v => (v, v.GueltigVon, v.GueltigBis)).ToList();
 
         // 15.03.: Umzug zum 01.08. gemeldet
         var gemeldet = new DateTimeOffset(2026, 3, 15, 10, 0, 0, TimeSpan.FromHours(1));
-        p.UmzugAb(linden, null, "Bergweg 2", "48282", "Emsdetten", new DateOnly(2026, 8, 1), Erfassung.Aenderung(gemeldet, "Umzug gemeldet"));
+        p.UmzugAb(linden, null, "Bergweg 2", "00110", "Wiesenau", new DateOnly(2026, 8, 1), Erfassung.Aenderung(gemeldet, "Umzug gemeldet"));
 
         // Keine bestehende Zeile wurde in ihrer Gültigkeit verändert; A ist ersetzt (Wissenszeit), B ist die neue, abgegrenzte Zeile.
         foreach (var (v, von, bis) in vorher)

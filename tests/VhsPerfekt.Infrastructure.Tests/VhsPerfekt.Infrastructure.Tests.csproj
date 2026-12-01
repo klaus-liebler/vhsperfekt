@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\tools\Testdaten\testbenutzer-vhs-egs.json" Link="testbenutzer-vhs-egs.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\tools\Testdaten\testbenutzer-vhs-auental.json" Link="testbenutzer-vhs-auental.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Schemas\**\*.xsd" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\tools\Testdaten\kufer-export-beispiel.csv" Link="kufer-export-beispiel.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

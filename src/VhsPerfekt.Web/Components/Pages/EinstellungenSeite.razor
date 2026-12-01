@@ -61,7 +61,7 @@ else
     </section>
 
     <section class="vhs-card" aria-labelledby="h-web">
-        <div class="vhs-head"><h2 id="h-web">Website</h2><span class="vhs-small vhs-muted">erscheint in Fußzeilen, z. B. www.vhs-egs.de</span></div>
+        <div class="vhs-head"><h2 id="h-web">Website</h2><span class="vhs-small vhs-muted">erscheint in Fußzeilen, z. B. www.vhs-auental.example.org</span></div>
         <div class="vhs-row">
             <RadzenTextBox @bind-Value="website" Disabled="@(!recht.Erlaubt)" aria-label="Website" Style="min-width:280px" />
             <BegruendeterButton Text="Speichern" Icon="save" Freigabe="@recht" Click="@(() => SpeichernAsync(d => d.WebsiteSetzenAsync(website), "Website gespeichert"))" />

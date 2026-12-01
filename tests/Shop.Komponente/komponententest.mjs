@@ -139,7 +139,7 @@ try {
   // Kasse auf der VhsPerfekt-Kassenseite (Weiterleitung, kasse="extern")
   await cdp('Page.navigate', { url: `${basis}/shop/kasse.html#korb=${korb}` });
   pruefe('Kassenseite übernimmt den Warenkorb', await bis(`${S}?.querySelector('h2')?.textContent === 'Kasse'`));
-  const werte = { vorname: 'Erika', nachname: 'Test', email: 'erika.test@example.org', strasse: 'Hauptstr. 1', postleitzahl: '48282', ort: 'Emsdetten', kontoinhaber: 'Erika Test', iban: 'DE89370400440532013000' };
+  const werte = { vorname: 'Erika', nachname: 'Test', email: 'erika.test@example.org', strasse: 'Hauptstr. 1', postleitzahl: '00110', ort: 'Wiesenau', kontoinhaber: 'Erika Test', iban: 'DE89370400440532013000' };
   await js(`(() => { const r = ${S}; for (const [k, v] of Object.entries(${JSON.stringify(werte)})) r.querySelector('#' + k).value = v;
     for (const n of ['agb', 'datenschutz', 'sepa']) r.querySelector('[name=' + n + ']').checked = true; return true; })()`);
   await js(`${S}.querySelector('button[type=submit]').focus()`);

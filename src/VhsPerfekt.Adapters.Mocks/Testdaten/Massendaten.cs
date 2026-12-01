@@ -10,7 +10,7 @@ public sealed record Massendatensatz(IReadOnlyList<Organisation> Organisationen,
 
 /// <summary>
 /// Erzeugt reproduzierbare, fiktive Testpersonen (fester Startwert: gleiche Eingabe → gleiche Daten) für eine VHS
-/// im Raum Emsdetten/Greven/Saerbeck: Rollen, Status, Fachbereiche, Adressen, Rufnummern, Einwilligungen,
+/// im Raum Wiesenau/Brückenhain/Lehmbeck: Rollen, Status, Fachbereiche, Adressen, Rufnummern, Einwilligungen,
 /// Organisationen, Vollmachten, Namensänderungen und absichtlich angelegte Dubletten (z. B. "Yilmaz"/"Yılmaz").
 /// Alle Adressen, Nummern und E-Mail-Adressen sind erfunden (example.org, Nummern 0000…).
 /// </summary>
@@ -30,14 +30,14 @@ public sealed class Massendaten(int startwert = 20261115)
 
     private static readonly (string Ort, string Plz)[] Orte =
     [
-        ("Emsdetten", "48282"), ("Emsdetten", "48282"), ("Emsdetten", "48282"), ("Greven", "48268"), ("Greven", "48268"),
-        ("Saerbeck", "48369"), ("Nordwalde", "48356"), ("Reckenfeld", "48268"), ("Hembergen", "48282"),
+        ("Wiesenau", "00110"), ("Wiesenau", "00110"), ("Wiesenau", "00110"), ("Brückenhain", "00120"), ("Brückenhain", "00120"),
+        ("Lehmbeck", "00130"), ("Ellerbeck", "00150"), ("Heidkamp", "00120"), ("Hollen", "00110"),
     ];
 
     private static readonly string[] Strassen =
     [
-        "Lindenstraße", "Kirchstraße", "Bahnhofstraße", "Mühlenweg", "Emsstraße", "Grevener Damm", "Am Sportplatz",
-        "Schulstraße", "Birkenweg", "Ahornweg", "Rheiner Straße", "Marktplatz", "Gartenstraße", "Wiesenweg",
+        "Lindenstraße", "Kirchstraße", "Bahnhofstraße", "Mühlenweg", "Auestraße", "Brückenhainer Damm", "Am Sportplatz",
+        "Schulstraße", "Birkenweg", "Ahornweg", "Kalkbrügger Straße", "Marktplatz", "Gartenstraße", "Wiesenweg",
     ];
 
     public Massendatensatz Erzeugen(int anzahl, DateTimeOffset jetzt)
@@ -49,12 +49,12 @@ public sealed class Massendaten(int startwert = 20261115)
 
         var organisationen = new List<Organisation>
         {
-            new("Stadtwerke Beispielstadt GmbH (fiktiv)", Organisationsart.Firma, "Emsdetten"),
-            new("Jobcenter Beispielkreis (fiktiv)", Organisationsart.Jobcenter, "Steinfurt"),
-            new("Ausländerbehörde Beispielkreis (fiktiv)", Organisationsart.Behoerde, "Steinfurt"),
-            new("Pflegedienst Sonnenschein (fiktiv)", Organisationsart.Firma, "Greven"),
-            new("Sportverein Blau-Weiß (fiktiv)", Organisationsart.Verein, "Saerbeck"),
-            new("Gesamtschule am Fluss (fiktiv)", Organisationsart.Schule, "Emsdetten"),
+            new("Stadtwerke Beispielstadt GmbH (fiktiv)", Organisationsart.Firma, "Wiesenau"),
+            new("Jobcenter Beispielkreis (fiktiv)", Organisationsart.Jobcenter, "Wiesenau"),
+            new("Ausländerbehörde Beispielkreis (fiktiv)", Organisationsart.Behoerde, "Wiesenau"),
+            new("Pflegedienst Sonnenschein (fiktiv)", Organisationsart.Firma, "Brückenhain"),
+            new("Sportverein Blau-Weiß (fiktiv)", Organisationsart.Verein, "Lehmbeck"),
+            new("Gesamtschule am Fluss (fiktiv)", Organisationsart.Schule, "Wiesenau"),
         };
 
         var personen = new List<Person>(anzahl);

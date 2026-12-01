@@ -2,11 +2,11 @@
 
 Stand: 17.11.2026
 
-VhsPerfekt bekommt eine öffentliche Buchungs-API; darauf setzen eine TYPO3-Extension für vhs-egs.de und eine Web-Komponente für jede andere Website auf. VhsPerfekt bleibt die einzige Datenquelle.
+VhsPerfekt bekommt eine öffentliche Buchungs-API; darauf setzen eine TYPO3-Extension für die Website der Pilot-vhs und eine Web-Komponente für jede andere Website auf. VhsPerfekt bleibt die einzige Datenquelle.
 
 ## Ausgangslage
 
-vhs-egs.de läuft mit TYPO3 (Generator-Tag „TYPO3 CMS“, Autor im Quelltext: Kubus Software GmbH); der Kursteil ist sehr wahrscheinlich KuferWEB. Geprüft am 15.11.2026 über die öffentliche Seite, die TYPO3-Version ist unbekannt.
+Die Website der Pilot-vhs läuft mit TYPO3 (Generator-Tag „TYPO3 CMS“, Autor im Quelltext: die betreuende Web-Agentur); der Kursteil ist sehr wahrscheinlich KuferWEB. Geprüft am 15.11.2026 über die öffentliche Seite, die TYPO3-Version ist unbekannt.
 
 | Bereich | Heutige URL | Hinweis |
 | --- | --- | --- |
@@ -50,12 +50,12 @@ Antworten liefern bei Ablehnung den Begründungscode und einen erklärenden Text
 
 - Plugins für Redakteure: Kursliste (Filter Fachbereich, Ort, Wochentag, Zielgruppe), Kurssuche, Kursdetail, Warenkorb, Kasse, „Neue Kurse“-Teaser. „Mein Konto“ ist nur ein Link ins Teilnehmendenportal von VhsPerfekt (gemeinsame Anmeldung über OIDC).
 - Routing übernimmt die bisherigen URL-Muster (`/kurse/{kategorie}`, `/kurse/{kursnummer}-{titel}`), alte KuferWEB-Adressen leiten per 301 weiter.
-- Darstellung über Fluid-Templates, die Kubus an das bestehende Layout anpassen kann; strukturierte Daten nach schema.org/Course für Suchmaschinen.
-- Konfiguration: API-Adresse, Mandanten-Schlüssel, Abgleichsintervall (Standard 15 min), Cache-Zeiten. Zielversion TYPO3 13 LTS, zu prüfen mit Kubus.
+- Darstellung über Fluid-Templates, die die Web-Agentur an das bestehende Layout anpassen kann; strukturierte Daten nach schema.org/Course für Suchmaschinen.
+- Konfiguration: API-Adresse, Mandanten-Schlüssel, Abgleichsintervall (Standard 15 min), Cache-Zeiten. Zielversion TYPO3 13 LTS, zu prüfen mit der Web-Agentur.
 
 **Web-Komponente `<vhs-kurse>`**
 
-- Einbindung: `<script type="module" src="https://…/vhsperfekt/shop.js"></script>` und `<vhs-kurse fachbereich="4" ort="greven"></vhs-kurse>`.
+- Einbindung: `<script type="module" src="https://…/vhsperfekt/shop.js"></script>` und `<vhs-kurse fachbereich="4" ort="brückenhain"></vhs-kurse>`.
 - Shadow DOM, Farben über CSS-Variablen, lädt nur von der VhsPerfekt-Adresse; Kasse optional als Weiterleitung auf eine VhsPerfekt-Seite, damit die Partnerseite keine Personendaten berührt.
 
 ## Abgrenzung zum Teilnehmendenportal
@@ -84,12 +84,11 @@ Gründe: Personendaten und Dokumente gehören nicht in die TYPO3-Datenbank; das 
 
 Geplant als Iteration I9 „Webshop“ nach I8, weil die API Finanzen (I6) und Integrationskurse (I7) voraussetzt. Umstieg in drei Schritten: Extension parallel auf einer Testseite, dann Kursliste und Detail live bei weiterlaufender Kufer-Kasse, zuletzt Kasse und Konto.
 
-- [ ] TYPO3-Version und Hosting von vhs-egs.de bei Kubus erfragen
-- [ ] Klären, ob Kubus die Templates anpasst oder wir liefern
+- [ ] TYPO3-Version und Hosting der vhs-Website bei der Web-Agentur erfragen
+- [ ] Klären, ob die Web-Agentur die Templates anpasst oder wir liefern
 - [ ] Bestehende Teilnehmendenkonten aus KuferWEB übernehmen oder neu registrieren lassen
 - [ ] Online-Bezahlung (z. B. ePayBL der Kommunen) gewünscht?
 
 ## Quellen
 
-- [vhs-egs.de, Team-Seite (Quelltext-Merkmale)](https://www.vhs-egs.de/ueber-uns/team-neu)
 - [Gosign: KuferWEB in TYPO3](https://www.gosign.de/en/typo3/kuferweb/)

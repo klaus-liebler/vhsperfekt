@@ -39,7 +39,7 @@ public sealed class SchluesselTests
         await using var t = await TestDatenbank.ErzeugenAsync();
         var jetzt = t.Uhr.GetLocalNow();
         var heute = DateOnly.FromDateTime(jetzt.LocalDateTime);
-        var schule = new Ort(Ortsart.Gebaeude, "Grundschule Saerbeck");
+        var schule = new Ort(Ortsart.Gebaeude, "Grundschule Lehmbeck");
         var raum = new Ort(Ortsart.Raum, "Klasse 3a", schule.Id);
         var dozentin = Person.Anlegen("Petra", "Lehrmann", heute.AddYears(-1), jetzt.AddYears(-1));
         dozentin.RolleHinzufuegen(Personenrolle.Dozierende, heute.AddYears(-1), Erfassung.Erst(jetzt.AddYears(-1)));

@@ -43,7 +43,7 @@ Sekunde). Header `X-VHS-PoW: aufgabe:n`, jede Aufgabe gilt einmal. Pflicht bei W
 
 **Rate-Limits je IP:** Lesen 300/min, Schreiben 30/min, Registrierung 5/h (`Shop:RateLimit:*`), Antwort 429 mit `Retry-After`.
 
-**CORS** nur für `Shop:ErlaubteOrigins` (z. B. `https://www.vhs-egs.de`). Erlaubt: GET/POST/PUT, Header `Content-Type`,
+**CORS** nur für `Shop:ErlaubteOrigins` (z. B. `https://www.vhs-auental.example.org`). Erlaubt: GET/POST/PUT, Header `Content-Type`,
 `Idempotency-Key`, `X-VHS-PoW`, `Authorization`, `If-None-Match`; sichtbar: `ETag`, `Location`, `Retry-After`.
 
 **Kundenkonto:** vorgesehen ist der Identitätsdienst der Kommune (OIDC, Bearer-Token). Bis dahin gibt der
@@ -63,7 +63,7 @@ Kundenkonto `/shop/konto.html`.
 
 ```html
 <script type="module" src="https://vhs.example/shop/shop.js"></script>
-<vhs-kurse fachbereich="5" ort="Greven" suche="Englisch" kasse="extern"></vhs-kurse>
+<vhs-kurse fachbereich="5" ort="Brückenhain" suche="Englisch" kasse="extern"></vhs-kurse>
 ```
 
 Attribute: `fachbereich`, `ort`, `suche` (Vorfilter), `api` (Standard: `/api/v1/shop` am Server des Skripts),

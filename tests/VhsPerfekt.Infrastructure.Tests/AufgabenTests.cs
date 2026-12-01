@@ -58,8 +58,8 @@ public class AufgabenTests
         db.Personen.Add(person);
         await db.SaveChangesAsync(ct);
 
-        var a = await Erzeugen(t, db, Tresen).Aufgaben.RueckrufAnlegenAsync(person.Id, "Erika Muster", "02572 123", "Fragt nach dem Kursort.", ct);
-        a.Titel.ShouldBe("Rückruf: Erika Muster (02572 123)");
+        var a = await Erzeugen(t, db, Tresen).Aufgaben.RueckrufAnlegenAsync(person.Id, "Erika Muster", "01234 123", "Fragt nach dem Kursort.", ct);
+        a.Titel.ShouldBe("Rückruf: Erika Muster (01234 123)");
         a.Faellig.ShouldBe(DateOnly.FromDateTime(t.Uhr.GetLocalNow().Date));
         a.Ziel.ShouldBe($"personen/{person.Id}");
         a.Gruppe.ShouldBe(nameof(Rolle.Teilnehmerservice));

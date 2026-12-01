@@ -5,7 +5,7 @@ namespace VhsPerfekt.Domain.Tests.Personen;
 
 /// <summary>
 /// Fallbeispiel: Olena wohnt ab 01.03.2025 in der Lindenstraße. Ab 01.06.2026 soll Post an die Flüchtlingsberatung
-/// gehen (c/o, erfasst 03.06.). Zum 01.08.2026 zieht sie in den Grevener Damm (erfasst erst am 10.08.).
+/// gehen (c/o, erfasst 03.06.). Zum 01.08.2026 zieht sie in den Brückenhainer Damm (erfasst erst am 10.08.).
 /// </summary>
 public class KontaktdatenTests
 {
@@ -18,13 +18,13 @@ public class KontaktdatenTests
     private static (Person Person, Guid Wohnung1, Guid Co, Guid Wohnung2) Olena()
     {
         var p = Person.Anlegen("Olena", "Kovalenko", new DateOnly(2025, 3, 1), Start, new DateOnly(1991, 1, 21), null, "uk");
-        var w1 = p.AdresseHinzufuegen(null, "Lindenstraße 14", "48282", "Emsdetten", new DateOnly(2025, 3, 1), Erfassung.Erst(Start));
+        var w1 = p.AdresseHinzufuegen(null, "Lindenstraße 14", "00110", "Wiesenau", new DateOnly(2025, 3, 1), Erfassung.Erst(Start));
         p.AdressKennzeichnenAb(AdressKennzeichenArt.UeblicherAufenthaltsort, w1, new DateOnly(2025, 3, 1), Erfassung.Erst(Start));
-        var co = p.AdresseHinzufuegen("c/o Flüchtlingsberatung", "Kirchplatz 2", "48268", "Greven", new DateOnly(2026, 6, 1),
+        var co = p.AdresseHinzufuegen("c/o Flüchtlingsberatung", "Kirchplatz 2", "00120", "Brückenhain", new DateOnly(2026, 6, 1),
             Erfassung.Aenderung(CoErfasst, "Wunsch der Teilnehmerin"));
         p.AdressKennzeichnenAb(AdressKennzeichenArt.Korrespondenzadresse, co, new DateOnly(2026, 6, 1),
             Erfassung.Aenderung(CoErfasst, "Wunsch der Teilnehmerin"));
-        var w2 = p.UmzugAb(w1, null, "Grevener Damm 120", "48282", "Emsdetten", new DateOnly(2026, 8, 1),
+        var w2 = p.UmzugAb(w1, null, "Brückenhainer Damm 120", "00110", "Wiesenau", new DateOnly(2026, 8, 1),
             Erfassung.Aenderung(UmzugErfasst, "Meldebescheinigung"));
         return (p, w1, co, w2);
     }
@@ -36,7 +36,7 @@ public class KontaktdatenTests
 
         p.StandAm(new DateOnly(2026, 7, 15), Heute).Aufenthaltsort!.AdressId.ShouldBe(w1);
         p.StandAm(new DateOnly(2026, 8, 15), Heute).Aufenthaltsort!.AdressId.ShouldBe(w2);
-        p.StandAm(new DateOnly(2026, 8, 15), Heute).Aufenthaltsort!.Strasse.ShouldBe("Grevener Damm 120");
+        p.StandAm(new DateOnly(2026, 8, 15), Heute).Aufenthaltsort!.Strasse.ShouldBe("Brückenhainer Damm 120");
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class KontaktdatenTests
         var stand = p.StandAm(new DateOnly(2026, 8, 5), amAchtenAugust);
 
         stand.Aufenthaltsort!.AdressId.ShouldBe(w1);
-        stand.Adressen.Count.ShouldBe(2); // Lindenstraße und c/o, der Grevener Damm war noch unbekannt
+        stand.Adressen.Count.ShouldBe(2); // Lindenstraße und c/o, der Brückenhainer Damm war noch unbekannt
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class KontaktdatenTests
     public void Adresskorrektur_gilt_rueckwirkend_fuer_den_ganzen_Zeitraum()
     {
         var (p, w1, _, _) = Olena();
-        p.AdresseKorrigieren(w1, null, "Lindenstraße 41", "48282", "Emsdetten", new DateOnly(2025, 3, 1),
+        p.AdresseKorrigieren(w1, null, "Lindenstraße 41", "00110", "Wiesenau", new DateOnly(2025, 3, 1),
             Erfassung.Korrektur(Heute, "Zahlendreher"));
 
         var spaeter = Heute.AddMinutes(1);

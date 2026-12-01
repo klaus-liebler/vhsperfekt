@@ -95,7 +95,7 @@ public class FinanzTests
         {
             var p = Person.Anlegen($"Vorname{i}", $"Nachname{i}", new DateOnly(2025, 1, 1), jetzt.AddYears(-1), new DateOnly(1980, 1, i), $"p{i}@example.org");
             p.RolleHinzufuegen(Personenrolle.Teilnehmende, new DateOnly(2025, 1, 1), Erfassung.Erst(jetzt.AddYears(-1)));
-            p.AdresseHinzufuegen(null, $"Musterweg {i}", "48282", "Emsdetten", new DateOnly(2025, 1, 1), Erfassung.Erst(jetzt.AddYears(-1)));
+            p.AdresseHinzufuegen(null, $"Musterweg {i}", "00110", "Wiesenau", new DateOnly(2025, 1, 1), Erfassung.Erst(jetzt.AddYears(-1)));
             return p;
         }).ToList();
 
@@ -544,8 +544,8 @@ public class FinanzTests
     {
         var ct = TestContext.Current.CancellationToken;
         await using var t = await TestDatenbank.ErzeugenAsync();
-        var org = new Organisation("Stadtwerke Emsdetten", Organisationsart.Firma, "Emsdetten");
-        org.RechnungsdatenSetzen("Moorbrückenstraße 30\n48282 Emsdetten", "05566-12345-67", "rechnung@stadtwerke.example");
+        var org = new Organisation("Stadtwerke Wiesenau", Organisationsart.Firma, "Wiesenau");
+        org.RechnungsdatenSetzen("Moorbrückenstraße 30\n48282 Wiesenau", "05566-12345-67", "rechnung@stadtwerke.example");
         await using (var db = t.NeuerKontext())
         {
             db.Add(org);

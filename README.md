@@ -5,7 +5,7 @@
 <h3 align="center">Die Verwaltungssoftware, die mitdenkt – für Volkshochschulen, die mehr Zeit für Bildung haben wollen.</h3>
 
 <p align="center">
-  <img src="docs/screenshots/start.png" alt="Startseite „Was steht an?“ mit eigenen Aufgaben, Gruppenkorb und den heute automatisch erledigten Schritten" width="900">
+  <img src="docs/screenshots/held.png" alt="Vom Kurs bis zum Nachweis: Anmelden am Tresen mit Warteliste, Nachrückangebot im vollen Kurs, Teilnahmebescheinigung mit Prüfsumme" width="900">
 </p>
 
 ---
@@ -41,8 +41,8 @@ Kursleitung aus. **VhsPerfekt nimmt Ihnen dabei so viel Routine ab wie möglich 
 - **Datenschutz ist eingebaut, nicht angeflanscht.** Sperren, Archivieren, Anonymisieren und Auskunft nach DSGVO sind normale
   Abläufe mit Vier-Augen-Prinzip.
 
-VhsPerfekt entsteht gemeinsam mit der **Volkshochschule Emsdetten Greven Saerbeck** als Pilot. Alle Namen in den Bildern und
-Demodaten sind frei erfunden.
+VhsPerfekt entsteht gemeinsam mit einer Volkshochschule in NRW als Pilot. Die **Volkshochschule Auental** in den Bildern und
+Demodaten ist erfunden, ebenso ihre Orte und alle Namen.
 
 ---
 
@@ -89,7 +89,10 @@ Demodaten sind frei erfunden.
       wiederholbar, protokolliert.</td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/screenshots/dashboard.png" alt="Dashboard mit Auslastung je Fachbereich, Umsatz je Monat und unterbelegten Kursen" width="760"><br>
+    <td><img src="docs/screenshots/start.png" alt="Startseite „Was steht an?“ mit eigenen Aufgaben, Gruppenkorb und den heute automatisch erledigten Schritten"><br>
+      <b>Was steht an?</b> Die Startseite zeigt eigene Aufgaben, den Korb des Teams und was die Automatik heute schon
+      erledigt hat – heikle Schritte warten auf Freigabe.</td>
+    <td><img src="docs/screenshots/dashboard.png" alt="Dashboard mit Auslastung je Fachbereich, Umsatz je Monat und unterbelegten Kursen"><br>
       <b>Dashboard für die Leitung.</b> Auslastung je Fachbereich, Umsatz, Ausfallquote, offene Aufgaben und die Kurse, die
       demnächst unter der Mindestteilnehmerzahl liegen – Details und Export unter „Auswertungen“.</td>
   </tr>

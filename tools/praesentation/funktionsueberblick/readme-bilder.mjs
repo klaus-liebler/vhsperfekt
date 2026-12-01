@@ -1,7 +1,8 @@
 // Bildschirmfotos für das README im Hauptordner → docs/screenshots/ (eigene Instanz wie in README.md dieses Ordners, Port 5199).
-//   node readme-bilder.mjs [schritt …]   ohne Angabe alle: verwaltung kursneu leitung dashboard integration mobil
+//   node readme-bilder.mjs [schritt …]   ohne Angabe alle: held verwaltung kursneu leitung dashboard integration mobil
 // Danach readme-bilder-texte.json (Seitentexte, nicht im Repo) auf echte Namen prüfen und die Bilder ansehen.
 import { start, warte } from './cdp.mjs';
+import { held } from './held.mjs';
 import sharp from 'sharp';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -23,7 +24,14 @@ const shot = async (datei, breite = 1600) => {
   console.log('shot', datei);
 };
 const schritt = async (name, f) => { if (nur.length && !nur.includes(name)) return; try { await f(); } catch (e) { console.log('FEHLER', name, e.message); } };
-const VERWALTUNG = 'birte.kampmann', LEITUNG = 'torben.rademacher', IK = 'elif.toennies', FBL = 'mareike.ostendorf';
+const VERWALTUNG = 'birte.kampmann', LEITUNG = 'torben.rademacher', IK = 'elif.toennies', FBL = 'mareike.ostendorf', TS = 'doris.gaertner';
+
+// Startbild oben im README: Anmelden, Nachrücken, Nachweisen (Collage aus echten Ausschnitten, siehe held.mjs)
+await schritt('held', async () => {
+  await b.anmelden(TS);
+  await sharp(await held(b)).resize({ width: 1400 }).png({ compressionLevel: 9, palette: true, quality: 90 }).toFile(ZIEL + 'held.png');
+  console.log('shot held.png');
+});
 
 await schritt('verwaltung', async () => {
   await b.anmelden(VERWALTUNG);

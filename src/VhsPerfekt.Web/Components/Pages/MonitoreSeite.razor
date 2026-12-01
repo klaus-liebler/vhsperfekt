@@ -17,10 +17,10 @@
             Jeder Bildschirm öffnet eine eigene geheime Adresse (Browser im Vollbild, Seite lädt jede Minute neu).</p>
     </div>
     <Hinzufuegen Objekt="Monitor" Titel="Info-Monitor anlegen" Erlaubt="@recht" OkText="Anlegen" Speichern="AnlegenAsync"
-                 Bereit="@(string.IsNullOrWhiteSpace(name) ? Freigabe.Nein("Bitte einen Namen angeben, z. B. „Foyer Emsdetten“.") : Freigabe.Ja)"
+                 Bereit="@(string.IsNullOrWhiteSpace(name) ? Freigabe.Nein("Bitte einen Namen angeben, z. B. „Foyer Wiesenau“.") : Freigabe.Ja)"
                  Erklaerung="Die Adresse für den Bildschirm erscheint nur einmal direkt nach dem Anlegen. Geht sie verloren, erzeugen Sie eine neue.">
         <div class="vhs-fields">
-            <RadzenFormField Text="Name *" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="name" Placeholder="Foyer Emsdetten" Immediate="true" /></RadzenFormField>
+            <RadzenFormField Text="Name *" Variant="Variant.Outlined"><RadzenTextBox @bind-Value="name" Placeholder="Foyer Wiesenau" Immediate="true" /></RadzenFormField>
             <RadzenFormField Text="Standort (Gebäude)" Variant="Variant.Outlined">
                 <RadzenDropDown TValue="Guid?" @bind-Value="ortId" Data="@gebaeude" TextProperty="Name" ValueProperty="Id" AllowClear="true" Placeholder="alle Standorte" />
             </RadzenFormField>

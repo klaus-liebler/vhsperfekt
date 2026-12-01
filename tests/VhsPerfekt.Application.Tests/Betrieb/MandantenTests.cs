@@ -15,9 +15,9 @@ public class MandantenTests
     [Fact]
     public void Mehrere_Mandanten_nach_Host_oder_Pfad()
     {
-        var m = new Mandanten([new Mandant("vhs-egs", "Data Source=egs.db", "egs.example.org"), new Mandant("vhs-ms", "Data Source=ms.db")]);
-        m.Aufloesen("EGS.example.org", "/").Kennung.ShouldBe("vhs-egs");
+        var m = new Mandanten([new Mandant("vhs-auental", "Data Source=auental.db", "auental.example.org"), new Mandant("vhs-ms", "Data Source=ms.db")]);
+        m.Aufloesen("AUENTAL.example.org", "/").Kennung.ShouldBe("vhs-auental");
         m.Aufloesen("server.example.org", "/vhs-ms/kurse").Kennung.ShouldBe("vhs-ms");
-        m.Aufloesen("server.example.org", "/unbekannt").Kennung.ShouldBe("vhs-egs"); // Standard = erster
+        m.Aufloesen("server.example.org", "/unbekannt").Kennung.ShouldBe("vhs-auental"); // Standard = erster
     }
 }

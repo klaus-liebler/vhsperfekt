@@ -31,7 +31,7 @@ public sealed class Einrichtung
 
     public string Kurzname { get; private set; }
 
-    /// <summary>Standorte (z. B. Emsdetten, Greven, Saerbeck).</summary>
+    /// <summary>Standorte (z. B. Wiesenau, Brückenhain, Lehmbeck).</summary>
     /// <remarks>Gespeichert als eigene Tabelle (je Eintrag eine Zeile, siehe <see cref="Gemeinsam.Listenwert{T}"/>).</remarks>
     public List<string> Orte
     {
@@ -46,7 +46,7 @@ public sealed class Einrichtung
     /// <summary>Logo für Briefe und Aushänge (PNG oder JPEG, höchstens <see cref="LogoMaxBytes"/>).</summary>
     public byte[]? Logo { get; private set; }
 
-    /// <summary>Website für Fußzeilen (z. B. „www.vhs-egs.de“).</summary>
+    /// <summary>Website für Fußzeilen (z. B. „www.vhs-auental.example.org“).</summary>
     public string? Website { get; private set; }
 
     public const int LogoMaxBytes = 512 * 1024;
@@ -94,7 +94,7 @@ public sealed class Einrichtung
 
     private static bool IstJpeg(byte[] b) => b.Length > 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF;
 
-    /// <summary>"Emsdetten · Greven · Saerbeck (NRW)"</summary>
+    /// <summary>"Wiesenau · Brückenhain · Lehmbeck (NRW)"</summary>
     public string OrteAnzeige => string.Join(" · ", Orte) + (Bundesland.Length > 0 ? $" ({Bundesland})" : string.Empty);
 
     public void Aktualisieren(string name, string kurzname, IEnumerable<string> orte, string bundesland)

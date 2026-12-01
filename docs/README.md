@@ -152,7 +152,7 @@ Einwilligung, bevorzugt) und E-Mail-Adressen (Art, bevorzugt). Die Kennzeichen �
 - **Raumplan** `/raumplan`: Wochenansicht je Standort, Konflikte rot mit Erklärung.
 - **Globale Suche** in der Kopfzeile: Personen, Kurse, Orte.
 - **Semesterkopie** mit Verschiebung um ganze Wochen; Kopien sind Entwürfe mit neuer Kursnummer.
-- Demodaten: drei Standorte (Emsdetten, Greven, Saerbeck; echte Ortsnamen, fiktive Häuser und Adressen), zwei
+- Demodaten: drei Standorte (Wiesenau, Brückenhain, Lehmbeck; erfundene Orte, Häuser und Adressen), zwei
   Online-Räume, ein Treffpunkt, 40 Kurse über alle Fachbereiche, darunter Integrationskurse, ein hybrider Vortrag und
   ein unbefristeter Kurs mit 10er-Karte.
 
@@ -436,8 +436,8 @@ Fachbereichsleitung und Prüfung lesen).
 
 ## Testbenutzer der Pilot-VHS
 
-Die Startdaten liegen in [`tools/Testdaten/testbenutzer-vhs-egs.json`](../tools/Testdaten/testbenutzer-vhs-egs.json)
-(Volkshochschule Emsdetten Greven Saerbeck, NRW; Orte Emsdetten, Greven, Saerbeck).
+Die Startdaten liegen in [`tools/Testdaten/testbenutzer-vhs-auental.json`](../tools/Testdaten/testbenutzer-vhs-auental.json)
+(Volkshochschule Auental, NRW; Orte Wiesenau, Brückenhain, Lehmbeck).
 
 - Die Konten der Verwaltung tragen **frei erfundene Namen**; Teilnehmende und Kursleitungen in den Demodaten sind ebenfalls
   erfunden. Das Testsystem verschickt nichts, sondern legt alles in den Postausgang.

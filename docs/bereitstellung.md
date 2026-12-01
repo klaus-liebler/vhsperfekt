@@ -151,9 +151,9 @@ ist **nur eine Vorlage** für den späteren Echtbetrieb und wird von `deploy.ps1
 | `Demodaten__Anlegen`, `Demodaten__Massendaten` | `true`, `3000` | appsettings.Testsystem / `vhsperfekt.env` | fiktive Demodaten und 3000 Massenpersonen; `0` = nur benannte Demopersonen |
 | `Anmeldung__Zugangscode` | leer | `vhsperfekt.env` (**Geheimnis**) | zusätzlicher Code auf der Testanmeldeseite (zweite Hürde hinter dem nginx-Passwort) |
 | `Anmeldung__ZugangscodeErforderlich` | `false` | – | `true`: ohne gesetzten Code ist keine Anmeldung möglich |
-| `Shop__ErlaubteOrigins__0` … | leer | `vhsperfekt.env` | Websites, die die Shop-API per CORS aufrufen dürfen (z. B. `https://www.vhs-egs.de`) |
+| `Shop__ErlaubteOrigins__0` … | leer | `vhsperfekt.env` | Websites, die die Shop-API per CORS aufrufen dürfen (z. B. `https://www.vhs-auental.example.org`) |
 | `Zeitzone` | (leer → Systemzeitzone `Europe/Berlin`) | optional `vhsperfekt.env` | Anzeige- und Eingabezeitzone |
-| `Startdaten__Datei` | (leer → `Startdaten/testbenutzer-vhs-egs.json` im Programm) | – | Briefkopf, Fachbereiche, Benutzerkonten der vhs EGS |
+| `Startdaten__Datei` | (leer → `Startdaten/testbenutzer-vhs-auental.json` im Programm) | – | Briefkopf, Fachbereiche, Benutzerkonten der vhs Auental |
 
 **Geheimnisse** (Datenbankpasswort, Zugangscode, später SMTP-Passwort …) gehören ausschließlich in
 `/etc/vhsperfekt/vhsperfekt.env` (root:vhsperfekt, 0640). Die Datei legt `deploy.ps1 -Schritt einrichten` aus `umgebung.beispiel` an, falls sie fehlt; danach

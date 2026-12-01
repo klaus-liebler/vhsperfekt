@@ -4,6 +4,9 @@
 Änderungen an Anforderungen, Architektur, Fahrplan, Shop-Konzept und Prototyp werden ab jetzt direkt in diesen Dateien gemacht und
 zusammen mit dem Code committet. FA-/NFA-Nummern werden nie neu vergeben.
 
+VhsPerfekt steht unter der **EUPL-1.2** ([Lizenztext](../../LICENSE), Festlegung von Klaus, 01.12.2026). Eingebundene Bibliotheken,
+Schriften und Skripte müssen dazu verträglich sein (NFA-12); heute sind es Bausteine unter MIT, Apache-2.0, BSD- bzw. PostgreSQL-Lizenz und OFL.
+
 | Datei | Inhalt |
 |---|---|
 | [anforderungen.md](anforderungen.md) | Anforderungsanalyse und Use Cases (FA, QA, NFA, Schnittstellen) |

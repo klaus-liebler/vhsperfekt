@@ -5,6 +5,10 @@
 <h3 align="center">Die Verwaltungssoftware, die mitdenkt – für Volkshochschulen, die mehr Zeit für Bildung haben wollen.</h3>
 
 <p align="center">
+  <a href="LICENSE"><img alt="Lizenz EUPL-1.2" src="https://img.shields.io/badge/Lizenz-EUPL--1.2-0f6b6b"></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/held.png" alt="Vom Kurs bis zum Nachweis: Anmelden am Tresen mit Warteliste, Nachrückangebot im vollen Kurs, Teilnahmebescheinigung mit Prüfsumme" width="900">
 </p>
 
@@ -25,6 +29,10 @@
 Am Tresen steht jemand mit einem Berechtigungsschein, das Telefon klingelt, der Yoga-Kurs ist voll, und morgen fällt eine
 Kursleitung aus. **VhsPerfekt nimmt Ihnen dabei so viel Routine ab wie möglich – und sagt Ihnen immer, was als Nächstes zu tun ist.**
 
+- **Offen, frei und in öffentlicher Hand.** VhsPerfekt steht unter der [Open-Source-Lizenz der EU, EUPL-1.2](https://eupl.eu/1.2/de/)
+  ([Lizenztext](LICENSE)). Jede Kommune darf die Software kostenlos nutzen, prüfen, anpassen und selbst oder beim
+  Dienstleister betreiben. Verbesserungen bleiben offen und kommen allen Volkshochschulen zugute – keine Lizenzgebühren je
+  Arbeitsplatz, keine Abhängigkeit von einem Hersteller.
 - **Sie sehen morgens, was ansteht.** Die Startseite zeigt Ihre Aufgaben, den Korb Ihres Teams und was die Software über Nacht
   schon erledigt hat: Rechnungen, Wartelisten, Erinnerungen, Mahnvorschläge.
 - **Nichts ist ein Rätsel.** Ist eine Schaltfläche grau, sagt ein Hinweis, warum – und was Sie tun können: „Bitte zuerst den
@@ -167,7 +175,7 @@ Demodaten ist erfunden, ebenso ihre Orte und alle Namen.
 - Archivieren, Sperren, Anonymisieren; Löschläufe nach Aufbewahrungsfristen mit Vier-Augen-Freigabe
 - Auskunft nach Art. 15 DSGVO als PDF auf Knopfdruck
 - Anmeldung mit Passwort und zweitem Faktor oder über die Anmeldung der Kommune (SAML/OIDC)
-- Datenübernahme aus KuferSQL mit Probelauf, tägliche Sicherung mit Wiederherstellungstest
+- Datenübernahme aus Fremdsystemen mit Probelauf, tägliche Sicherung mit Wiederherstellungstest
 - Eingebaute Hilfe, geführte Touren für Schulung und Abnahme, Schulungsinstanzen mit eigener „Spielzeit“
 
 ---
@@ -223,3 +231,11 @@ Demodaten an: drei Standorte, rund 40 Kurse und 3.000 erfundene Personen. Unter 
 Touren Schritt für Schritt durch die wichtigsten Abläufe.
 
 Technik in einem Satz: ASP.NET Core Blazor Server mit Radzen und PostgreSQL, Oberfläche und Fachcode auf Deutsch.
+
+---
+
+## Lizenz
+
+VhsPerfekt ist freie Software unter der [European Union Public Licence 1.2 (EUPL-1.2)](LICENSE), der Open-Source-Lizenz der
+Europäischen Union. Sie gilt in allen Amtssprachen der EU gleichermaßen ([deutsche Fassung](https://eupl.eu/1.2/de/)) und ist mit
+gängigen Open-Source-Lizenzen wie GPL, LGPL und MPL verträglich.

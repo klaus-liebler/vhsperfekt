@@ -3,7 +3,7 @@ using Radzen;
 namespace VhsPerfekt.Web;
 
 /// <summary>
-/// Einheitliche Rückfragen (QA-58, aus SchoolCraft FA-3230): Löschen, Entfernen, Stornieren, Sperren, Widerrufen und alles, was sich nicht
+/// Einheitliche Rückfragen (QA-58): Löschen, Entfernen, Stornieren, Sperren, Widerrufen und alles, was sich nicht
 /// mit einem Klick rückgängig machen lässt, erst nach ausdrücklicher Bestätigung – mit dem Namen dessen, was betroffen ist, der Folge und
 /// einer Schaltfläche, die die Folge nennt („Löschen“, nicht „OK“). Klick neben den Dialog schließt ihn nicht; <kbd>Esc</kbd> bricht ab.
 /// Statische Seiten (Portale) nutzen dafür <c>data-rueckfrage</c> in <c>verhalten.js</c>.

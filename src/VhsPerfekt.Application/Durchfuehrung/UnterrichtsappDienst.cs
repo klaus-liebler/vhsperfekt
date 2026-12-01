@@ -25,7 +25,7 @@ public interface IUnterrichtsappSpeicher
 public sealed record Appeinsatzzeile(Appeinsatz Einsatz, Unterrichtsapp App);
 
 /// <summary>
-/// Unterrichts-Apps (QA-69, aus SchoolCraft FK-15): Katalog der vhs (eingebaut oder angebunden), Einsatz durch die Kursleitung im
+/// Unterrichts-Apps (QA-69): Katalog der vhs (eingebaut oder angebunden), Einsatz durch die Kursleitung im
 /// Dozierendenportal, Anzeige für Teilnehmende im Teilnehmendenportal. Podium ist eine eingebaute App unter mehreren (Podium:Adresse).
 /// </summary>
 public sealed class UnterrichtsappDienst(IUnterrichtsappSpeicher speicher, IAuditProtokoll protokoll, IAktuellerBenutzer benutzer, IConfiguration konfiguration,

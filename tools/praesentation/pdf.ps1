@@ -2,14 +2,13 @@
 .SYNOPSIS
     Speichert die Präsentationen als PDF neben die pptx (PowerPoint muss installiert sein). Die PDFs verlinkt README.md weit oben.
 .EXAMPLE
-    .\tools\praesentation\pdf.ps1                       # alle drei Präsentationen
+    .\tools\praesentation\pdf.ps1                       # alle Präsentationen
 .EXAMPLE
     .\tools\praesentation\pdf.ps1 docs\praesentation\woche\woche.pptx
 #>
 param([string[]] $Dateien = @(
     "docs\praesentation\VhsPerfekt-Praesentation.pptx",
-    "docs\praesentation\woche\woche.pptx",
-    "docs\praesentation\sicherheit-datenschutz-betrieb-vhsperfekt.pptx"))
+    "docs\praesentation\woche\woche.pptx"))
 $ErrorActionPreference = "Stop"
 $wurzel = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $pp = New-Object -ComObject PowerPoint.Application

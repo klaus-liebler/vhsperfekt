@@ -1,6 +1,6 @@
 # VhsPerfekt: PostgreSQL 17 für Entwicklung und Tests (architektur.md „Datenbank“).
 # Starten:  docker compose -f deploy/docker-compose.yml up -d
-# Eigener Port 5441 (SchoolCraft nutzt 5440), damit beide Projekte nebeneinander laufen; nur auf 127.0.0.1 erreichbar.
+# Eigener Port 5441, damit andere Projekte mit PostgreSQL nebeneinander laufen; nur auf 127.0.0.1 erreichbar.
 # Erweiterungen pg_trgm (unscharfe Suche), unaccent (suchtext) und btree_gist legt die Anwendung beim Anlegen der Datenbank selbst an.
 name: vhsperfekt
 services:

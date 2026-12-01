@@ -3,7 +3,7 @@ using VhsPerfekt.Domain.Gemeinsam;
 namespace VhsPerfekt.Domain.Programm;
 
 /// <summary>
-/// Ein Schlüssel (bzw. Transponder) für einen Kursort (QA-67, aus SchoolCraft): Kursleitungen in Schulen, Gemeindehäusern und Außenstellen
+/// Ein Schlüssel (bzw. Transponder) für einen Kursort (QA-67): Kursleitungen in Schulen, Gemeindehäusern und Außenstellen
 /// bekommen Schlüssel ausgehändigt. Je Exemplar ein Eintrag mit eindeutiger Nummer; wer ihn gerade hat, steht in den Ausgaben.
 /// </summary>
 public sealed class Schluessel

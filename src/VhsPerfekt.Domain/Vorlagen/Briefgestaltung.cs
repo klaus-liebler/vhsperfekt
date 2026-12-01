@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace VhsPerfekt.Domain.Vorlagen;
 
-/// <summary>Fester Rahmen eines Rundschreibens (QA-66, aus SchoolCraft FA-822): gleiche Darstellung in Mail und Vorschau, nur Inline-Stile.</summary>
+/// <summary>Fester Rahmen eines Rundschreibens (QA-66): gleiche Darstellung in Mail und Vorschau, nur Inline-Stile.</summary>
 public enum Gestaltung
 {
     Schlicht,
@@ -67,7 +67,7 @@ public static class Briefgestaltung
 }
 
 /// <summary>
-/// Bereinigt HTML aus dem Editor (QA-66, aus SchoolCraft FA-821): nur eine Whitelist an Elementen, keine Skripte, Ereignisse oder fremden
+/// Bereinigt HTML aus dem Editor (QA-66): nur eine Whitelist an Elementen, keine Skripte, Ereignisse oder fremden
 /// Einbettungen; Links nur http, https und mailto; Stile nur Ausrichtung, Farbe und Schriftschnitt.
 /// </summary>
 public static partial class HtmlBereinigung

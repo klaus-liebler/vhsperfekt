@@ -1,4 +1,4 @@
-// Bildschirmfotos der laufenden Anwendung für Präsentationen (echte Oberfläche, Demodaten der vhs EGS) – nach dem Vorbild von SchoolCraft.
+// Bildschirmfotos der laufenden Anwendung für Präsentationen (echte Oberfläche, Demodaten der vhs EGS).
 // Headless Edge/Chrome über das DevTools-Protokoll, ohne Zusatzpakete. Die Instanz läuft im Schulungsbetrieb (Spielzeit, siehe
 // docs/schulungsbetrieb.md); Ereignisse der Geschichte entstehen durch Klicks in der echten Oberfläche, die Uhr läuft über „+1 Stunde“/„+1 Tag“.
 //

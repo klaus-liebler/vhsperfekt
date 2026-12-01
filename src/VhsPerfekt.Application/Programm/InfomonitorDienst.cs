@@ -26,7 +26,7 @@ public sealed record Monitorinhalt(string Ueberschrift, string Ort, DateTimeOffs
     bool Vorschau);
 
 /// <summary>
-/// Info-Monitore im Foyer (QA-65, aus SchoolCraft FA-412): „Heute im Haus“ je Standort, Ausfälle sichtbar markiert. Pflege durch
+/// Info-Monitore im Foyer (QA-65): „Heute im Haus“ je Standort, Ausfälle sichtbar markiert. Pflege durch
 /// Verwaltungsleitung, Leitung und Systemverwaltung; der Bildschirm selbst ruft ohne Anmeldung eine geheime Adresse auf.
 /// </summary>
 public sealed class InfomonitorDienst(IInfomonitorSpeicher speicher, IProgrammSpeicher programm, IAuditProtokoll protokoll, IAktuellerBenutzer benutzer,

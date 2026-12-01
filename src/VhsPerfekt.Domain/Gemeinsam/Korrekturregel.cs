@@ -1,7 +1,7 @@
 namespace VhsPerfekt.Domain.Gemeinsam;
 
 /// <summary>
-/// Einheitliche Korrekturregel für erfasste Einträge (QA-63, aus SchoolCraft FA-3235): Wer etwas eingetragen hat, darf es 30 Minuten lang
+/// Einheitliche Korrekturregel für erfasste Einträge (QA-63): Wer etwas eingetragen hat, darf es 30 Minuten lang
 /// ohne Begründung berichtigen; danach – und an fremden Einträgen (Verwaltung) jederzeit – nur mit Begründung. Der vorige Stand bleibt im
 /// Protokoll nachvollziehbar. Gilt nicht für festgeschriebene Belege (GoBD: Storno und Neubeleg, FA-126) und nicht für bitemporale
 /// Stammdaten (dort „Korrektur“ mit Grund, QA-06).

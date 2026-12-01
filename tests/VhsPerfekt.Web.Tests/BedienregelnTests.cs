@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace VhsPerfekt.Web.Tests;
 
 /// <summary>
-/// Bedienregeln, die sich am Quelltext der Oberfläche prüfen lassen (aus SchoolCraft übernommen, docs/rueckport-schoolcraft.md):
+/// Bedienregeln, die sich am Quelltext der Oberfläche prüfen lassen:
 /// Rückfrage vor folgenreichen Aktionen (QA-58), Tastenkürzel als &lt;kbd&gt; (QA-59).
 /// </summary>
 public sealed partial class BedienregelnTests

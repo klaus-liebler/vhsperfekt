@@ -7,7 +7,7 @@ namespace VhsPerfekt.Infrastructure.Zugang;
 /// <summary>
 /// Anmeldekonto nach ASP.NET Core Identity (Passwort-Hash, Sperre nach Fehlversuchen, Sicherheitsstempel, zweiter Faktor, Passkeys,
 /// verknüpfte Identitätsdienste). Die Id ist die Id der Person bzw. des Fachkontos – Rollen und Rechte bleiben im Fachmodell, das
-/// Anmeldekonto weiß nur, WIE sich jemand ausweist. Gemeinsamer Baustein „Anmeldung“ (gleich in FraktionPerfekt und VhsPerfekt).
+/// Anmeldekonto weiß nur, WIE sich jemand ausweist. Baustein „Anmeldung“.
 /// </summary>
 public sealed class Anmeldekonto : IdentityUser<Guid>
 {

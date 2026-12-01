@@ -16,7 +16,7 @@ public enum Einbindung
 }
 
 /// <summary>
-/// Unterrichts-App im Katalog der vhs (QA-69, aus SchoolCraft FK-15): Quiz und Abstimmung, Übungen, Zeichenfläche, Lern-Apps. Eingebaute
+/// Unterrichts-App im Katalog der vhs (QA-69): Quiz und Abstimmung, Übungen, Zeichenfläche, Lern-Apps. Eingebaute
 /// Apps laufen auf dem Server der vhs (keine Daten an Dritte) und sind sofort nutzbar; angebundene brauchen eine Freigabe. Keine App hat
 /// einen eigenen Navigationspunkt – alle stehen gleichrangig im Katalog.
 /// </summary>

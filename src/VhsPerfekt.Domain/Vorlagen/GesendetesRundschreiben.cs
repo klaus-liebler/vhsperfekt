@@ -4,7 +4,7 @@ using VhsPerfekt.Domain.Personen;
 namespace VhsPerfekt.Domain.Vorlagen;
 
 /// <summary>
-/// Archiv gesendeter Rundschreiben (QA-66, aus SchoolCraft FA-824): Betreff, bereinigter Text mit Platzhaltern, Gestaltung, Anredestil,
+/// Archiv gesendeter Rundschreiben (QA-66): Betreff, bereinigter Text mit Platzhaltern, Gestaltung, Anredestil,
 /// Zweck und die Zielgruppe in lesbarer Form – zum Nachsehen und als Vorlage für ein neues Rundschreiben. Die Empfänger selbst stehen
 /// im Postausgang (je Mail), nicht hier.
 /// </summary>

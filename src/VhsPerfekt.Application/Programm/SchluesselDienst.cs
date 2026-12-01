@@ -30,7 +30,7 @@ public interface ISchluesselSpeicher
 public sealed record Schluesselzeile(Schluessel Schluessel, string Ort, Schluesselausgabe? Ausgabe, string? Inhaber);
 
 /// <summary>
-/// Schlüsselverwaltung (QA-67, aus SchoolCraft): Schlüssel je Kursort anlegen, an Kursleitungen oder Mitarbeitende ausgeben (nur an diesen
+/// Schlüsselverwaltung (QA-67): Schlüssel je Kursort anlegen, an Kursleitungen oder Mitarbeitende ausgeben (nur an diesen
 /// Kreis), Rückgabe festhalten, verlorene Schlüssel außer Betrieb nehmen. Nachts entsteht eine Aufgabe „Schlüssel zurückfordern“, wenn
 /// jemand einen Schlüssel hat, aber am Ort in den nächsten Wochen keine Veranstaltung mehr leitet.
 /// </summary>

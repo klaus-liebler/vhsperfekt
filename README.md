@@ -16,7 +16,6 @@
 |---|---|
 | **[VhsPerfekt – Funktionsüberblick (PDF)](docs/praesentation/VhsPerfekt-Praesentation.pdf)** | Alle Bereiche mit Bildschirmfotos ([PowerPoint](docs/praesentation/VhsPerfekt-Praesentation.pptx)) |
 | **[Eine turbulente Woche an der vhs (PDF)](docs/praesentation/woche/woche.pdf)** | Eine Woche Alltag als Geschichte ([PowerPoint](docs/praesentation/woche/woche.pptx), [Drehbuch](docs/praesentation/woche/drehbuch.md)) |
-| **[Sicherheit, Datenschutz und Betrieb (PDF)](docs/praesentation/sicherheit-datenschutz-betrieb-vhsperfekt.pdf)** | Für Leitung, Datenschutz und IT ([PowerPoint](docs/praesentation/sicherheit-datenschutz-betrieb-vhsperfekt.pptx)) |
 | [Kurs-QR: Aushang](docs/muster/kurs-qr-aushang.pdf) · [Programmheft](docs/muster/kurs-qr-programmheft.pdf) | Druckmuster |
 
 ---

@@ -563,9 +563,9 @@ const I = (n) => path.join(HIER, 'symbole', n + '.png');
   {
     const s = inhalt('Stand und Ausblick', 'Wo wir stehen – und was als Nächstes kommt', 'Ausblick');
     spalte(s, 0.6, 'fertig', 'Fertig (I0–I10)', ['Personen, Programm, Anmeldung, Durchführung', 'Aufgaben, Finanzen/GoBD, Integrationskurse', 'Webshop, beide Portale', 'Hilfe, Touren, Dokumentation'], false);
-    spalte(s, 4.74, 'deploy', 'Als Nächstes', ['Testsystem im Hochschulnetz in Betrieb nehmen', 'Abnahme mit der vhs EGS anhand der Touren', 'Vor dem Produktivbetrieb: Datenbank-Migrationen'], true);
+    spalte(s, 4.74, 'deploy', 'Als Nächstes', ['Testsystem in Betrieb nehmen', 'Abnahme mit der vhs EGS anhand der Touren', 'Vor dem Produktivbetrieb: Datenbank-Migrationen'], true);
     spalte(s, 8.88, 'klaeren', 'Offen zu klären', ['Barzahlung am Tresen', 'BAMF-Erstattungs- und Kostenbeitragssätze', 'Sachkonten für den Export an die Kämmerei', 'Echter Virenscanner und Übersetzer (heute simuliert)'], false);
-    s.addNotes('Zum Stand: Die geplanten Iterationen sind umgesetzt, von den Personen bis zu den Portalen, dazu Hilfe und Touren. Als Nächstes geht das Testsystem auf dem Hochschulserver in Betrieb; dann folgt die Abnahme mit der vhs entlang der Touren. Vor einem Produktivbetrieb werden Datenbank-Migrationen eingeführt. Offen sind einige fachliche Klärungen: Barzahlung, die aktuellen BAMF-Sätze, die Sachkonten für die Kämmerei sowie echte Anbindungen für Virenprüfung und Übersetzung, die heute noch simuliert sind.');
+    s.addNotes('Zum Stand: Die geplanten Iterationen sind umgesetzt, von den Personen bis zu den Portalen, dazu Hilfe und Touren. Als Nächstes geht das Testsystem in Betrieb; dann folgt die Abnahme mit der vhs entlang der Touren. Vor einem Produktivbetrieb werden Datenbank-Migrationen eingeführt. Offen sind einige fachliche Klärungen: Barzahlung, die aktuellen BAMF-Sätze, die Sachkonten für die Kämmerei sowie echte Anbindungen für Virenprüfung und Übersetzung, die heute noch simuliert sind.');
   }
   {
     const s = pres.addSlide({ masterName: 'TITEL_DUNKEL', sectionTitle: 'Ausblick' });

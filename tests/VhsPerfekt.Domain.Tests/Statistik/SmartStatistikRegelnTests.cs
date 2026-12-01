@@ -2,7 +2,7 @@ using VhsPerfekt.Domain.Statistik;
 
 namespace VhsPerfekt.Domain.Tests.Statistik;
 
-/// <summary>SmartStatistics (QA-70, Kern wie in SchulPerfekt): Prüfer, Mindestzellgröße mit komplementärer Unterdrückung, Differenzschutz.</summary>
+/// <summary>SmartStatistics (QA-70): Prüfer, Mindestzellgröße mit komplementärer Unterdrückung, Differenzschutz.</summary>
 public sealed class SmartStatistikTests
 {
     private static readonly Dimensionsbeschreibung[] Dimensionen =

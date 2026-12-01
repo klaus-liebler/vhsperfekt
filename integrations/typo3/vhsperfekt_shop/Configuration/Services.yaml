@@ -9,7 +9,7 @@ services:
     exclude: '../Classes/Domain/Model/*'
 
   # Server-zu-Server-Abgleich: Basis-URL der Buchungs-API und Ordner (pid) für die Kurse aus der Umgebung,
-  # z. B. VHSPERFEKT_API_URL=https://liebler.iui.hs-osnabrueck.de/vhsperfekt/api/v1/shop
+  # z. B. VHSPERFEKT_API_URL=https://vhs.example.org/vhsperfekt/api/v1/shop
   Vhs\VhsperfektShop\Service\ApiKursQuelle:
     arguments:
       $basis: '%env(VHSPERFEKT_API_URL)%'

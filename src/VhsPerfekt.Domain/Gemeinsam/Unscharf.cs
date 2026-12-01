@@ -1,7 +1,7 @@
 namespace VhsPerfekt.Domain.Gemeinsam;
 
 /// <summary>
-/// Fehlertolerante Bewertung für Personenauswahl und Schnellsuche (QA-60, aus SchoolCraft FA-3227): vergleicht Suchbegriffe mit Namen so, wie
+/// Fehlertolerante Bewertung für Personenauswahl und Schnellsuche (QA-60): vergleicht Suchbegriffe mit Namen so, wie
 /// Menschen tippen – Groß-/Kleinschreibung, Umlaute (ä = ae = a), ß/ss, Akzente und Umschriften gleich (<see cref="Suchtext"/>), Wortanfänge
 /// („Bren“ → Brenner) und kleine Tippfehler (ein vertauschter, fehlender oder falscher Buchstabe, ab 8 Buchstaben zwei). Jedes Wort der Eingabe
 /// muss zu einem Wort des Namens passen. Rein und deterministisch; die Datenbank liefert die Kandidaten (Trigramm-Index), hier wird bewertet.

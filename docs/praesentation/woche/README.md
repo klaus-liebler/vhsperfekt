@@ -1,6 +1,6 @@
 # „Eine turbulente Woche an der vhs“
 
-Präsentation für Verwaltungsmitarbeitende (nach dem Vorbild der SchoolCraft-„Schulwoche“): Montag bis Freitag im Alltag der vhs EGS,
+Präsentation für Verwaltungsmitarbeitende: Montag bis Freitag im Alltag der vhs EGS,
 mit **echten Bildschirmfotos** der laufenden Anwendung. Mitarbeitende tragen frei erfundene Namen (ohne Ähnlichkeit zu echten Namen, Initialen oder Kürzeln, ohne Kontaktdaten),
 Teilnehmende und Kursleitungen sind erfunden (Demodaten).
 

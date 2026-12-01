@@ -5,7 +5,7 @@
 # ---- Anmeldung (ASP.NET Core Identity) ----
 # Ersten Zugang (Systemverwaltung) auf dem Server erzeugen – Link zum Passwort-Setzen, danach zweiter Faktor (siehe docs/bereitstellung.md):
 #   sudo -u vhsperfekt bash -c 'set -a; . /etc/vhsperfekt/vhsperfekt.env; cd /opt/vhsperfekt; ASPNETCORE_ENVIRONMENT=Testsystem PathBase=/vhsperfekt \
-#     OeffentlicheAdresse=https://liebler.iui.hs-osnabrueck.de/vhsperfekt/ Speicher__Schluessel=/var/lib/vhsperfekt/schluessel ./VhsPerfekt.Web --zugangslink <kennung>'
+#     OeffentlicheAdresse=https://<host>/vhsperfekt/ Speicher__Schluessel=/var/lib/vhsperfekt/schluessel ./VhsPerfekt.Web --zugangslink <kennung>'
 # Verfahren (Kacheln): ohne Angabe Passwort und Passkey, dazu SAML/OIDC, sobald unten konfiguriert.
 #Anmeldung__Verfahren=Saml,Passwort,Passkey
 #Anmeldung__MfaBeiSsoVerlangen=true
@@ -21,3 +21,6 @@
 
 # Massendaten für realistische Listen (Standard im Testsystem: 3000); 0 = nur die benannten Demopersonen
 #Demodaten__Massendaten=3000
+
+# Unterrichts-Apps: Adresse des Live-Quiz-Servers (Podium), falls vorhanden
+#Podium__Adresse=https://quiz.example.org/

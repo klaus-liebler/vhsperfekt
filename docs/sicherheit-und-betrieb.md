@@ -17,7 +17,7 @@ im Code steckt.
 
 | Ebene | Stand in einem Satz |
 |---|---|
-| Netz | Testsystem `https://liebler.iui.hs-osnabrueck.de/vhsperfekt/` hinter nginx-Basic-Auth; SSH nur aus dem VPN, Node-RED nur lokal. |
+| Netz | Testsystem hinter nginx-Basic-Auth; SSH nur per Schlüssel und möglichst nur aus dem Verwaltungsnetz. |
 | Webserver (nginx) | TLS 1.2/1.3, HTTPS-Umleitung, `server_tokens off`, Basic Auth; HSTS in nginx noch aus, die Anwendung setzt es. |
 | Anwendung | Rechte im Dienst, EF Core, strenge CSP, Rate-Limits auf öffentlichen Seiten und der Shop-API; Kestrel nur auf `127.0.0.1:5080`. |
 | Anmeldung | **Mock-Anmeldung** (Konto und Rolle wählen) hinter dem Zugangspasswort; OIDC/SAML der Kommune geplant. |
@@ -28,9 +28,9 @@ im Code steckt.
 
 | Punkt | Stand | Umsetzung / offen |
 |---|---|---|
-| Nur intern / VPN | ⚠️ | Kein VPN, aber alles hinter Basic Auth (`deploy/server/nginx/liebler.d/vhsperfekt.conf`). Ohne Passwort: statische Dateien, Kalender-Abos, Check-in/Kurs-QR (Token im Link). Shop-API und Portale sind vorbereitet, aber auskommentiert. |
-| Host-Firewall | ✅ | `deploy/server/schritte/07-firewall.sh`: 80/443, SSH nur aus dem VPN, Node-RED 1880 zu. Hinweis im Skript: Docker (snap) veröffentlicht 9443/8000 an ufw vorbei. |
-| SSH-Härtung | ✅ | `deploy/server/ssh/10-haertung.conf`: nur Schlüssel, kein root, nur `srvadmin`. |
+| Nur intern / VPN | ⚠️ | Kein VPN, aber alles hinter Basic Auth (`deploy/server/nginx/locations.conf`). Ohne Passwort: statische Dateien, Kalender-Abos, Check-in/Kurs-QR (Token im Link). Shop-API und Portale sind vorbereitet, aber auskommentiert. |
+| Host-Firewall | ⚠️ | Sache des Servers: nur 80/443 öffnen, SSH beschränken. Docker veröffentlicht Ports an ufw vorbei – die Datenbank lauscht deshalb nur auf `127.0.0.1`. |
+| SSH-Härtung | ⚠️ | Sache des Servers: nur Schlüssel, kein root-Login, nur der Administrationsbenutzer. |
 | Kestrel nur lokal | ✅ | `127.0.0.1:5080`. |
 | Datenbank nicht im Netz | ✅ | SQLite-Datei in `/var/lib/vhsperfekt`. |
 
@@ -38,10 +38,10 @@ im Code steckt.
 
 | Punkt | Stand | Umsetzung / offen |
 |---|---|---|
-| TLS 1.2/1.3, HTTP → HTTPS | ✅ | `deploy/server/nginx/liebler.conf`; Zertifikatsablauf-Wächter (`zertifikat-ablauf.timer`). |
-| HSTS | ⚠️ | In `liebler.conf` auskommentiert („erst einschalten, wenn alles über HTTPS läuft“); die Anwendung setzt HSTS. |
+| TLS 1.2/1.3, HTTP → HTTPS | ⚠️ | TLS-Server-Block des Servers; das Kit prüft `ssl_protocols` und `server_tokens` und warnt. |
+| HSTS | ⚠️ | Im Reverse Proxy erst einschalten, wenn alles über HTTPS läuft; die Anwendung setzt HSTS. |
 | CSP, X-Frame-Options, nosniff, Referrer-, Permissions-Policy | ✅ | In der Anwendung (`Sicherheitsheader.cs`). |
-| `server_tokens off` | ✅ | `liebler.conf`. |
+| `server_tokens off` | ⚠️ | im nginx des Servers (das Kit warnt, wenn es fehlt). |
 | Rate-Limit | ⚠️ | In der Anwendung (`Sicherheit:RateLimitProMinute`, Shop-API zusätzlich Proof-of-Work). Kein `limit_req` in nginx. |
 | IP-Allowlist | ❌ | Nicht gesetzt. |
 

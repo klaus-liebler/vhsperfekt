@@ -5,7 +5,7 @@ using VhsPerfekt.Domain.Gemeinsam;
 namespace VhsPerfekt.Domain.Programm;
 
 /// <summary>
-/// Bildschirm im Foyer eines Standorts („Heute im Haus“, QA-65, aus SchoolCraft FA-412): zeigt die Kurse des Tages mit Uhrzeit und Raum und
+/// Bildschirm im Foyer eines Standorts („Heute im Haus“, QA-65): zeigt die Kurse des Tages mit Uhrzeit und Raum und
 /// markiert Ausfälle – nie Teilnehmende. Der Bildschirm ruft eine geheime Adresse auf; gespeichert wird nur der SHA-256-Prüfwert. Für die
 /// Vorschau in der Verwaltung gibt es ein eigenes, 30 Minuten gültiges Geheimnis, damit die Adresse des Geräts gleich bleibt.
 /// </summary>

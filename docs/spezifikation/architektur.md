@@ -10,10 +10,10 @@ Dieses Dokument ist Schritt 2 von 4. Es setzt die [Anforderungsanalyse](https://
 
 | Ebene | Stand in einem Satz |
 |---|---|
-| Netz | Testsystem `https://liebler.iui.hs-osnabrueck.de/vhsperfekt/` hinter nginx-Basic-Auth; SSH nur aus dem VPN, Node-RED nur lokal. |
+| Netz | Testsystem hinter nginx (TLS, Basic Auth); Kestrel nur auf `127.0.0.1`. |
 | Webserver (nginx) | TLS 1.2/1.3, HTTPS-Umleitung, `server_tokens off`, Basic Auth; HSTS in nginx noch aus, die Anwendung setzt es. |
 | Anwendung | Rechte im Dienst, EF Core, strenge CSP, Rate-Limits auf öffentlichen Seiten und der Shop-API; Kestrel nur auf `127.0.0.1:5080`. |
-| Anmeldung | **ASP.NET Core Identity** (seit 28.11.2026, Baustein `Zugang` wie in FraktionPerfekt): Passwort + zweiter Faktor (TOTP, Pflicht für Leitung, Verwaltungsleitung, Buchhaltung, Systemverwaltung, Prüfung), Passkeys, SAML/OIDC der Kommune per Konfiguration; Portale per Einmal-Link aus der Mail (Sitzung nur mit Portalrolle); Klick-Anmeldung nur im Schulungsbetrieb, in einer Lerninstanz (`Instanz:Art=Lernen`) und in der Entwicklung. |
+| Anmeldung | **ASP.NET Core Identity** (seit 28.11.2026, Baustein `Zugang`): Passwort + zweiter Faktor (TOTP, Pflicht für Leitung, Verwaltungsleitung, Buchhaltung, Systemverwaltung, Prüfung), Passkeys, SAML/OIDC der Kommune per Konfiguration; Portale per Einmal-Link aus der Mail (Sitzung nur mit Portalrolle); Klick-Anmeldung nur im Schulungsbetrieb, in einer Lerninstanz (`Instanz:Art=Lernen`) und in der Entwicklung. |
 | Daten | SQLite; **keine Feldverschlüsselung** (Konzept sieht sie für IBAN und Aufenthaltsdaten vor). |
 | Betrieb | systemd mit Härtung, Runtime-Updates per Timer, Zertifikatsablauf-Wächter, Sicherung und Litestream-Vorlage; Logs nur lokal. |
 

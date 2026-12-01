@@ -1,7 +1,7 @@
 namespace VhsPerfekt.Application.Betrieb;
 
 /// <summary>
-/// Steuerbare Uhr für den Schulungsbetrieb (QA-68, aus SchoolCraft FK-14): Spielzeit = Anker + (Realzeit − Realanker) × Tempo. Tempo 0 hält
+/// Steuerbare Uhr für den Schulungsbetrieb (QA-68): Spielzeit = Anker + (Realzeit − Realanker) × Tempo. Tempo 0 hält
 /// an, 0,1 ist Zeitlupe, 60 Zeitraffer. Nur <see cref="GetUtcNow"/> folgt der Spielzeit; Zeitgeber und Messungen bleiben Realzeit, ebenso
 /// Anmeldecookies (in Program.cs ausdrücklich mit <see cref="TimeProvider.System"/>).
 /// </summary>

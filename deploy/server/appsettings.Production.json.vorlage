@@ -1,10 +1,10 @@
 {
   "//": "Vorlage für den späteren Echtbetrieb (ASPNETCORE_ENVIRONMENT=Production). Ohne Geheimnisse: Passwörter, Schlüssel und Zugangsdaten nur als Umgebungsvariablen (/etc/vhsperfekt/vhsperfekt.env).",
-  "OeffentlicheAdresse": "https://liebler.iui.hs-osnabrueck.de/vhsperfekt/",
+  "OeffentlicheAdresse": "https://vhs.example.org/vhsperfekt/",
   "PathBase": "/vhsperfekt",
   "ReverseProxy": {
     "Aktiv": true,
-    "Host": "liebler.iui.hs-osnabrueck.de"
+    "Host": "vhs.example.org"
   },
   "Demodaten": {
     "Anlegen": false

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut eine VhsPerfekt-Präsentation als PowerPoint-Datei (.pptx) aus docs/praesentation/<name>/folien.json (nach dem Vorbild von SchoolCraft).
+"""Baut eine VhsPerfekt-Präsentation als PowerPoint-Datei (.pptx) aus docs/praesentation/<name>/folien.json.
 
 Aufruf aus dem Repo-Wurzelverzeichnis:  py -3 tools/praesentation/praesentation.py woche
 Ergebnis: docs/praesentation/<name>/<name>.pptx (16:9, bearbeitbar, Sprechernotizen aus „notiz“).

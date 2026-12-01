@@ -121,7 +121,7 @@ public sealed class Schulungsdatenbanken(Application.Betrieb.Mandanten mandanten
 }
 
 /// <summary>
-/// Schulungsbetrieb einer Instanz (QA-68, aus SchoolCraft FK-14): Spielzeit steuern, zu Sprungmarken springen (Datenbank aus der Vorlage
+/// Schulungsbetrieb einer Instanz (QA-68): Spielzeit steuern, zu Sprungmarken springen (Datenbank aus der Vorlage
 /// kopieren), Vorlagen bauen. Läuft nur mit erfundenen Daten.
 /// </summary>
 public sealed class Schulungsbetrieb(Schulungsoptionen optionen, Spielzeit uhr, Schulungsdatenbanken datenbanken, IServiceProvider dienste,

@@ -7,17 +7,17 @@ settings:
     label: 'Adresse von VhsPerfekt (lädt /shop/shop.js für Buchungsbox, Warenkorb und Kasse)'
     category: vhsperfektShop
     type: string
-    default: 'https://liebler.iui.hs-osnabrueck.de/vhsperfekt'
+    default: 'https://vhs.example.org/vhsperfekt'
   vhsperfektShop.apiUrl:
     label: 'Basis der Buchungs-API für den Browser (CORS: diese Website muss in VhsPerfekt unter Shop:ErlaubteOrigins stehen)'
     category: vhsperfektShop
     type: string
-    default: 'https://liebler.iui.hs-osnabrueck.de/vhsperfekt/api/v1/shop'
+    default: 'https://vhs.example.org/vhsperfekt/api/v1/shop'
   vhsperfektShop.kontoUrl:
     label: 'Link „Mein Konto“ (Kundenkonto liegt in VhsPerfekt)'
     category: vhsperfektShop
     type: string
-    default: 'https://liebler.iui.hs-osnabrueck.de/vhsperfekt/portal/teilnehmende'
+    default: 'https://vhs.example.org/vhsperfekt/portal/teilnehmende'
   vhsperfektShop.anbieter:
     label: 'Name der Einrichtung (schema.org provider)'
     category: vhsperfektShop

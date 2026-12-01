@@ -44,7 +44,7 @@ public static class Zeitplan
 }
 
 /// <summary>
-/// Zeitplaner im Schulungsbetrieb (QA-68, aus SchoolCraft FK-14 R5): Statt der echten Uhr prüft er jede Sekunde, welche Zeitpunkte der
+/// Zeitplaner im Schulungsbetrieb (QA-68): Statt der echten Uhr prüft er jede Sekunde, welche Zeitpunkte der
 /// Läufe die Spielzeit überschritten hat, und startet jeden betroffenen Lauf einmal. Nach Sprüngen beginnt die Prüfung beim neuen Zeitpunkt.
 /// </summary>
 public sealed class Spielzeitplaner(IServiceProvider dienste, Spielzeit uhr, ILogger<Spielzeitplaner> log) : BackgroundService

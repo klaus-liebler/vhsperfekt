@@ -1,6 +1,6 @@
 # Schulungsbetrieb: Instanzen mit Spielzeit
 
-Stand: 24.11.2026 · QA-68 (aus SchoolCraft FK-14 übernommen und auf die vhs angepasst)
+Stand: 24.11.2026 · QA-68
 
 Für Schulungen der Verwaltung bekommt jede teilnehmende Person (bis 20) eine **eigene VhsPerfekt-Instanz mit eigener Datenbank**. Jede Instanz
 ist eine Kopie einer fertigen **Vorlage** (PostgreSQL `CREATE DATABASE … TEMPLATE`, wenige Sekunden) und hat ihre eigene **Spielzeit**: Die

@@ -26,7 +26,7 @@ src/VhsPerfekt.Domain          Fachmodell (bitemporal: BitemporaleVersion, Zeitl
 src/VhsPerfekt.Application     Dienste/Anwendungsfälle, Ports (I…Speicher), Rechteprüfung, Protokoll
 src/VhsPerfekt.Infrastructure  EF Core (VhsPerfektDbContext, Schema per EnsureCreated – derzeit keine Migrationen), Quartz-Jobs, PDF, Startdaten
 src/VhsPerfekt.Adapters.Mocks  Sitzungs-Claims (MockAnmeldung), Mail/Schnittstellen, Übersetzer, Virenprüfung, Geokodierer, BAMF (Mocks)
-src/VhsPerfekt.Web             Anmeldung (Zugang/: ASP.NET Core Identity, gleicher Baustein wie FraktionPerfekt), Blazor-Seiten (Components/Pages, Bausteine, Layout), Shop-API, Portale, Demodaten (Entwicklung/)
+src/VhsPerfekt.Web             Anmeldung (Zugang/: ASP.NET Core Identity), Blazor-Seiten (Components/Pages, Bausteine, Layout), Shop-API, Portale, Demodaten (Entwicklung/)
 tests/…                     Domain, Application, Infrastructure (Wegwerf-Datenbank je Test aus Vorlage, Schema wie im Betrieb), Web (ShopTestHost), Shop.Komponente (Headless-Edge)
 tools/Testdaten             Startdaten vhs EGS (testbenutzer-vhs-egs.json, logo), Beispiel-CSV für Importe
 deploy/server               Bereitstellungs-Kit (Runbook, Schritt-Skripte, deploy.ps1)
@@ -54,16 +54,14 @@ Eigene Testinstanz: Port **5199**, eigene Datenbank (`ConnectionStrings__VhsPerf
 - **Klaus' laufende Instanz nie beenden oder anfassen**; Tests immer auf eigener DB/Port 5199.
 - Build und alle Tests grün halten; neue Funktionen mit Tests (Rechte, Grenzfälle) und, bei Oberfläche, Browserprüfung.
 - Geheimnisse (Zugangscode, Passwörter, Schlüssel, Zertifikate) nie ins Repo; nur Umgebungsvariablen auf dem Zielsystem.
-- Server liebler.iui.hs-osnabrueck.de: **Änderungen nur nach Klaus' Go je Schritt**; jeden ssh-Befehl vorher in
-  `deploy/server/protokoll/<datum>-*.md` eintragen (Befehl wörtlich, gekürzte Ausgabe, Geheimnisse geschwärzt).
+- Server: **Änderungen nur nach Klaus' Go je Schritt**; Einzelheiten zum Testsystem stehen in `CLAUDE.local.md` (nicht im Repository).
+- **Dieses Repository ist öffentlich:** keine Servernamen, Adressen, Zugangsdaten oder Bezüge auf andere Systeme in Code und Doku;
+  Beispiele mit `vhs.example.org`.
 - Berichte und Oberfläche auf Deutsch.
 - **Spezifikation und Umsetzung synchron halten:** Was in einer Sitzung entschieden oder gebaut wird (neue Funktionen,
   geänderte Abläufe, Betriebsregeln, auch Erkenntnisse aus dem Chat), fließt im selben Commit in `docs/spezifikation/`
   ein (siehe unten). Kommentare aus der App (Verwaltung → Dokumentation → Alle Kommentare, Export
   `/dokumentation/kommentare.md`) einarbeiten und dort als erledigt markieren.
-- **Auf fraktionperfekt übertragen:** Was hier entsteht (Funktionen, Betriebs-/Deploy-Werkzeuge, Regeln), inhaltlich
-  angepasst auch in `C:\repos\fraktionperfekt` umsetzen (dort gelten dessen eigene Regeln, z. B. EF-Migrationen statt
-  Neuaufbau der Datenbank). Je Übertragung kurz festhalten, was übernommen und was bewusst weggelassen wurde.
 - Spezifikation liegt in `docs/spezifikation/` und ist führend; bei fachlichen Änderungen die betroffene Spezifikationsdatei im selben Commit mitpflegen (FA-/NFA-Nummern nie neu vergeben).
 
 ## Konventionen
@@ -123,11 +121,6 @@ Virenscanner und Übersetzer (heute Mocks), interne Lehrfreigaben/Eignungsprüfu
 
 ## Bereitstellung
 
-Testsystem https://liebler.iui.hs-osnabrueck.de/vhsperfekt (nginx, Hochschulzertifikat in /etc/ssl/liebler, Node-RED unter /nodered).
-Seit 28.11.2026 **gemeinsames Deploy-Kit** (`deploy/server`, wie ProfOMat, FraktionPerfekt, SchulPerfekt; Kit-Dateien nur über
-`deploy/server/kit-abgleich.ps1` ändern, Simulation `deploy/test/simulation.sh`). VhsPerfekt-eigen: `konfiguration.env`, `umgebung.kit`,
-`umgebung.beispiel`, `nginx/locations.conf` und die Server-Schritte `schritte/01–09` (mit `server-gemeinsam.sh`).
-**Umbenennung 30.11.2026:** VibeVHS heißt jetzt VhsPerfekt (Repo neu ohne History, GitHub klaus-liebler/vhsperfekt). Das alte VibeVHS ist
-auf liebler restlos entfernt; VhsPerfekt wird frisch mit dem Kit installiert (`deploy/server/README-server.md`, Abschnitt „Jetzt“) – nach Klaus' Go.
-Protokolle unter `deploy/server/protokoll/` bleiben wörtlich (alte Namen).
-SSH: `ssh liebler` (Benutzer srvadmin, Schlüssel `id_ed25519_liebler_iui_hs_osnabrueck`, sudo mit Passwort).
+Deploy-Kit in `deploy/server` (allgemein, in mehreren Repositories byte-gleich; Kit-Dateien nur über `deploy/server/kit-abgleich.ps1`
+ändern, Simulation `deploy/test/simulation.sh`). VhsPerfekt-eigen: `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`,
+`nginx/locations.conf`; Werte des eigenen Servers in `konfiguration.lokal.env` (nicht im Repository). Anleitung: `deploy/server/README-server.md`.

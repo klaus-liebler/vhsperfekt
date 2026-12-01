@@ -60,7 +60,7 @@ public static class AnmeldeRegistrierung
 
     public const string KennungClaim = "anmeldung:kennung";
 
-    /// <param name="praefix">Präfix der Cookie-Namen (z. B. „fraktionperfekt“).</param>
+    /// <param name="praefix">Präfix der Cookie-Namen (z. B. „vhsperfekt“).</param>
     /// <param name="oeffentlicheAdresse">Öffentliche Adresse mit Pfad (für SAML-Metadaten und -Rücksprung).</param>
     /// <param name="claimsUebernehmen">Beim Auffrischen der Sitzung (Sicherheitsstempel, Rollen geändert): Wahl der Person aus der alten Sitzung
     /// übernehmen, z. B. die aktive Rolle (alte Sitzung, neue Identität).</param>

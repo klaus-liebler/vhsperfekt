@@ -1,18 +1,16 @@
 # Bereitstellung und Betrieb – Handbuch für Administratorinnen und Administratoren
 
 Dieses Dokument erklärt, **wie VhsPerfekt auf einen Linux-Server kommt, wie es dort eingerichtet ist und wie Updates ablaufen**.
-Es richtet sich an alle, die das System betreiben. Die einzelnen Einrichtungsbefehle stehen im Runbook
+Es richtet sich an alle, die das System betreiben. Die einzelnen Befehle stehen in der Schritt-für-Schritt-Anleitung
 [`deploy/server/README-server.md`](../deploy/server/README-server.md); hier steht das Gesamtbild mit den Gründen.
 
-> **Seit 28.11.2026: gemeinsames Deploy-Kit.** VhsPerfekt rollt mit demselben Kit aus wie ProfOMat, FraktionPerfekt und SchulPerfekt
-> (`deploy/server`, Beschreibung und Vertrag: [`deploy/server/README.md`](../deploy/server/README.md); abgleichen mit
-> `deploy\server\kit-abgleich.ps1`). VhsPerfekt-eigen sind nur `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`,
-> `nginx/locations.conf` und die **Server-Schritte 01–09** (SSH, nginx-Grundgerüst, Node-RED, mosquitto, Firewall, certbot,
-> .NET-Runtime), die den ganzen Server betreffen. Die frühere Schritte 06 (Dienst) und 10 (PostgreSQL) ersetzen die Kit-Schritte
-> `einrichten` und `postgresql`; Betriebsarten `framework` (Standard, gemeinsame Runtime aus Schritt 09), `self-contained` und `docker`.
-> Anmeldung seit 28.11.2026: ASP.NET Core Identity (Passwort + zweiter Faktor, Passkeys, SAML/OIDC) – siehe „Zugang“ in Abschnitt 8.
+> **Deploy-Kit:** VhsPerfekt rollt mit einem allgemeinen Kit aus (`deploy/server`, Beschreibung und Vertrag:
+> [`deploy/server/README.md`](../deploy/server/README.md)). Anwendungseigen sind nur `konfiguration.env`, `umgebung.kit`,
+> `umgebung.beispiel` und `nginx/locations.conf`; die Werte des eigenen Servers stehen in `konfiguration.lokal.env` (nicht im
+> Repository). Betriebsarten `framework` (Standard, gemeinsame ASP.NET-Core-Runtime auf dem Server), `self-contained` und `docker`.
+> Anmeldung: ASP.NET Core Identity (Passwort + zweiter Faktor, Passkeys, SAML/OIDC) – siehe „Zugang“ in Abschnitt 8.
 
-Stand: 28.11.2026 · Zielsystem heute: **Testsystem** `https://liebler.iui.hs-osnabrueck.de/vhsperfekt` (Ubuntu 26.04, nginx).
+In den Beispielen heißt der Server `vhs.example.org`; VhsPerfekt läuft dort als **Testsystem** unter `/vhsperfekt`.
 
 ---
 
@@ -20,13 +18,13 @@ Stand: 28.11.2026 · Zielsystem heute: **Testsystem** `https://liebler.iui.hs-os
 
 ```mermaid
 flowchart LR
-    subgraph Entwicklungsrechner [Entwicklungsrechner Windows, im VPN]
+    subgraph Entwicklungsrechner [Ausroll-Rechner]
         Q[Quellcode] -->|dotnet publish linux-x64<br/>framework-abhängig| A[vhsperfekt.tar.gz]
         K[deploy/server = Kit] --> KT[vhsperfekt-kit.tar.gz]
     end
     A -->|scp| T1[/tmp/vhsperfekt.tar.gz/]
     KT -->|scp| T2[/tmp/vhsperfekt-kit/]
-    subgraph Server [Server liebler]
+    subgraph Server [Server]
         T2 -->|sudo ausrollen.sh| O[/opt/vhsperfekt/]
         T1 --> O
         N[nginx :443<br/>TLS + Zugangspasswort] -->|http://127.0.0.1:5080/vhsperfekt| S[vhsperfekt.service<br/>Kestrel]
@@ -42,42 +40,27 @@ flowchart LR
 Kernpunkte:
 
 - **Gebaut wird auf dem Entwicklungsrechner**, nicht auf dem Server. `deploy.ps1` erzeugt einen *framework-abhängigen* Build für
-  linux-x64 – die .NET-Laufzeit liegt einmal gemeinsam für alle Apps auf dem Server (Schritt 09) und wird nachts aktualisiert;
+  linux-x64 – die .NET-Laufzeit liegt einmal gemeinsam für alle Anwendungen auf dem Server und wird mit dem System aktualisiert;
   mit `-MitRuntime` steckt sie wie früher im Paket (self-contained).
 - **Programm und Daten sind getrennt:** Das Programm liegt in `/opt/vhsperfekt` und wird bei jedem Update komplett ersetzt;
   Datenbank, Dokumente, Schlüssel, Logs und Sicherungen liegen woanders und bleiben stehen.
-- **Nach außen spricht nur nginx** (443, TLS mit dem Hochschulzertifikat, vorgeschaltetes Zugangspasswort). Die Anwendung lauscht
+- **Nach außen spricht nur nginx** (443, TLS, vorgeschaltetes Zugangspasswort). Die Anwendung lauscht
   ausschließlich auf `127.0.0.1:5080`.
 - **Jeder Eingriff mit root-Rechten ist ein Skript** im Kit (`deploy/server/schritte/`): idempotent, mit Sicherung vorher
   (`/root/vhsperfekt-sicherung/<Zeitstempel>-<Schritt>`), Prüfung danach und Rückweg.
 - **Geheimnisse liegen nie im Repository**, sondern nur auf dem Server (`/etc/vhsperfekt/vhsperfekt.env`, `/etc/nginx/vhsperfekt.htpasswd`,
-  `/etc/ssl/liebler/privkey.pem`).
+  TLS-Schlüssel).
 
 ---
 
 ## 2 · Voraussetzungen
 
-### Auf dem Entwicklungsrechner (von dort wird ausgerollt)
+**Ausroll-Rechner:** .NET-11-SDK, PowerShell, OpenSSH-Client (`ssh`, `scp`) und `tar`, Docker für die Tests vor dem Ausrollen,
+SSH-Schlüssel für einen Benutzer mit sudo auf dem Server.
 
-| Was | Wozu |
-|---|---|
-| .NET-11-SDK | `dotnet publish` für linux-x64 |
-| Windows PowerShell 5.1 oder PowerShell 7 | `deploy.ps1` |
-| OpenSSH-Client (`ssh`, `scp`) und `tar` | Hochladen; beides ist in Windows 11 enthalten. Scheitert der Schlüsselaustausch mit OpenSSH 10 auf dem Server, das `ssh` aus Git nehmen |
-| eduVPN der Hochschule | SSH (Port 22) ist nach Schritt 07 nur aus dem VPN erreichbar |
-| SSH-Schlüssel `%USERPROFILE%\.ssh\id_ed25519_liebler_iui_hs_osnabrueck` (mit Passphrase) und Eintrag `Host liebler` in `.ssh\config` | Anmeldung als `srvadmin`; Passwortanmeldung ist abgeschaltet |
-| sudo-Passwort von `srvadmin` | Jedes Einspielen läuft mit sudo |
-
-### Auf dem Server
-
-| Was | Woher |
-|---|---|
-| Ubuntu (getestet: 26.04.1 LTS, x86_64, 2 CPU, 3,8 GiB RAM) | vorhanden |
-| Benutzer `srvadmin` mit sudo | vorhanden |
-| Pakete `nginx`, `ufw`, `apache2-utils` (htpasswd), `at`, `curl`, `ca-certificates`, `openssl`, `libicuNN` | Schritt 02 |
-| Docker (snap) mit Container `vhsperfekt-db` (`postgres:17`), `postgresql-client-17` (pg_dump/pg_restore) | Schritt 10 |
-| Hochschulzertifikat (GEANT TCS/HARICA) mit Kette und Schlüssel | Hochschul-IT; Schritt 03 legt es nach `/etc/ssl/liebler` |
-| Systemzeitzone `Europe/Berlin` | ist gesetzt (sonst zeigt VhsPerfekt UTC-Uhrzeiten, siehe Abschnitt 8) |
+**Server:** Linux mit systemd (getestet mit Ubuntu), nginx mit TLS-Server-Block (WebSockets per `map $http_upgrade …`),
+Docker, ASP.NET-Core-Runtime 11 (für die Betriebsart `framework`), `postgresql-client-17` (pg_dump/pg_restore), `libicu`,
+`apache2-utils` (htpasswd), Zeitzone `Europe/Berlin`. Einzelheiten: [`deploy/server/README-server.md`](../deploy/server/README-server.md), Abschnitt 1.
 
 `libicu` ist nötig, weil .NET die deutsche Kultur (Datumsformate, Sortierung) aus ICU bezieht. **pg_dump/pg_restore 17** auf dem Host
 braucht die Anwendung für die nächtliche Sicherung mit Wiederherstellungstest (als Dienstbenutzer, ohne Docker-Rechte).
@@ -86,29 +69,15 @@ braucht die Anwendung für die nächtliche Sicherung mit Wiederherstellungstest 
 
 ## 3 · Einmalige Einrichtung
 
-Reihenfolge laut Runbook: **A → 01 → 02 → 03 → 04 → 05 → 09 → Kit `einrichten` → Kit `postgresql` → erstes Ausrollen → 07 → (später) 08.**
-Jeden Schritt gibt Klaus einzeln frei; während eines Schritts bleibt eine zweite SSH-Sitzung als Rettungsanker offen.
-Das Kit kommt vorher mit `.\deploy\server\deploy.ps1 -NurKit` nach `/tmp/vhsperfekt-kit`, jeder Schritt startet mit
-`ssh -t liebler "sudo bash /tmp/vhsperfekt-kit/schritte/<schritt>.sh"`.
-
 | Schritt | Was eingerichtet wird | Rückweg |
 |---|---|---|
-| A | SSH-Schlüssel erzeugen und hinterlegen | – |
-| 01 `ssh-haerten` | `/etc/ssh/sshd_config.d/10-haertung.conf`: nur Schlüssel, kein root-Login, `AllowUsers srvadmin` | `01-zurueck.sh` |
-| 02 `pakete` | Pakete siehe oben; nginx bleibt noch aus | nicht nötig |
-| 03 `nginx-statt-apache` | Zertifikat nach `/etc/ssl/liebler`, nginx-Grundgerüst `liebler.conf` + `liebler.d/*.conf`, Zugangspasswort (`htpasswd`, Benutzer `vhs-test`), Ablaufwarnung (`zertifikat-ablauf.timer`), Apache aus → nginx an | `03-zurueck.sh` |
-| 04 `nodered-lokal` | Node-RED nur noch lokal, erreichbar unter `/nodered` | `04-zurueck.sh` |
-| 05 `mosquitto-zertifikat` | MQTT (8883) nutzt ebenfalls das Hochschulzertifikat | `05-zurueck.sh` |
-| Kit `einrichten` (`deploy.ps1 -Schritt einrichten`) | Dienstbenutzer, Verzeichnisse, `/etc/vhsperfekt/vhsperfekt.env`, systemd-Unit, nächtliche Sicherung mit Rücksicherungsprobe, nginx-Einbindung `liebler.d/vhsperfekt.conf` (ersetzt den früheren Schritt 06; vorhandene Unit und Dateien werden übernommen) | `deploy.ps1 -Schritt einrichten-zurueck` |
-| Kit `postgresql` (`deploy.ps1 -Schritt postgresql`) | Container `vhsperfekt-db` (postgres:17, nur 127.0.0.1:5441) im Netz `vhsperfekt-netz`, Passwort, Verbindung in der Umgebungsdatei (ersetzt den früheren Schritt 10; vorhandener Container wird übernommen) | `deploy.ps1 -Schritt postgresql-zurueck` |
+| Zugangspasswort | `/etc/nginx/vhsperfekt.htpasswd` (Basic Auth vor dem Testsystem) | Datei löschen |
+| Kit `einrichten` (`deploy.ps1 -Schritt einrichten`) | Dienstbenutzer, Verzeichnisse, `/etc/vhsperfekt/vhsperfekt.env`, systemd-Unit, nächtliche Sicherung mit Rücksicherungsprobe, nginx-Eintrag | `deploy.ps1 -Schritt einrichten-zurueck` |
+| Kit `postgresql` (`deploy.ps1 -Schritt postgresql`) | Container `vhsperfekt-db` (postgres:17, nur 127.0.0.1:5441) im Netz `vhsperfekt-netz`, Passwort, Verbindung in der Umgebungsdatei | `deploy.ps1 -Schritt postgresql-zurueck` |
 | Ausrollen | Programm nach `/opt/vhsperfekt` (Abschnitt 6) | `deploy.ps1 -Zurueck` |
-| 07 `firewall` | ufw ergänzen: 443/80 offen, 22 nur aus dem VPN, 1880 zu; automatischer Rückweg nach 10 min, falls man sich aussperrt | `07-zurueck.sh` |
-| 08 `certbot-aufraeumen` | Let's Encrypt/certbot entfernen (nach Rückfrage je Teil) | `08-zurueck.sh` |
-| 09 `dotnet-runtime` | gemeinsame ASP.NET-Core-Runtime 11.0 für alle .NET-Apps, nachts aktualisiert (`dotnet-runtime-aktualisieren.timer`) | `09-zurueck.sh` |
 
-Schritt 03 nutzt ein **gemeinsames nginx-Schema** mit anderen Anwendungen auf demselben Server: `liebler.conf` enthält TLS und
-`include /etc/nginx/liebler.d/*.conf;`, jede Anwendung pflegt nur ihre eigene Datei darin. Ein erneuter Schritt 03 überschreibt
-deshalb die Einträge anderer Anwendungen nicht.
+Der nginx-Eintrag folgt einem **gemeinsamen Schema** für mehrere Anwendungen auf einem Server: Der TLS-Server-Block (`NGINX_SITE`)
+enthält `include /etc/nginx/apps.d/*.conf;` (Ordner einstellbar mit `NGINX_APPS_D`), jede Anwendung pflegt nur ihre eigene Datei darin.
 
 ---
 
@@ -120,20 +89,19 @@ deshalb die Einträge anderer Anwendungen nicht.
 | `/opt/vhsperfekt.vorher/` | root | vorige Programmversion | wird zur Rückweg-Kopie |
 | `/opt/vhsperfekt.defekt/` | root | nach einem Rückweg: die verworfene Version (zur Analyse) | beim nächsten Rückweg überschrieben |
 | Container `vhsperfekt-db`, Volume `vhsperfekt-db` | root (Docker) | PostgreSQL 17: Datenbanken `vhsperfekt` (**Hauptdatenbank**) und `vhsperfekt_kommentare` (Kommentare zu Spezifikation und Doku) | `vhsperfekt` bleibt (außer `-DbNeu`: umbenannt in `vhsperfekt_alt_<Zeit>`), Kommentare bleiben **immer** |
-| `/etc/vhsperfekt/postgres.env` | root, 0600 | Passwort der Datenbank (Schritt 10) | bleibt |
-| `/var/lib/vhsperfekt/vhsperfekt.db`, `kommentare.db.uebernommen` | vhsperfekt | Altdateien aus der SQLite-Zeit (bis 23.11.2026) | können nach Prüfung weg |
+| `/etc/vhsperfekt/postgres.env` | root, 0600 | Passwort der Datenbank (Kit-Schritt `postgresql`) | bleibt |
 | `/var/lib/vhsperfekt/dokumente/` | vhsperfekt | Dokumentarchiv (Briefe, Bescheinigungen, Uploads) | bleibt |
 | `/var/lib/vhsperfekt/schluessel/` | vhsperfekt | ASP.NET-Data-Protection-Schlüssel (Anmelde-Cookies, Tokens) | bleibt – **nicht löschen**, sonst sind alle abgemeldet (und ggf. geschützte Links ungültig) |
 | `/var/log/vhsperfekt/vhsperfekt-JJJJMMTT.log` | vhsperfekt | Anwendungslog (Serilog), täglich neue Datei, 30 Tage | bleibt |
 | `/var/backups/vhsperfekt/` | vhsperfekt | nächtliche Sicherungen `vhsperfekt-*.dump` + `.json` + `kommentare-*.dump`; vor jedem Update `vor-update-*-vhsperfekt.dump` und `…-vhsperfekt_kommentare.dump` | bleibt |
 | `/etc/vhsperfekt/vhsperfekt.env` | root:vhsperfekt, 0640 | Geheimnisse und Abweichungen (Umgebungsvariablen) | bleibt |
 | `/etc/systemd/system/vhsperfekt.service` | root | systemd-Unit | aus dem Kit (`-Schritt einrichten`, Konfigurationsabgleich beim Ausrollen) |
-| `/etc/nginx/liebler.conf`, `/etc/nginx/liebler.d/vhsperfekt.conf` | root | Server-Grundgerüst, Pfad `/vhsperfekt` | nur in Schritt 03 |
-| `/etc/nginx/snippets/vhsperfekt-proxy.conf` | root | gemeinsame Proxy-Einstellungen (WebSocket, Timeouts 1 h für Blazor) | nur in Schritt 03 |
-| `/etc/nginx/snippets/vhsperfekt-ohne-passwort.conf` | root | Pfade ohne Zugangspasswort (Abschnitt 8) | nur in Schritt 03 |
+| `NGINX_SITE` (TLS-Server-Block) | root | Grundgerüst des Servers, nicht vom Kit | – |
+| `/etc/nginx/apps.d/vhsperfekt.conf` | root | Einbindung der Anwendung (Pfad `/vhsperfekt`) | Konfigurationsabgleich beim Ausrollen |
+| `/etc/nginx/snippets/vhsperfekt-proxy.conf` | root | gemeinsame Proxy-Einstellungen (WebSocket, Timeouts 1 h für Blazor) | Konfigurationsabgleich beim Ausrollen |
+| `/etc/nginx/snippets/vhsperfekt-locations.conf` | root | Pfade, auch solche ohne Zugangspasswort (Abschnitt 8) | Konfigurationsabgleich beim Ausrollen |
 | `/etc/nginx/vhsperfekt.htpasswd` | root | Zugangspasswort (Basic Auth) | bleibt |
-| `/etc/ssl/liebler/fullchain.pem`, `privkey.pem` | root:ssl-cert, Schlüssel 0640 | Hochschulzertifikat für nginx und mosquitto | nur per `zertifikat-tauschen.sh` |
-| `/tmp/vhsperfekt-kit/` | srvadmin | hochgeladenes Kit (Skripte, Vorlagen) | bei jedem Ausrollen neu |
+| `/tmp/vhsperfekt-kit/` | Admin-Benutzer | hochgeladenes Kit (Skripte, Vorlagen) | bei jedem Ausrollen neu |
 | `/root/vhsperfekt-sicherung/` | root | Sicherungen der Konfiguration vor jedem Schritt | wächst, gelegentlich aufräumen |
 
 Der Dienst `vhsperfekt.service` läuft als Systembenutzer **`vhsperfekt`** (keine Shell) mit Härtung
@@ -167,18 +135,17 @@ ist **nur eine Vorlage** für den späteren Echtbetrieb und wird von `deploy.ps1
 |---|---|---|---|
 | `ASPNETCORE_ENVIRONMENT` | `Testsystem` | Unit | wählt `appsettings.Testsystem.json` |
 | `ASPNETCORE_URLS` | `http://127.0.0.1:5080` | Unit | nur lokal; nginx leitet weiter |
-| `ConnectionStrings__VhsPerfekt` | `Host=127.0.0.1;Port=5441;Database=vhsperfekt;Username=vhsperfekt;Password=…` | `vhsperfekt.env` (**Geheimnis**, Schritt 10) | Hauptdatenbank |
+| `ConnectionStrings__VhsPerfekt` | `Host=127.0.0.1;Port=5441;Database=vhsperfekt;Username=vhsperfekt;Password=…` | `vhsperfekt.env` (**Geheimnis**, Kit-Schritt `postgresql`) | Hauptdatenbank |
 | `ConnectionStrings__Kommentare` | (leer → Datenbank `vhsperfekt_kommentare` auf demselben Server) | – | Kommentar-Datenbank |
-| `Kommentare__Altdatei` | `/var/lib/vhsperfekt/kommentare.db` | Unit | alte Kommentare beim ersten Start einmal übernehmen |
 | `Sicherung__PgBin` | `/usr/lib/postgresql/17/bin` | Unit | pg_dump/pg_restore für Sicherung und Wiederherstellungstest |
 | `Speicher__Dokumente` | `/var/lib/vhsperfekt/dokumente` | Unit | Dokumentarchiv |
 | `Speicher__Schluessel` | `/var/lib/vhsperfekt/schluessel` | Unit | Data-Protection-Schlüssel |
 | `Speicher__Logs` | `/var/log/vhsperfekt` | Unit | Logdateien |
 | `Sicherung__Ordner` | `/var/backups/vhsperfekt` | Unit | Ziel der nächtlichen Sicherung |
 | `Sicherung__Aktiv` / `__Zeitplan` / `__Behalten` | `true` / `0 30 1 * * ?` (01:30) / `14` | Standard | Sicherungsjob (Quartz-Cron) |
-| `ReverseProxy__Aktiv`, `ReverseProxy__Host` | `true`, `liebler.iui.hs-osnabrueck.de` | Unit | `X-Forwarded-*` von nginx übernehmen, nur für diesen Hostnamen |
+| `ReverseProxy__Aktiv`, `ReverseProxy__Host` | `true`, `HOST` aus der Konfiguration | Unit | `X-Forwarded-*` von nginx übernehmen, nur für diesen Hostnamen |
 | `PathBase` | `/vhsperfekt` | appsettings.Testsystem | Anwendung läuft unter einem Unterpfad |
-| `OeffentlicheAdresse` | `https://liebler.iui.hs-osnabrueck.de/vhsperfekt/` | appsettings.Testsystem | Basis für Links in Mails, QR-Codes, Kalender-Abos |
+| `OeffentlicheAdresse` | `https://<HOST>/vhsperfekt/` | Unit | Basis für Links in Mails, QR-Codes, Kalender-Abos |
 | `Testsystem__Aktiv` | `true` | appsettings.Testsystem | Banner „Testsystem“ |
 | `Abnahmemodus__Aktiv` | `true` | appsettings.Testsystem | Abnahme-/Schulungsmodus |
 | `Demodaten__Anlegen`, `Demodaten__Massendaten` | `true`, `3000` | appsettings.Testsystem / `vhsperfekt.env` | fiktive Demodaten und 3000 Massenpersonen; `0` = nur benannte Demopersonen |
@@ -203,7 +170,7 @@ wird sie nie wieder überschrieben.
 
 ## 6 · Ausrollen und Updates
 
-Ein Update ist dasselbe wie das erste Ausrollen. Auf dem Entwicklungsrechner, im Repository-Ordner, im VPN:
+Ein Update ist dasselbe wie das erste Ausrollen. Auf dem Ausroll-Rechner, im Repository-Ordner:
 
 ```powershell
 .\deploy\server\deploy.ps1
@@ -241,11 +208,11 @@ offenen Formularen gehen verloren – Updates deshalb nicht mitten in der Arbeit
 | `deploy.ps1 -Neustart` | nach Änderungen an `/etc/vhsperfekt/vhsperfekt.env` |
 | `deploy.ps1 -Modus docker` | als Container statt als Dienst |
 | `deploy.ps1 -NurKit` / `-NurBauen` / `-OhneTests` | nur Kit hochladen / nur bauen / Tests überspringen |
-| `deploy.ps1 -Schritt <name>` | einen Schritt aus `schritte/` ausführen (Kit-Schritte und die Server-Schritte 01–09) |
+| `deploy.ps1 -Schritt <name>` | einen Kit-Schritt aus `schritte/` ausführen (`einrichten`, `postgresql` und ihre Rückwege) |
 
-### Erstinstallation auf liebler
+### Erstinstallation
 
-Schritt für Schritt mit allen Befehlen: [`deploy/server/README-server.md`](../deploy/server/README-server.md), Abschnitt „Jetzt: VhsPerfekt neu ausrollen“.
+Schritt für Schritt mit allen Befehlen: [`deploy/server/README-server.md`](../deploy/server/README-server.md).
 
 ## 7 · Was mit der Datenbank beim Update passiert
 
@@ -317,12 +284,12 @@ Logs und Protokoll enthalten **keine Personendaten** (Pseudonyme) – so bleibt 
 
 | Erscheinung | Ursache | Abhilfe |
 |---|---|---|
-| **502 Bad Gateway** | Anwendung läuft nicht (oft Startschleife: `systemctl status` zeigt „activating … restart counter“) | `journalctl -u vhsperfekt -n 50`; bei „Datenbankschema veraltet“ siehe Abschnitt 7 (Vorfall: `deploy/server/protokoll/2026-11-17-diagnose-502.md`) |
+| **502 Bad Gateway** | Anwendung läuft nicht (oft Startschleife: `systemctl status` zeigt „activating … restart counter“) | `journalctl -u vhsperfekt -n 50`; bei „Datenbankschema veraltet“ siehe Abschnitt 7 |
 | Ausrollen bricht ab, weil Dienst, Verzeichnisse oder Unit fehlen | Dienst noch nicht eingerichtet | `deploy.ps1 -Schritt einrichten` |
 | Uhrzeiten um 1–2 Stunden verschoben | Zeitzone UTC | `timedatectl` prüfen oder `Zeitzone=Europe/Berlin` in `vhsperfekt.env` |
 | Alle Nutzer nach Neustart abgemeldet | `schluessel/` gelöscht oder ersetzt | Ordner aus Sicherung zurück, sonst hinnehmen |
-| Seite lädt ohne Gestaltung / fragt beim Kalender-Abo nach Passwort | Pfad fehlt in `vhsperfekt-ohne-passwort.conf` | siehe „Zugang“ |
-| `ssh liebler` hängt | nicht im VPN (Port 22 nur aus dem VPN) | eduVPN verbinden |
+| Seite lädt ohne Gestaltung / fragt beim Kalender-Abo nach Passwort | Pfad fehlt in `nginx/locations.conf` | siehe „Zugang“ |
+| SSH-Verbindung hängt | Firewall lässt SSH nur aus bestimmten Netzen zu | aus dem freigegebenen Netz verbinden |
 
 ### Datensicherung und Wiederherstellung
 
@@ -365,34 +332,30 @@ Logs und Protokoll enthalten **keine Personendaten** (Pseudonyme) – so bleibt 
 
   ```bash
   sudo -u vhsperfekt bash -c 'set -a; . /etc/vhsperfekt/vhsperfekt.env; cd /opt/vhsperfekt; ASPNETCORE_ENVIRONMENT=Testsystem PathBase=/vhsperfekt \
-    OeffentlicheAdresse=https://liebler.iui.hs-osnabrueck.de/vhsperfekt/ Speicher__Schluessel=/var/lib/vhsperfekt/schluessel ./VhsPerfekt.Web --zugangslink <kennung>'
+    OeffentlicheAdresse=https://vhs.example.org/vhsperfekt/ Speicher__Schluessel=/var/lib/vhsperfekt/schluessel ./VhsPerfekt.Web --zugangslink <kennung>'
   ```
 - **Anwendungskonten** (Rollen, Fachbereiche) kommen aus den Startdaten bzw. Einstellungen → Benutzer.
 
 ### Zertifikat
 
-Das Hochschulzertifikat (GEANT TCS/HARICA, heute gültig bis **07.02.2027**) wird **jährlich von Hand** getauscht – Ablauf im Runbook
-(„Zertifikat tauschen“, Werkzeug `zertifikat-tauschen.sh` mit Prüfung und Rückweg). Der Timer `zertifikat-ablauf.timer` warnt ab
-30 Tagen vor Ablauf, aber **nur im Journal** (`journalctl -t zertifikat-ablauf`), solange auf dem Server kein Mailversand eingerichtet
-ist. Kurzprüfung: `zertifikat-ablauf --kurz`. Empfehlung: zusätzlich einen Check im vorhandenen Nagios-Monitoring.
+Das TLS-Zertifikat gehört dem Server (nginx), nicht der Anwendung. Ablauf überwachen (z. B. per Monitoring-Check auf Port 443) und
+rechtzeitig erneuern; danach `sudo nginx -t && sudo systemctl reload nginx`.
 
 ### Sicherheitsupdates
 
-- **Betriebssystem:** `unattended-upgrades` ist auf dem Server aktiv (Sicherheitsupdates von Ubuntu, inkl. nginx, OpenSSL, ICU).
-- **.NET-Laufzeit:** gemeinsam für alle Apps auf dem Server (Schritt 09); `dotnet-runtime-aktualisieren.timer` spielt Patches nachts
-  ein und startet die Dienste nur bei neuer Version neu – kein neues Ausrollen nötig. Nur Pakete mit `-MitRuntime` (self-contained)
-  bleiben auf dem Stand ihres Builds.
+- **Betriebssystem:** `unattended-upgrades` einschalten (Sicherheitsupdates, inkl. nginx, OpenSSL, ICU).
+- **.NET-Laufzeit:** gemeinsam für alle Anwendungen auf dem Server, aktualisiert über die Paketverwaltung des Systems; danach die
+  Dienste neu starten – kein neues Ausrollen nötig. Nur Pakete mit `-MitRuntime` (self-contained) bleiben auf dem Stand ihres Builds.
 - NuGet-Pakete der Anwendung ebenso: Update im Repository, Tests, ausrollen.
 
 ### Firewall und Netz
 
-ufw: 443 und 80 (nur Umleitung) für alle, 22 nur aus dem eduVPN, 1880 (Node-RED) zu, 8883/8181/5666 wie bisher. Docker (snap)
-veröffentlicht Ports an ufw vorbei. Davor filtert zusätzlich die Hochschul-Firewall.
+Nach außen nur 443 und 80 (Umleitung); SSH möglichst nur aus dem Verwaltungsnetz bzw. VPN. Achtung: Docker veröffentlicht Ports
+an ufw vorbei – der Datenbank-Container lauscht deshalb nur auf `127.0.0.1`.
 
 ### Spielregeln für Eingriffe
 
-- Änderungen am Server nur nach Freigabe und **jeden ssh-Befehl vorher** in `deploy/server/protokoll/<datum>-<anlass>.md`
-  eintragen (Befehl wörtlich, gekürzte Ausgabe, Geheimnisse geschwärzt).
+- Änderungen am Server nur nach Freigabe und nachvollziehbar protokolliert (Befehl, gekürzte Ausgabe, Geheimnisse geschwärzt).
 - Bei Eingriffen an SSH, Firewall oder nginx immer eine **zweite SSH-Sitzung offen** lassen.
 - Lieber die Skripte erneut laufen lassen (idempotent, mit Sicherung) als Konfigurationsdateien von Hand zu ändern; wer doch von
   Hand ändert, trägt die Änderung auch in die Vorlage im Kit ein – sonst überschreibt der nächste Schritt sie.
@@ -408,8 +371,8 @@ veröffentlicht Ports an ufw vorbei. Davor filtert zusätzlich die Hochschul-Fir
 | Anmeldung | Testanmeldung (Mock) hinter Zugangspasswort | echte Anmeldung (Verfahren offen) |
 | Mail, Übersetzer, Virenprüfung, BAMF | Mocks / Postausgang | echte Anbindungen, Zugangsdaten in `vhsperfekt.env` |
 | Sicherung | täglich, gleicher Datenträger | zusätzlich außerhalb (Rechenzentrum, WAL-Archivierung) |
-| Zertifikat | Hand-Tausch, Warnung nur im Journal | Mail-Relay oder Monitoring-Check; ggf. ACME mit EAB bei HARICA |
-| HSTS | aus | in `liebler.conf` einschalten |
+| Zertifikat | Hand-Tausch, Warnung nur im Journal | Mail-Relay oder Monitoring-Check; automatische Erneuerung |
+| HSTS | im Reverse Proxy aus | im TLS-Server-Block einschalten |
 
 Weiterführend: [`docs/betrieb.md`](betrieb.md) (Sicherung, Zeitzone, Schema), [`docs/sicherheit.md`](sicherheit.md),
-[`deploy/server/README-server.md`](../deploy/server/README-server.md) (Runbook mit allen Befehlen).
+[`deploy/server/README-server.md`](../deploy/server/README-server.md) (Schritt-für-Schritt-Anleitung).

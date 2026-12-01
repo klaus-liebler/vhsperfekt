@@ -9,7 +9,7 @@ using VhsPerfekt.Domain.Statistik;
 
 namespace VhsPerfekt.Application.Statistik;
 
-// SmartStatistics (QA-70, aus SchulPerfekt FK-13): Statistiken aus einem semantischen Katalog, beschrieben per Formular oder von einer KI, die
+// SmartStatistics (QA-70): Statistiken aus einem semantischen Katalog, beschrieben per Formular oder von einer KI, die
 // nur den Katalog kennt. VhsPerfekt prüft (Rechte, Mindestzellgröße, Differenzschutz), rechnet selbst und zeigt das Ergebnis nur der Person.
 
 /// <summary>Fakten je Kennzahl im Zeitraum – nur im Server, Personen nur als Pseudonym (für Mindestzellgröße und Differenzschutz).</summary>

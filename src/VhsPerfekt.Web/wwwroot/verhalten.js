@@ -17,12 +17,10 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// Tastenkürzel (QA-59): Strg+K (bzw. ⌘K) → Alles-Suche, F8 → Schnellauswahl (Schaltfläche data-schnellauswahl).
+// Tastenkürzel (QA-59): F8 → Schnellauswahl (Schaltfläche data-schnellauswahl). Strg+K (bzw. ⌘K) → Alles-Suche, Alt+Nummer und „?“
+// kommen aus webkern.js (VhsPerfektBefehle, QA-71).
 document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
-        const suche = document.getElementById('vhs-allessuche');
-        if (suche) { e.preventDefault(); suche.focus(); suche.select(); }
-    } else if (e.key === 'F8' && !e.ctrlKey && !e.altKey) {
+    if (e.key === 'F8' && !e.ctrlKey && !e.altKey) {
         const knopf = document.querySelector('[data-schnellauswahl]');
         if (knopf) { e.preventDefault(); knopf.click(); }
     }

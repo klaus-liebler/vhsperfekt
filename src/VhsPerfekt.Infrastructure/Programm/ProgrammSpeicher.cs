@@ -227,10 +227,7 @@ internal sealed class GlobaleSuche(VhsPerfektDbContext db, IPersonenAbfrage pers
         var rolle = (await benutzer.ErmittelnAsync(abbruch)).Rolle;
         var treffer = new List<Suchtreffer>();
 
-        // Funktionen zuerst, wenn der Titel genau passt („Mahnwesen“), sonst nach den Daten.
-        var funktionen = Application.Oberflaeche.Funktionskatalog.Alle.Where(f => f.Erlaubt(rolle)).ToList();
-        var passendeFunktionen = Unscharf.Ordnen(text, funktionen, f => $"{f.Titel} {f.Stichwoerter}", 3)
-            .Select(f => new Suchtreffer(Treffertyp.Funktion, f.Titel, "Funktion öffnen", f.Ziel)).ToList();
+        // Funktionen und Seiten ergänzt die Oberfläche als Gruppe „Befehle“ vor den Datentreffern (webkern-Befehlssuche, QA-71).
 
         // Personen nur aktive Datensätze (gesperrte und anonymisierte nicht), fehlertolerant, beste Treffer zuerst.
         foreach (var p in await personen.VorschlaegeAsync(text, new PersonenFilter(), jeTyp, abbruch))
@@ -272,7 +269,6 @@ internal sealed class GlobaleSuche(VhsPerfektDbContext db, IPersonenAbfrage pers
         }
 
         // Genau passende Funktion nach oben, sonst ans Ende.
-        var genau = passendeFunktionen.Where(f => Suchtext.Normalisieren(f.Titel).StartsWith(Suchtext.Normalisieren(text), StringComparison.Ordinal)).ToList();
-        return [.. genau, .. treffer, .. passendeFunktionen.Except(genau)];
+        return treffer;
     }
 }

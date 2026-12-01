@@ -75,6 +75,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<BenutzerKontext>();
 builder.Services.AddScoped<IAktuellerBenutzer, AktuellerBenutzer>();
 builder.Services.AddScoped<Vorgang>();
+Webkern.Oberflaeche.BefehleErweiterungen.AddBefehle(builder.Services, VhsPerfekt.Web.VhsPerfektBefehle.Registrieren);   // Befehlssuche, Tastaturbefehle (webkern, QA-71)
 // Hilfe, Spezifikation und Doku (docs/**/*.md, beim Bauen nach Dokumentation/ kopiert).
 builder.Services.AddSingleton<VhsPerfekt.Web.Dokumentation.Dokumentkatalog>(_ => new());
 

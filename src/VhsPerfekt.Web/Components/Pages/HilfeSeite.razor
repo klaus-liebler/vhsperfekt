@@ -20,6 +20,13 @@
     }
 </div>
 
+<section class="vhs-card" id="tastenkuerzel">
+    <h2>Ihre Tastenkürzel</h2>
+    <p class="vhs-sub">Jede Seite hat eine feste Nummer: <kbd>Alt</kbd> gedrückt halten, Nummer auf der oberen Ziffernreihe tippen,
+        <kbd>Alt</kbd> loslassen. <kbd>?</kbd> zeigt diese Liste auf jeder Seite. Es stehen nur Seiten darin, die Ihre aktive Rolle öffnen darf.</p>
+    <KuerzelUebersicht />
+</section>
+
 @if (Konfiguration.GetValue("Abnahmemodus:Aktiv", false))
 {
     <section class="vhs-card" id="touren">

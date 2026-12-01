@@ -18,11 +18,7 @@ In den Beispielen heißt der Server `vhs.example.org`, der Administrationsbenutz
 |---|---|---|---|
 | einmal je Server | 🖥️ Server | nginx mit TLS, Docker, .NET-Runtime, PostgreSQL-Werkzeuge | [1](#1--server-vorbereiten-einmal-je-server) |
 | einmal je Rechner | 💻 Entwicklungsrechner | Werkzeuge, SSH-Schlüssel, `konfiguration.lokal.env` | [2](#2--entwicklungsrechner-vorbereiten-einmal-je-rechner) |
-| einmal | 🖥️ + 💻 | VhsPerfekt einrichten und zum ersten Mal ausrollen | [3](#3--vhsperfekt-einrichten-einmal) |
-| bei jedem Update | 💻 Entwicklungsrechner | `.\deploy\server\deploy.ps1` | [4](#4--updates) |
-
-`deploy.ps1` (💻) lädt bei jedem Aufruf das Kit (`deploy\server`) selbst nach `/tmp/vhsperfekt-kit` auf den Server und startet dort das
-passende Skript mit sudo – fragt also nach dem sudo-Passwort auf dem Server. Ein eigenes Hochladen ist nie nötig.
+| Erstinstallation und jedes Update | 💻 Entwicklungsrechner | **ein** Aufruf von `deploy.ps1` | [3](#3--installieren-und-aktualisieren-ein-aufruf) |
 
 ---
 
@@ -37,31 +33,30 @@ sudo timedatectl set-timezone Europe/Berlin
 ```
 
 (`postgresql-client-17` und `aspnetcore-runtime-11.0` kommen je nach Version aus den Paketquellen von PostgreSQL bzw. Microsoft/Canonical.
-Ohne .NET-Runtime auf dem Server später mit `deploy.ps1 -MitRuntime` ausrollen.)
+Ohne .NET-Runtime auf dem Server später mit `-Modus self-contained` ausrollen.)
 
 Außerdem auf dem Server:
 
 | Was | Wozu |
 |---|---|
 | Benutzer mit sudo (hier `admin`) | ausrollen |
-| **nginx** mit einem TLS-Server-Block (Zertifikat für den Hostnamen), `:80` leitet auf `:443` um | Reverse Proxy |
+| **nginx** mit einem TLS-Server-Block für den Hostnamen (`server_name vhs.example.org;`, `listen 443 ssl;`, Zertifikat), `:80` leitet auf `:443` um | Reverse Proxy |
 | im `http`-Block: `map $http_upgrade $connection_upgrade { default upgrade; '' close; }` | WebSockets (Blazor Server) |
 | Firewall: 443 und 80 offen, SSH möglichst nur aus dem Verwaltungsnetz | Absicherung |
 
-In den TLS-Server-Block (`server { listen 443 ssl; … }`) gehört **eine Zeile**, über die das Kit seine Datei einbindet:
+Den TLS-Server-Block findet das Kit selbst (Datei in `sites-enabled` bzw. `conf.d` mit `server_name` und `listen 443`). Dort trägt
+es beim ersten Lauf eine Zeile ein, über die jede Anwendung des Servers genau eine eigene Datei einbindet:
 
 ```nginx
 include /etc/nginx/apps.d/*.conf;
 ```
 
-Jede Anwendung auf dem Server legt dort genau eine eigene Datei ab; niemand überschreibt die Einträge der anderen. Fehlt die Zeile,
-setzt das Kit sie selbst hinter die Zeile `ssl_certificate_key …` (anderer Ordner oder andere Ankerzeile: `NGINX_APPS_D` bzw.
-`NGINX_ANKER` in `konfiguration.lokal.env`). Danach: `sudo nginx -t && sudo systemctl reload nginx`.
+Steht schon eine solche Zeile mit einem anderen Ordner im Block, nimmt das Kit diesen Ordner.
 
 ## 2 · Entwicklungsrechner vorbereiten (einmal je Rechner)
 
 **Wo: 💻 Entwicklungsrechner.** Nötig: .NET-11-SDK, PowerShell, OpenSSH-Client (`ssh`, `scp`) und `tar` (beides in Windows 11
-enthalten), Docker Desktop für die Tests vor dem Ausrollen.
+enthalten), Docker Desktop (nur für `-Tests`).
 
 1. **💻 SSH-Schlüssel** anlegen und auf den Server bringen (die zweite Zeile fragt einmal nach dem Server-Passwort):
    ```powershell
@@ -69,77 +64,53 @@ enthalten), Docker Desktop für die Tests vor dem Ausrollen.
    type $env:USERPROFILE\.ssh\id_ed25519_vhs.pub | ssh admin@vhs.example.org "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
    ```
    Prüfen: `ssh -i $env:USERPROFILE\.ssh\id_ed25519_vhs admin@vhs.example.org` fragt nicht mehr nach dem Server-Passwort.
-2. **💻 Werte des eigenen Servers** eintragen: `deploy\server\konfiguration.lokal.env.beispiel` nach `konfiguration.lokal.env`
-   kopieren und anpassen (steht in `.gitignore`, wird mit dem Kit hochgeladen):
-   ```
-   ZIEL="admin@vhs.example.org"
-   SSH_SCHLUESSEL="id_ed25519_vhs"
-   HOST="vhs.example.org"
-   NGINX_SITE="/etc/nginx/sites-available/vhs.conf"
-   ```
-   Belegt eine andere Anwendung schon Port 5080 oder 5441, hier auch `PORT` bzw. `DB_PORT` ändern.
+2. **💻 Vorgaben des eigenen Servers** (optional): `deploy\server\konfiguration.lokal.env.beispiel` nach `konfiguration.lokal.env`
+   kopieren und anpassen – z. B. `SSH_SCHLUESSEL="id_ed25519_vhs"`, damit `-Schluessel` entfällt. Die Datei steht in `.gitignore`.
 
-## 3 · VhsPerfekt einrichten (einmal)
+## 3 · Installieren und aktualisieren (ein Aufruf)
 
-1. **🖥️ Server – Zugangspasswort** für das Testsystem anlegen (nginx-Basic-Auth vor der Anwendung):
-   ```bash
-   sudo htpasswd -c -B /etc/nginx/vhsperfekt.htpasswd vhs-test
-   sudo chown root:www-data /etc/nginx/vhsperfekt.htpasswd && sudo chmod 640 /etc/nginx/vhsperfekt.htpasswd
-   ```
-2. **💻 Entwicklungsrechner – Dienst einrichten** (auf dem Server: Dienstbenutzer, Verzeichnisse, systemd-Unit, nächtliche Sicherung,
-   nginx-Eintrag):
-   ```powershell
-   .\deploy\server\deploy.ps1 -Schritt einrichten
-   ```
-3. **💻 Entwicklungsrechner – Datenbank einrichten** (auf dem Server: Container `vhsperfekt-db`, nur `127.0.0.1:5441`, zufälliges
-   Passwort, Verbindung):
-   ```powershell
-   .\deploy\server\deploy.ps1 -Schritt postgresql
-   ```
-4. **💻 Entwicklungsrechner – Trockenlauf**, dann **ausrollen**. Vorher die lokale Test-Datenbank für die Tests starten:
-   ```powershell
-   docker compose -f deploy/docker-compose.yml up -d db
-   .\deploy\server\deploy.ps1 -Pruefen
-   .\deploy\server\deploy.ps1
-   ```
-5. **🖥️ Server – Schalter setzen** (optional). Schalter und Geheimnisse stehen nur auf dem Server in `/etc/vhsperfekt/vhsperfekt.env`,
-   eine Zeile `SCHLÜSSEL=WERT` je Schalter; die möglichen stehen dort auskommentiert (Vorlage `umgebung.beispiel`). Datei öffnen, die
-   gewünschte Zeile ohne `#` eintragen (z. B. `Instanz__Art=Lernen` für eine Lerninstanz mit Klick-Anmeldung), speichern:
-   ```bash
-   sudo nano /etc/vhsperfekt/vhsperfekt.env
-   ```
-   Dann **💻 Entwicklungsrechner** – Dienst neu starten:
-   ```powershell
-   .\deploy\server\deploy.ps1 -Neustart
-   ```
-   Verboten ist `Anmeldung__TestanmeldungErlaubt=true` (das nächste Ausrollen bricht dann ab).
-6. **🖥️ Server – Ersten Zugang erzeugen** (Link zum Passwort-Setzen für eine Kennung mit Rolle Systemverwaltung, danach zweiter Faktor):
-   ```bash
-   sudo -u vhsperfekt bash -c 'set -a; . /etc/vhsperfekt/vhsperfekt.env; cd /opt/vhsperfekt; ASPNETCORE_ENVIRONMENT=Testsystem PathBase=/vhsperfekt \
-     OeffentlicheAdresse=https://vhs.example.org/vhsperfekt/ Speicher__Schluessel=/var/lib/vhsperfekt/schluessel ./VhsPerfekt.Web --zugangslink <kennung>'
-   ```
-
-**Prüfen** (Browser): `https://vhs.example.org/vhsperfekt/` fragt das Zugangspasswort ab und zeigt dann die Anmeldung.
-**Rückweg** (💻): `deploy.ps1 -Schritt einrichten-zurueck` bzw. `-Schritt postgresql-zurueck` (Daten bleiben).
-
-## 4 · Updates
-
-**Wo: 💻 Entwicklungsrechner.**
+**Wo: 💻 Entwicklungsrechner.** Erstinstallation und Update sind derselbe Befehl:
 
 ```powershell
-.\deploy\server\deploy.ps1
+.\deploy\server\deploy.ps1 -Server admin@vhs.example.org -NurPruefen        # erst nur prüfen und den Plan zeigen
+.\deploy\server\deploy.ps1 -Server admin@vhs.example.org -HttpPasswort neu -ErsterZugang admin   # Erstinstallation
+.\deploy\server\deploy.ps1 -Server admin@vhs.example.org                    # jedes spätere Update
 ```
 
-Testet, baut, lädt Kit und Paket hoch, prüft auf dem Server, sichert, schaltet um und beobachtet den Start; scheitert er, geht es
-automatisch zurück. Weitere Aufrufe (alle 💻):
+Was dabei passiert:
 
-| Aufruf | Wirkung |
-|---|---|
-| `deploy.ps1 -Pruefen` | Trockenlauf: alles prüfen, nichts ändern |
-| `deploy.ps1 -DbNeu` | Datenbank beiseitelegen und aus Start- und Demodaten neu aufbauen (nur Testsystem, bei geändertem Schema) |
-| `deploy.ps1 -Zurueck` | letzten Lauf zurücknehmen |
-| `deploy.ps1 -Neustart` | nach Änderungen an `/etc/vhsperfekt/vhsperfekt.env` |
-| `deploy.ps1 -Modus docker` | als Container statt als systemd-Dienst |
+1. **💻** baut das Paket für Linux (mit `-Tests` vorher alle Tests), legt Prüfsumme und Stückliste (SBOM) daneben.
+2. **💻 → 🖥️** lädt Kit und Paket **einmal** hoch und startet auf dem Server `schritte/gesamt.sh` (sudo fragt nach dem Passwort).
+3. **🖥️ Vorabprüfung, ändert nichts:** System, Uhr, Programme, Docker, .NET-Runtime, Hostname/DNS, nginx (TLS-Block, WebSockets,
+   Einbindung, belegte Pfade und Ports), Zertifikat (gültig, passt zum Hostnamen, Restlaufzeit), Speicherplatz, Paket, Einrichtung,
+   Datenbank-Container, verbotene Schalter und – mit der neuen Version – der Datenbankstand. Alle Probleme kommen gesammelt.
+4. **🖥️ Plan:** Liste dessen, was jetzt getan würde. Mit `-NurPruefen` ist hier Schluss; sonst Rückfrage „ja“.
+5. **🖥️ Umsetzen:** Einrichten (Dienstbenutzer, Verzeichnisse, Unit, nächtliche Sicherung, nginx-Eintrag) und Datenbank-Container
+   nur, wenn sie fehlen; Zugangspasswort und Schalter wie angegeben; dann Ausrollen mit Sicherung, Beobachtung und automatischem
+   Rückweg; zum Schluss ggf. der Link für den ersten Zugang. Eine Mitschrift liegt unter `/root/vhsperfekt-sicherung/lauf-*.log`.
 
-Nachsehen auf dem **🖥️ Server**: `journalctl -u vhsperfekt -f`, `/var/log/vhsperfekt/`. Sicherung: nachts per `vhsperfekt-sicherung.timer`
-mit Rücksicherungsprobe nach `/var/backups/vhsperfekt`.
+**Optionen** (was nicht angegeben ist, bleibt, wie es auf dem Server ist):
+
+| Option | Standard | Wirkung |
+|---|---|---|
+| `-Server admin@host` | **Pflicht** | wohin ausgerollt wird (auch ein Name aus `.ssh\config`) |
+| `-Hostname name` | aus der Konfiguration bzw. aus `-Server` | öffentlicher Hostname (Links, nginx, Zertifikat) |
+| `-NurPruefen` | aus | nur Vorabprüfung und Plan, nichts ändern |
+| `-DbNeu` | aus | Datenbank beiseitelegen und neu aufbauen (rote Warnung, „ja“ eintippen) |
+| `-HttpPasswort neu` / `entfernen` | unverändert | vorgeschaltetes Zugangspasswort setzen (wird auf dem Server verdeckt abgefragt) bzw. löschen |
+| `-HttpBenutzer name` | `zugang` | Benutzername für `-HttpPasswort neu` |
+| `-Lerninstanz an` / `aus` | unverändert | Lerninstanz mit Klick-Anmeldung (`Instanz__Art=Lernen`) |
+| `-Demodaten an` / `aus` | unverändert | Demodaten beim Start anlegen |
+| `-ErsterZugang kennung` | – | am Ende Link zum Passwort-Setzen für diese Kennung (Rolle Systemverwaltung) |
+| `-Tests` | aus | alle Tests vor dem Bauen (braucht Docker Desktop) |
+| `-Modus framework` / `self-contained` / `docker` | `framework` | mit Runtime auf dem Server, mit eigener Runtime bzw. als Container |
+| `-OhneRueckfrage` | aus | keine Rückfragen (auch nicht bei `-DbNeu`) |
+| `-Trotzdem` | aus | auch mit nicht committeten Änderungen ausrollen |
+| `-Zurueck` | – | letzten Lauf zurücknehmen (Programm, Konfiguration, ggf. Datenbank) |
+| `-Neustart` | – | Dienst neu starten (z. B. nach Änderungen an `/etc/vhsperfekt/vhsperfekt.env`) |
+
+**Prüfen** (Browser): `https://vhs.example.org/vhsperfekt/` fragt ggf. das Zugangspasswort ab und zeigt dann die Anmeldung.
+
+Weitere Schalter und Geheimnisse (z. B. SAML/OIDC) stehen nur auf dem **🖥️ Server** in `/etc/vhsperfekt/vhsperfekt.env` (eine Zeile
+`SCHLÜSSEL=WERT` je Schalter; die möglichen stehen dort auskommentiert). Ändern mit `sudo nano /etc/vhsperfekt/vhsperfekt.env`, danach
+**💻** `deploy.ps1 -Server … -Neustart`. Logs auf dem **🖥️ Server**: `journalctl -u vhsperfekt -f`, `/var/log/vhsperfekt/`.

@@ -498,3 +498,4 @@ deploy/ausgabe/
 # Werte des eigenen Servers (Deploy-Kit)
 deploy/server/konfiguration.lokal.env
 CLAUDE.local.md
+deploy/server/konfiguration.lauf.env

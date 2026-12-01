@@ -99,7 +99,7 @@ else
                                 <td style="text-align:right">@(z.Unterdrueckt ? $"< {a.Mindestzellgroesse}" : Zahl(z.Wert))</td>
                                 @if (antwortDarstellung == "Balken")
                                 {
-                                    <td style="width:40%"><div class="vhs-balken" style="width:@(z.Wert is { } w && hoechst > 0 ? Math.Round(100 * Math.Abs(w) / hoechst, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "0")%"></div></td>
+                                    <td style="width:40%"><div class="vhs-statistik-balken" style="width:@(z.Wert is { } w && hoechst > 0 ? Math.Round(100 * Math.Abs(w) / hoechst, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "0")%"></div></td>
                                 }
                             </tr>
                         }

@@ -244,8 +244,8 @@ details.vhs-card > summary { cursor: pointer; }
 
 /* Dashboard (I8): ein Merkmal, eine Farbe; Spur recessiv, Wert mit gerundetem Ende */
 .vhs-balken { display: flex; flex-direction: column; gap: 6px; }
-.vhs-balken-zeile { display: grid; grid-template-columns: minmax(120px, 38%) 1fr 48px; gap: 8px; align-items: center; }
-.vhs-balken-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vhs-balken-zeile { display: grid; grid-template-columns: minmax(140px, 48%) 1fr 44px; gap: 8px; align-items: center; }
+.vhs-balken-name { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
 .vhs-balken-spur { height: 14px; background: var(--vhs-surface-2); border-radius: 4px; overflow: hidden; }
 .vhs-balken-wert { display: block; height: 100%; background: var(--vhs-accent); border-radius: 0 4px 4px 0; }
 .vhs-balken-zahl { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -447,4 +447,4 @@ kbd { display: inline-block; min-width: 1.4em; padding: 1px 5px; border: 1px sol
 .vhs-spielzeit a { color: #ffd166; }
 
 /* SmartStatistics: Balken in der Ergebnistabelle */
-.vhs-balken { height: 12px; border-radius: 3px; background: var(--vhs-accent); min-width: 2px; }
+.vhs-statistik-balken { height: 12px; border-radius: 3px; background: var(--vhs-accent); min-width: 2px; }

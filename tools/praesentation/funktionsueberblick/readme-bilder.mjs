@@ -1,5 +1,5 @@
 // Bildschirmfotos für das README im Hauptordner → docs/screenshots/ (eigene Instanz wie in README.md dieses Ordners, Port 5199).
-//   node readme-bilder.mjs [schritt …]   ohne Angabe alle: verwaltung kursneu leitung integration mobil
+//   node readme-bilder.mjs [schritt …]   ohne Angabe alle: verwaltung kursneu leitung dashboard integration mobil
 // Danach readme-bilder-texte.json (Seitentexte, nicht im Repo) auf echte Namen prüfen und die Bilder ansehen.
 import { start, warte } from './cdp.mjs';
 import sharp from 'sharp';
@@ -42,6 +42,7 @@ await schritt('verwaltung', async () => {
 });
 await schritt('kursneu', async () => { await b.anmelden(FBL); await b.geh('kurse/neu', 3500); await shot('kurs-neu.png'); });
 await schritt('leitung', async () => { await b.anmelden(LEITUNG); await b.geh('aufgaben?ansicht=alle', 3000); await shot('aufgaben.png'); });
+await schritt('dashboard', async () => { await b.anmelden(LEITUNG); await b.geh('dashboard', 4000); await shot('dashboard.png'); });
 await schritt('integration', async () => {
   await b.anmelden(IK); await rolle('Integrationskurs-Team'); await b.geh('integration', 3500);
   await b.js(`(()=>{const e=[...document.querySelectorAll('main div[style*=pointer], main tr, main .rz-data-row')].find(e=>e.textContent.includes('26H-401')); if(!e) return false; e.click(); return true})()`);

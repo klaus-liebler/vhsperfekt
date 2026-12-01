@@ -88,6 +88,11 @@ Demodaten sind frei erfunden.
       <b>Postausgang.</b> Jede Mail und jede Meldung an andere Stellen läuft über den Postausgang – nachvollziehbar,
       wiederholbar, protokolliert.</td>
   </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/screenshots/dashboard.png" alt="Dashboard mit Auslastung je Fachbereich, Umsatz je Monat und unterbelegten Kursen" width="760"><br>
+      <b>Dashboard für die Leitung.</b> Auslastung je Fachbereich, Umsatz, Ausfallquote, offene Aufgaben und die Kurse, die
+      demnächst unter der Mindestteilnehmerzahl liegen – Details und Export unter „Auswertungen“.</td>
+  </tr>
 </table>
 
 ### Für Teilnehmende und Kursleitungen – auf dem Handy

@@ -19,7 +19,9 @@ Schritt. Im Test- und Schulungsbetrieb können Sie dieselben Abläufe als **gef�
 
 | Kürzel | Wo | Wirkung |
 | --- | --- | --- |
-| <kbd>Strg</kbd>+<kbd>K</kbd> | überall in der Verwaltung | Schnellsuche öffnen |
+| <kbd>Strg</kbd>+<kbd>K</kbd> | überall in der Verwaltung | Schnellsuche öffnen; sie findet zuerst Seiten und Funktionen (Gruppe „Befehle“) |
+| <kbd>Alt</kbd>+Nummer | überall in der Verwaltung, nicht in Eingabefeldern | Seite mit dieser Nummer öffnen: <kbd>Alt</kbd> gedrückt halten, Nummer auf der oberen Ziffernreihe tippen, <kbd>Alt</kbd> loslassen (z. B. <kbd>Alt</kbd>+<kbd>2</kbd> <kbd>2</kbd> = Personen); <kbd>Esc</kbd> bricht ab. 1 Start, 2 Aufgaben, 3 Dashboard, 4 Hilfe, 5 Kurse, 6 Raumplan, 7 Orte, 8 Info-Monitore, 9 Schlüssel, 10 Qualifikationen; 11–12 weiteres Programm, 21–29 Teilnahme, 31–37 Finanzen, 40–49 Verwaltung, 71–79 Persönlich. Die Nummer steht im Tooltip des Menüs und in den Suchtreffern; der Ziffernblock ist ausgenommen |
+| <kbd>?</kbd> | überall in der Verwaltung, nicht in Eingabefeldern | Übersicht aller Tastenkürzel |
 | <kbd>F8</kbd> | überall in der Verwaltung | Schnellauswahl für Anrufe und Anliegen |
 | <kbd>1</kbd> … <kbd>9</kbd> | in der Schnellauswahl | Punkt wählen |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Vorschlagslisten (Schnellsuche, Personenauswahl) | Treffer wählen |

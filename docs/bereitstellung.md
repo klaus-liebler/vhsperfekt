@@ -69,6 +69,9 @@ braucht die Anwendung für die nächtliche Sicherung mit Wiederherstellungstest 
 
 ## 3 · Einmalige Einrichtung
 
+Erledigt der erste Aufruf von `deploy.ps1 -Server …` selbst: Was fehlt, legt er an; was da ist, bleibt. Einzeln aufrufbar sind die
+Teile weiterhin mit `deploy.ps1 -Server … -Schritt <name>`.
+
 | Schritt | Was eingerichtet wird | Rückweg |
 |---|---|---|
 | Zugangspasswort | `/etc/nginx/vhsperfekt.htpasswd` (Basic Auth vor dem Testsystem) | Datei löschen |
@@ -95,7 +98,7 @@ enthält `include /etc/nginx/apps.d/*.conf;` (Ordner einstellbar mit `NGINX_APPS
 | `/var/log/vhsperfekt/vhsperfekt-JJJJMMTT.log` | vhsperfekt | Anwendungslog (Serilog), täglich neue Datei, 30 Tage | bleibt |
 | `/var/backups/vhsperfekt/` | vhsperfekt | nächtliche Sicherungen `vhsperfekt-*.dump` + `.json` + `kommentare-*.dump`; vor jedem Update `vor-update-*-vhsperfekt.dump` und `…-vhsperfekt_kommentare.dump` | bleibt |
 | `/etc/vhsperfekt/vhsperfekt.env` | root:vhsperfekt, 0640 | Geheimnisse und Abweichungen (Umgebungsvariablen) | bleibt |
-| `/etc/systemd/system/vhsperfekt.service` | root | systemd-Unit | aus dem Kit (`-Schritt einrichten`, Konfigurationsabgleich beim Ausrollen) |
+| `/etc/systemd/system/vhsperfekt.service` | root | systemd-Unit | aus dem Kit (Einrichten und Konfigurationsabgleich beim Ausrollen) |
 | `NGINX_SITE` (TLS-Server-Block) | root | Grundgerüst des Servers, nicht vom Kit | – |
 | `/etc/nginx/apps.d/vhsperfekt.conf` | root | Einbindung der Anwendung (Pfad `/vhsperfekt`) | Konfigurationsabgleich beim Ausrollen |
 | `/etc/nginx/snippets/vhsperfekt-proxy.conf` | root | gemeinsame Proxy-Einstellungen (WebSocket, Timeouts 1 h für Blazor) | Konfigurationsabgleich beim Ausrollen |
@@ -156,7 +159,7 @@ ist **nur eine Vorlage** für den späteren Echtbetrieb und wird von `deploy.ps1
 | `Startdaten__Datei` | (leer → `Startdaten/testbenutzer-vhs-auental.json` im Programm) | – | Briefkopf, Fachbereiche, Benutzerkonten der vhs Auental |
 
 **Geheimnisse** (Datenbankpasswort, Zugangscode, später SMTP-Passwort …) gehören ausschließlich in
-`/etc/vhsperfekt/vhsperfekt.env` (root:vhsperfekt, 0640). Die Datei legt `deploy.ps1 -Schritt einrichten` aus `umgebung.beispiel` an, falls sie fehlt; danach
+`/etc/vhsperfekt/vhsperfekt.env` (root:vhsperfekt, 0640). Die Datei legt der erste Lauf von `deploy.ps1` (Kit-Schritt `einrichten`) aus `umgebung.beispiel` an, falls sie fehlt; danach
 wird sie nie wieder überschrieben.
 
 ### Was das Testsystem bewusst anders macht als ein Echtbetrieb
@@ -170,27 +173,28 @@ wird sie nie wieder überschrieben.
 
 ## 6 · Ausrollen und Updates
 
-Ein Update ist dasselbe wie das erste Ausrollen. Auf dem Ausroll-Rechner, im Repository-Ordner:
+Erstinstallation und Update sind derselbe Aufruf, auf dem Entwicklungsrechner im Repository-Ordner:
 
 ```powershell
-.\deploy\server\deploy.ps1
+.\deploy\server\deploy.ps1 -Server admin@vhs.example.org
 ```
 
 ### Was dabei passiert
 
 Ablauf, Prüfungen und Rückweg beschreibt das Kit ausführlich ([`deploy/server/README.md`](../deploy/server/README.md)). Kurz:
 
-1. **Entwicklungsrechner:** Tests, `dotnet publish` für linux-x64 (framework-abhängig; `-Modus self-contained` bzw. `-Modus docker`),
-   Paket mit Prüfsumme, Kit nach `/tmp/vhsperfekt-kit`, Paket nach `/tmp`.
-2. **Prüfphase auf dem Server (ändert nichts):** Konfigurationsabgleich (Unit, Umgebung, nginx – Abweichungen werden gezeigt, verbotene
-   Schalter wie `Anmeldung__TestanmeldungErlaubt=true` brechen ab), Port, Platz, Prüfsumme, und der **Prüflauf der neuen Version**
-   (`VhsPerfekt.Web --datenbankstand` als Dienstbenutzer mit der Umgebung des Dienstes): je Datenbank *Aktuell*, *Neu*, *Migrierbar*,
-   *Neuaufbau* (Schema geändert, keine Migration → nur mit `-DbNeu`) oder *Geschuetzt* (Kommentar-Datenbank passt nicht → per Skript
-   anpassen, nie neu aufbauen).
-3. **Sicherung** aller Datenbanken (pg_dump mit Rücksicherungsprobe) und der Ordner `schluessel`, `dokumente`.
-4. **Umschalten:** alte Version anhalten, mit `-DbNeu` die Datenbank `vhsperfekt` → `vhsperfekt_alt_<Zeit>` (nie gelöscht), neue Version an
+1. **Entwicklungsrechner:** (mit `-Tests` die Tests), `dotnet publish` für linux-x64 (framework-abhängig; `-Modus self-contained` bzw.
+   `-Modus docker`), Paket mit Prüfsumme; Kit und Paket werden **einmal** hochgeladen.
+2. **Vorabprüfung auf dem Server (ändert nichts):** System, Docker, Hostname/DNS, nginx, Zertifikat, Port, Platz, Paket und Runtime,
+   Einrichtung und Datenbank-Container, verbotene Schalter (wie `Anmeldung__TestanmeldungErlaubt=true`), und der **Prüflauf der neuen
+   Version** (`VhsPerfekt.Web --datenbankstand` als Dienstbenutzer mit der Umgebung des Dienstes): je Datenbank *Aktuell*, *Neu*,
+   *Migrierbar*, *Neuaufbau* (Schema geändert, keine Migration → nur mit `-DbNeu`) oder *Geschuetzt* (Kommentar-Datenbank passt nicht →
+   per Skript anpassen, nie neu aufbauen). Danach der **Plan** und eine Rückfrage.
+3. **Einrichten** (nur was fehlt), Zugangspasswort und Schalter wie angegeben.
+4. **Sicherung** aller Datenbanken (pg_dump mit Rücksicherungsprobe) und der Ordner `schluessel`, `dokumente`.
+5. **Umschalten:** alte Version anhalten, mit `-DbNeu` die Datenbank `vhsperfekt` → `vhsperfekt_alt_<Zeit>` (nie gelöscht), neue Version an
    ihre Stelle, starten.
-5. **Beobachten:** `/gesund` bis zur `WARTEZEIT` (300 s), Prozess und Log im Blick; bekannte Fehlermeldungen werden gedeutet. Scheitert
+6. **Beobachten:** `/gesund` bis zur `WARTEZEIT` (300 s), Prozess und Log im Blick; bekannte Fehlermeldungen werden gedeutet. Scheitert
    der Start, geht das Kit automatisch zurück (Programm, Konfiguration und mit `-DbNeu` auch die Datenbank).
 
 Ausfallzeit: vom Stoppen bis zur ersten Antwort, normalerweise wenige Sekunden. Offene Blazor-Sitzungen verbinden sich danach neu;
@@ -199,16 +203,10 @@ offenen Formularen gehen verloren – Updates deshalb nicht mitten in der Arbeit
 
 ### Optionen
 
-| Aufruf | Wirkung |
-|---|---|
-| `deploy.ps1` | testen, bauen, hochladen, einspielen (Normalfall) |
-| `deploy.ps1 -Pruefen` | Trockenlauf: bauen, hochladen, auf dem Server alles prüfen – ändert nichts |
-| `deploy.ps1 -DbNeu` | Datenbank vorher beiseitelegen; die Anwendung baut sie aus Start- und Demodaten neu auf (große rote Warnung, „ja“ eintippen). **Alle auf dem Server erfassten Daten sind danach nicht mehr in der Anwendung** |
-| `deploy.ps1 -Zurueck` | letzten Lauf zurücknehmen (Programm, Konfiguration, Datenbanken) |
-| `deploy.ps1 -Neustart` | nach Änderungen an `/etc/vhsperfekt/vhsperfekt.env` |
-| `deploy.ps1 -Modus docker` | als Container statt als Dienst |
-| `deploy.ps1 -NurKit` / `-NurBauen` / `-OhneTests` | nur Kit hochladen / nur bauen / Tests überspringen |
-| `deploy.ps1 -Schritt <name>` | einen Kit-Schritt aus `schritte/` ausführen (`einrichten`, `postgresql` und ihre Rückwege) |
+Alle Optionen mit Standardwerten: [`deploy/server/README-server.md`](../deploy/server/README-server.md), Abschnitt 3. Die wichtigsten:
+`-NurPruefen` (nur Vorabprüfung und Plan), `-DbNeu` (Datenbank neu aufbauen; **alle auf dem Server erfassten Daten sind danach nicht
+mehr in der Anwendung**), `-HttpPasswort neu|entfernen`, `-Lerninstanz an|aus`, `-ErsterZugang <kennung>`, `-Tests`, `-Zurueck`,
+`-Neustart`.
 
 ### Erstinstallation
 
@@ -285,7 +283,6 @@ Logs und Protokoll enthalten **keine Personendaten** (Pseudonyme) – so bleibt 
 | Erscheinung | Ursache | Abhilfe |
 |---|---|---|
 | **502 Bad Gateway** | Anwendung läuft nicht (oft Startschleife: `systemctl status` zeigt „activating … restart counter“) | `journalctl -u vhsperfekt -n 50`; bei „Datenbankschema veraltet“ siehe Abschnitt 7 |
-| Ausrollen bricht ab, weil Dienst, Verzeichnisse oder Unit fehlen | Dienst noch nicht eingerichtet | `deploy.ps1 -Schritt einrichten` |
 | Uhrzeiten um 1–2 Stunden verschoben | Zeitzone UTC | `timedatectl` prüfen oder `Zeitzone=Europe/Berlin` in `vhsperfekt.env` |
 | Alle Nutzer nach Neustart abgemeldet | `schluessel/` gelöscht oder ersetzt | Ordner aus Sicherung zurück, sonst hinnehmen |
 | Seite lädt ohne Gestaltung / fragt beim Kalender-Abo nach Passwort | Pfad fehlt in `nginx/locations.conf` | siehe „Zugang“ |

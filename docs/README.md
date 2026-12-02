@@ -25,7 +25,7 @@ Alle Schnittstellen nach außen (Mail, Messaging, VHS-Systeme, Stadtverwaltung, 
 ## Voraussetzungen
 
 - .NET 11 SDK (`winget install --id Microsoft.DotNet.SDK.11 -e`)
-- Git
+- Git; nach dem Klonen einmal `git submodule update --init` (gemeinsame Bausteine in `extern/webkern`, MIT: Befehlssuche und Tastaturbefehle)
 
 Docker (Docker Desktop) wird für die Datenbank gebraucht: PostgreSQL 17 läuft lokal als Container (`deploy/docker-compose.yml`).
 
@@ -96,6 +96,10 @@ den Sortierschlüssel, der die Id enthält). In Entwicklung und Tests bricht ein
 - **Übersetzungslink:** Jede Kundenmail enthält „Diese Nachricht in Ihrer Sprache lesen“ in der Wunschsprache.
 - **Nichts wird überschrieben:** Zeitlich veränderliche Daten sind bitemporal (gültig von/bis, erfasst/ersetzt).
   Korrektur (rückwirkend) und Änderung ab Datum sind getrennte Vorgänge.
+- **Jede Seite per Tastatur (QA-71):** Die Alles-Suche findet zuerst Seiten und Funktionen (Gruppe „Befehle“), jede Seite hat eine
+  feste Nummer (<kbd>Alt</kbd> halten, Nummer tippen, <kbd>Alt</kbd> loslassen), <kbd>?</kbd> zeigt alle Kürzel. Menü und Nummern stehen in
+  `Components/Layout/Hauptmenue.cs`, die Befehle in `VhsPerfektBefehle.cs`; neue Seite = Befehl mit neuer Nummer oder bewusst ausnehmen
+  (Test `BefehleTests`), vergebene Nummern nie ändern.
 
 ## Bibliotheken
 

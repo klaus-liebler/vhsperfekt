@@ -2,10 +2,13 @@
 @implements IDisposable
 @inject Vorgang Vorgang
 @inject NavigationManager Navigation
+@inject Webkern.Oberflaeche.Suche.BefehlsSuche Befehlssuche
+@inject IJSRuntime JS
 
 @*
-    Alles-Suche in der Kopfzeile (QA-12, QA-55, QA-61): Personen (fehlertolerant), Kurse, Orte, Belege und Funktionen – nur, was die aktive
-    Rolle öffnen darf. <kbd>Strg</kbd>+<kbd>K</kbd> setzt den Fokus (verhalten.js), ↑ ↓ wählen, Enter öffnet, Esc schließt.
+    Alles-Suche in der Kopfzeile (QA-12, QA-55, QA-61, QA-71): zuerst die Gruppe „Befehle“ (Seiten und Funktionen aus der webkern-Befehlssuche,
+    VhsPerfektBefehle, mit <kbd>Alt</kbd>+Nummer), dann Personen (fehlertolerant), Kurse, Orte und Belege – nur, was die aktive Rolle öffnen darf.
+    <kbd>Strg</kbd>+<kbd>K</kbd> setzt den Fokus (webkern.js), ↑ ↓ wählen, Enter öffnet, Esc schließt.
 *@
 <div class="vhs-search" @onfocusout="ZuklappenSpaeter">
     <RadzenIcon Icon="search" />
@@ -25,9 +28,13 @@
                 {
                     var nr = i++;
                     <a href="@t.Ziel" id="@($"vhs-treffer-{nr}")" role="option" aria-selected="@(nr == gewaehlt ? "true" : "false")"
-                       class="@(nr == gewaehlt ? "gewaehlt" : null)" @onclick="@(() => offen = false)">
+                       class="@(nr == gewaehlt ? "gewaehlt" : null)" @onclick="@(() => OeffnenAsync(t))" @onclick:preventDefault="@IstAktion(t)">
                         <RadzenIcon Icon="@Symbol(t.Typ)" />
                         <span>@t.Titel</span><small>@t.Zusatz</small>
+                        @if (t.Typ == Treffertyp.Funktion && kuerzel.GetValueOrDefault(t.Ziel) is { } k)
+                        {
+                            <kbd class="vhs-treffer-kuerzel">@k.Replace("+", " ", StringComparison.Ordinal)</kbd>
+                        }
                     </a>
                 }
             }
@@ -49,6 +56,15 @@
     private bool offen, fertig, abfangen;
     private int gewaehlt = -1;
     private IReadOnlyList<Suchtreffer> treffer = [];
+    private Dictionary<string, string> kuerzel = [];
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Anmeldung { get; set; }
+
+    /// <summary>Befehle mit Aktion (statt Seite) tragen dieses Präfix im Ziel und laufen über webkern.js.</summary>
+    private const string AktionPraefix = "aktion:";
+
+    private static bool IstAktion(Suchtreffer t) => t.Ziel.StartsWith(AktionPraefix, StringComparison.Ordinal);
     private CancellationTokenSource? verzoegerung;
 
     private static string Gruppe(Treffertyp typ) => typ switch
@@ -57,7 +73,7 @@
         Treffertyp.Kurs => "Kurse",
         Treffertyp.Ort => "Orte",
         Treffertyp.Beleg => "Belege",
-        _ => "Funktionen",
+        _ => "Befehle",
     };
 
     private static string Symbol(Treffertyp typ) => typ switch
@@ -81,18 +97,23 @@
         try
         {
             await Task.Delay(200, token);
-            treffer = string.IsNullOrWhiteSpace(text) ? [] : await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IGlobaleSuche>().SuchenAsync(text!));
+            var befehle = string.IsNullOrWhiteSpace(text) || Anmeldung is null ? []
+                : await Befehlssuche.SuchenAsync(text, (await Anmeldung).User, 5, token);
+            kuerzel = befehle.Where(b => b.Befehl.KuerzelText is not null)
+                .ToDictionary(b => b.Befehl.Ziel ?? AktionPraefix + b.Befehl.Aktion, b => b.Befehl.KuerzelText!);
+            var daten = string.IsNullOrWhiteSpace(text) ? [] : await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IGlobaleSuche>().SuchenAsync(text!));
+            treffer = [.. befehle.Select(b => new Suchtreffer(Treffertyp.Funktion, b.Befehl.Titel, b.Befehl.Bereich, b.Befehl.Ziel ?? AktionPraefix + b.Befehl.Aktion)), .. daten];
             gewaehlt = treffer.Count > 0 ? 0 : -1;
             offen = true;
             fertig = true;
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
             // es wird noch getippt
         }
     }
 
-    private void TasteAsync(KeyboardEventArgs e)
+    private async Task TasteAsync(KeyboardEventArgs e)
     {
         var liste = Reihenfolge;
         abfangen = e.Key is "ArrowDown" or "ArrowUp" && offen && liste.Count > 0;
@@ -110,9 +131,33 @@
                 gewaehlt = gewaehlt <= 0 ? liste.Count - 1 : gewaehlt - 1;
                 break;
             case "Enter" when liste.Count > 0:
-                offen = false;
-                Navigation.NavigateTo(liste[Math.Max(0, gewaehlt)].Ziel);
+                await OeffnenAsync(liste[Math.Max(0, gewaehlt)], navigieren: true);
                 break;
+        }
+    }
+
+    /// <summary>Treffer öffnen: Aktion über webkern.js, sonst die Seite (beim Klick folgt der Browser dem Link selbst).</summary>
+    private async Task OeffnenAsync(Suchtreffer t, bool navigieren = false)
+    {
+        offen = false;
+        if (IstAktion(t))
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("webkern.ausfuehren", t.Ziel[AktionPraefix.Length..]);
+            }
+            catch (JSException)
+            {
+                // webkern.js nicht geladen: Aktion entfällt
+            }
+            catch (JSDisconnectedException)
+            {
+                // Verbindung schon weg
+            }
+        }
+        else if (navigieren)
+        {
+            Navigation.NavigateTo(t.Ziel);
         }
     }
 

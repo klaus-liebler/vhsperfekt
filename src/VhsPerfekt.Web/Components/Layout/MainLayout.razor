@@ -6,8 +6,10 @@
 @inject Vorgang Vorgang
 @inject IConfiguration Konfiguration
 @inject DialogService Dialoge
+@inject Webkern.Oberflaeche.Befehle.Befehlsregister Befehle
 
 <RadzenComponents />
+<WebkernKuerzel />
 
 <div class="vhs-app">
     <Testsystemhinweis />
@@ -15,7 +17,7 @@
     <aside class="vhs-side">
         <div class="vhs-brand" title="@einrichtung?.Name"><b>VhsPerfekt</b><span>@(einrichtung?.Kurzname ?? "Volkshochschule")</span></div>
         <nav class="vhs-nav" aria-label="Hauptnavigation">
-            @foreach (var gruppe in Navigationspunkte.GroupBy(n => n.Gruppe))
+            @foreach (var gruppe in Hauptmenue.Punkte.GroupBy(n => n.Gruppe))
             {
                 <div class="vhs-grp">@gruppe.Key</div>
                 @foreach (var punkt in gruppe)
@@ -26,7 +28,7 @@
                     }
                     else
                     {
-                        <NavLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="on">@punkt.Titel</NavLink>
+                        <NavLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="on" title="@Befehle.Tooltip(punkt.Ziel)" aria-keyshortcuts="@Befehle.Aria(punkt.Ziel)">@punkt.Titel</NavLink>
                     }
                 }
             }
@@ -98,41 +100,6 @@
 </div>
 
 @code {
-    private sealed record Navigationspunkt(string Gruppe, string Titel, string Ziel, string? Gesperrt = null);
-
-
-    private static readonly IReadOnlyList<Navigationspunkt> Navigationspunkte =
-    [
-        new("Übersicht", "Start", ""),
-        new("Übersicht", "Aufgaben", "aufgaben"),
-        new("Übersicht", "Dashboard", "dashboard"),
-        new("Übersicht", "Hilfe", "hilfe"),
-        new("Programm", "Kurse", "kurse"),
-        new("Programm", "Raumplan", "raumplan"),
-        new("Programm", "Orte", "orte"),
-        new("Programm", "Info-Monitore", "monitore"),
-        new("Programm", "Schlüssel", "schluessel"),
-        new("Programm", "Qualifikationen", "qualifikationen"),
-        new("Programm", "Ferien und Feiertage", "ferien"),
-        new("Teilnahme", "Anmeldung", "anmeldung"),
-        new("Teilnahme", "Personen", "personen"),
-        new("Teilnahme", "Anwesenheit", "anwesenheit"),
-        new("Teilnahme", "Unterrichts-Apps", "unterrichts-apps"),
-        new("Teilnahme", "Integrationskurse", "integration"),
-        new("Teilnahme", "Anliegen Kursleitungen", "portal-anliegen"),
-        new("Verwaltung", "Finanzen", "finanzen"),
-        new("Verwaltung", "Postausgang", "postausgang"),
-        new("Verwaltung", "Vorlagen", "vorlagen"),
-        new("Verwaltung", "Protokoll", "protokoll"),
-        new("Verwaltung", "Datenschutz", "datenschutz"),
-        new("Verwaltung", "Auswertungen", "auswertungen"),
-        new("Verwaltung", "SmartStatistics", "statistik"),
-        new("Verwaltung", "Import", "import"),
-        new("Verwaltung", "Betrieb", "betrieb"),
-        new("Verwaltung", "Einstellungen", "einstellungen"),
-        new("Verwaltung", "Dokumentation", "dokumentation"),
-    ];
-
     private Einrichtung? einrichtung;
     private Freigabe dokuRecht = Freigabe.Ja;
 

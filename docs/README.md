@@ -285,7 +285,8 @@ Einwilligung, bevorzugt) und E-Mail-Adressen (Art, bevorzugt). Die Kennzeichen �
 - **Zeitplaner (Quartz)**: stündlich Mindestzahl, Wartelisten-Nachrücken, Postausgang, Löschläufe, Eskalation; täglich 7 Uhr
   Erinnerung vor Kursbeginn (`Automatik:ErinnerungTageVorher`, Standard 2; Vorlage `kurs.erinnerung`, je Belegung einmal);
   nachts Qualifikationen und Ortsmerkmale.
-- **Startseite „Was steht an?“**: Meine Aufgaben, Gruppenkorb, Bei Kolleg:innen, Heute automatisch erledigt; für die
+- **Startseite „Was steht an?“**: Meine Aufgaben, Gruppenkorb, Bei Kolleg:innen, Heute automatisch erledigt (je Rolle gefiltert: Finanzschritte nur für
+  Buchhaltung und Leitungen, Integrationskursschritte nur für das IK-Team und die Leitungen); für die
   Leitung zusätzlich „Überfällig in den Körben“ und eskalierte Aufgaben. Ein Klick auf den Titel führt zur passenden Seite.
 - **Protokoll**: Anlegen, Übernahme, Zuweisung, Erledigung, Eskalation und automatisches Schließen. Es nennt nur Aufgabentyp
   und Kurzkennung (`[A-1234abcd]`), weil Titel Namen enthalten können. Bei der Anonymisierung einer Person werden ihre
@@ -392,7 +393,8 @@ Fachbereichsleitung und Prüfung lesen).
 - **Kurse und Belegungen** (gleiche Seite, Reiter 2 und 3): Kurse mit Semester (Name/Kürzel), Fachbereich, Kursart, Min/Max,
   Entgelt, Beginn, Uhrzeit, Terminzahl, Ort, Status → Serie wird erzeugt; Belegungen finden ihre Person über die **TN-Nr aus
   dem Personenimport** und den Kurs über die Kursnummer (Status angemeldet/Warteliste/storniert, Anmeldedatum, Zahlart). Probelauf
-  mit Fehlern, Dubletten (Datei und Datenbank) und Überbuchungshinweis; beim Import gehen keine Mails hinaus. Beispiele:
+  mit Fehlern, Dubletten (Datei und Datenbank) und Überbuchungshinweis; beim Import gehen keine Mails hinaus. Das Entgelt gilt
+  zum Anmeldedatum nach heutigem Wissensstand (ein gerade importierter Kurspreis zählt auch für ältere Anmeldungen). Beispiele:
   `tools/Testdaten/kufer-kurse-beispiel.csv`, `tools/Testdaten/kufer-belegungen-beispiel.csv`.
 
 ## Webshop (I9): Buchungs-API, Web-Komponente, TYPO3

@@ -239,6 +239,7 @@ public sealed class AufgabenDienst(
         // sobald die Zustellungen des Postausgangs (alle 15 s) ältere Einträge aus dem Fenster schoben.
         var automatisch = (await protokoll.SeitAsync(heuteBeginn.ToUniversalTime(), Benutzer.Automatik.Kennung, abbruch))
             .Where(e => !e.Aktion.StartsWith("Aufgabe.", StringComparison.Ordinal) && !e.Aktion.StartsWith("Postausgang.", StringComparison.Ordinal))
+            .Where(e => AutomatikRelevanz.FuerRolle(wer.Rolle, e.Aktion))
             .ToList();
         var ueberfaellig = leitung
             ? offene.GroupBy(a => (a.Gruppe, a.Fachbereich))

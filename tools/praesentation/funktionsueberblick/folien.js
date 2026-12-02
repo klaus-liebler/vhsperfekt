@@ -186,7 +186,8 @@ const I = (n) => path.join(HIER, 'symbole', n + '.png');
   {
     const s = pres.addSlide({ masterName: 'TITEL_DUNKEL', sectionTitle: 'Einstieg' });
     s.addShape(pres.shapes.OVAL, { x: 8.6, y: -2.6, w: 7.5, h: 7.5, fill: { color: '0E7C86', transparency: 70 }, line: { type: 'none' }, objectName: 'deko-kreis' });
-    await browser(s, S('02_start.png'), 6.9, 1.55, 7.6, 'titel-screenshot');
+    // Titelbild = Startbild des README (Teilnehmerservice am Dienstagmorgen der Schulungswoche, tools/praesentation/teaser.mjs)
+    await browser(s, path.join(HIER, '..', '..', '..', 'docs', 'screenshots', 'held.png'), 6.9, 1.55, 7.6, 'titel-screenshot');
     s.addImage({ path: LOGO, x: 0.75, y: 1.3, w: 1.25, h: 1.25, altText: 'VhsPerfekt-Logo', objectName: 'logo' });
     wortmarke(s, 0.75, 2.85, 66, C.background1);
     s.addText('Volkshochschule, einfach verwaltet', { x: 0.75, y: 4.0, w: 6, h: 0.5, fontSize: 22, color: 'BFE3E0', margin: 0, isTextBox: true, objectName: 'untertitel' });
@@ -282,7 +283,7 @@ const I = (n) => path.join(HIER, 'symbole', n + '.png');
     const spalten = [
       [['akzent', 'Akzente, Reihenfolge', 'celik ayse'], ['ort', 'Räume', 'lehrkuche']],
       [['kursnr', 'Kursnummer', '26h-80'], ['frueher', 'Frühere Namen', 'schmidt anna']],
-      [['umschrift', 'Umschrift', 'mueller'], ['datum', 'Geburtsdatum, E-Mail', '06.07.1970']],
+      [['umschrift', 'Umschrift', 'mueller'], ['datum', 'Geburtsdatum, E-Mail', '08.07.1970']],
     ];
     const w = 3.9, g = 0.215;
     // Alle Ausschnitte im selben Maßstab; so klein, dass auch die höchste Spalte über der Fußzeile endet (1,6 … 6,8 Zoll).
@@ -360,7 +361,7 @@ const I = (n) => path.join(HIER, 'symbole', n + '.png');
       ['Geprüft an jedem Kurstag', 'Läuft eine Qualifikation ab, fällt es vor dem Termin auf.'],
     ], 0.6, 1.65, 4.1);
     const r = await browser(s, CR('kn_dozent.png'), 5.0, 1.55, 7.75, 'kurs-anlegen-dozent');
-    marker(s, r, 0.223, 0.128, 1); marker(s, r, 0.40, 0.31, 2); marker(s, r, 0.808, 0.42, 3); marker(s, r, 0.971, 0.469, 4);
+    marker(s, r, 0.223, 0.128, 1); marker(s, r, 0.733, 0.31, 2); marker(s, r, 0.808, 0.42, 3); marker(s, r, 0.971, 0.469, 4);
     s.addNotes('Beim Anlegen eines Kurses prüft VhsPerfekt die Kursleitung. Die Kursart legt fest, welche Qualifikationen nötig sind; bei Sprachkursen ergibt sich die Sprache aus dem Titel – „Italienisch A2 – Konversation“ verlangt die Lehrfreigabe Italienisch, also die Eignungsprüfung der vhs. Bei der Suche nach „sch“ ist Klemens Schacht direkt wählbar, weil er die Freigabe hat. Alle anderen sind mit einem Warnzeichen markiert; der Tooltip nennt, was fehlt. Eine Ausnahme ist möglich, aber nur durch Fachbereichsleitung oder Leitung und nur mit Begründung, die protokolliert wird. Geprüft wird an jedem einzelnen Veranstaltungstag – läuft eine Qualifikation mitten im Kurs ab, fällt das auf.');
   }
   {

@@ -21,6 +21,8 @@ const ausschnitt = async (c, datei, k = 1.5) => {
   await sharp(Buffer.from(s.result.data, 'base64')).extract({ left: Math.round(c.x * k), top: Math.round(c.y * k), width: Math.round(c.w * k), height: Math.round(c.h * k) }).png().toFile(datei);
   console.log('ausschnitt', datei);
 };
+// Bereich einer Karte (section.vhs-card mit h2-Titel) für ausschnitt(), höchstens „hoehe“ CSS-Pixel hoch
+const karte = async (titel, hoehe) => JSON.parse(await b.js(`(()=>{const h=[...document.querySelectorAll('section.vhs-card > h2')].find(h=>h.textContent.trim()===${JSON.stringify(titel)}); const a=h.parentElement.getBoundingClientRect(); return JSON.stringify({x:a.left-22,y:Math.max(0,a.top-12),w:Math.min(a.width+40, innerWidth-a.left+22),h:Math.min(${hoehe}, innerHeight-a.top+12)})})()`));
 
 const VERWALTUNG = 'birte.kampmann', LEITUNG = 'torben.rademacher', IK = 'elif.toennies', IT = 'frieda.albrecht', FBL = 'mareike.ostendorf';
 
@@ -49,7 +51,7 @@ await schritt('verwaltung', async () => {
 await schritt('suche', async () => {
   await b.anmelden(VERWALTUNG);
   await b.geh('', 3000);
-  const begriffe = { akzent: 'celik ayse', ort: 'lehrkuche', kursnr: '26h-80', frueher: 'schmidt anna', umschrift: 'mueller', datum: '06.07.1970' };
+  const begriffe = { akzent: 'celik ayse', ort: 'lehrkuche', kursnr: '26h-80', frueher: 'schmidt anna', umschrift: 'mueller', datum: '08.07.1970' };
   for (const [name, q] of Object.entries(begriffe)) {
     await b.js(`(()=>{const sb=document.querySelector('.vhs-search'); for (const m of document.querySelectorAll('main > *')) if (!m.contains(sb)) m.style.visibility='hidden'; sb.style.setProperty('flex','0 0 330px','important'); sb.style.setProperty('width','330px','important'); const el=sb.querySelector('input'); el.focus(); el.value=${JSON.stringify(q)}; el.dispatchEvent(new Event('input',{bubbles:true})); return true})()`);
     await warte(2000);
@@ -80,6 +82,10 @@ await schritt('kursneu', async () => {
   await b.js(`(()=>{const c=[...document.querySelectorAll('button.vhs-chip')].find(c=>c.textContent.includes('Klemens Schacht')); if(c) c.click(); return !!c})()`); await warte(1500);
   await b.js(`document.activeElement?.blur(); window.scrollTo(0,0)`); await warte(300);
   await b.shot('kn_dozent.png');
+  // Ausschnitt: Karte „Kurs“, Tooltip an einer ungeeigneten Person (⚠ mit Grund)
+  await b.js(`(()=>{const w=[...document.querySelectorAll('.vhs-why')].filter(w=>w.textContent.includes('⚠')); const z=w[Math.min(2, w.length-1)]; if(!z) return false; (z.querySelector('button')??z).focus({preventScroll:true}); return true})()`); await warte(600);
+  await ausschnitt(await karte('Kurs', 720), 'crops/kn_dozent.png');
+  await b.js('document.activeElement?.blur()');
   await b.js(`[...document.querySelectorAll('label.vhs-chip')].find(c=>c.textContent.trim()==='Di')?.click()`); await warte(500);
   await b.js(`[...document.querySelectorAll('label.vhs-chip')].find(c=>c.textContent.trim()==='Mo')?.click()`); await warte(800);
   await feld('Beginn', '18:30'); await feld('Dauer', '90'); await feld('Anzahl Termine', '12'); await warte(1200);
@@ -88,6 +94,7 @@ await schritt('kursneu', async () => {
   await b.js(`[...document.querySelectorAll('button')].find(c=>c.textContent.includes('Vorschau berechnen'))?.click()`); await warte(3500);
   await scroll('section h2', 'Termine'); await warte(500);
   await b.shot('kn_termine.png');
+  await ausschnitt(await karte('Termine', 607), 'crops/kn_termine.png');
   // Kursart-Auswahl als Ausschnitt
   await b.groesse(1440, 1100);
   await b.geh('kurse/neu', 3500);
@@ -140,6 +147,7 @@ await schritt('dozierende', async () => {
 await schritt('shop', async () => { await b.groesse(1440, 900); await b.geh('shop/demo.html', 4000); await b.shot('50_shop.png'); });
 
 b.ende();
+
 
 // Handy-Zuschnitte (Seitenverhältnis des Telefonrahmens)
 for (const f of ['40_tn_start', '41_tn_buchungen', '42_tn_buchen', '43_doz_start', '45_doz_honorar', '46_doz_termin', '47_kursqr']) {

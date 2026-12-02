@@ -1,10 +1,10 @@
 # Drehbuch „Eine turbulente Woche an der vhs“
 
-Echte Bildschirmfotos der laufenden Anwendung im Schulungsbetrieb (Spielzeit Mo 23.–Fr 27.11.2026, Demodaten der vhs Auental).
+Echte Bildschirmfotos der laufenden Anwendung im Schulungsbetrieb (Spielzeit Mo 30.11.–Fr 04.12.2026, Demodaten der vhs Auental).
 Die Ereignisse entstehen durch Klicks in der echten Oberfläche (`aufnahmen.json`, `tools/praesentation/app-bilder.mjs`);
 Folien: `szenen.py` → `folien.json` → `py -3 tools/praesentation/praesentation.py woche`. Ablauf siehe `README.md`.
 
-## Montag, 23. November: Volle Kurse, ein Doppelgänger und eine Absage
+## Montag, 30. November: Volle Kurse, ein Doppelgänger und eine Absage
 
 Der Tresen öffnet. Über Nacht hat VhsPerfekt schon gearbeitet – und bis zum Abend kommt einiges dazu.
 
@@ -29,7 +29,7 @@ Der Tresen öffnet. Über Nacht hat VhsPerfekt schon gearbeitet – und bis zum 
 | 18:30 | Abenddienst · Doris Gärtner | Die Abendkurse laufen | Anwesenheit, Check-in | `mo-1830-anwesenheit.jpg` |
 | 18:32 | Abenddienst | Eine Anwesenheitsliste | Anwesenheit | `mo-1832-liste.jpg` |
 
-## Dienstag, 24. November: BAMF, Lehrfreigabe und ein Krankheitsfall
+## Dienstag, 1. Dezember: BAMF, Lehrfreigabe und ein Krankheitsfall
 
 Integrationskurse brauchen Nachweise, ein Sprachkurs eine Lehrfreigabe – und Herr Daubner wird krank.
 
@@ -46,7 +46,7 @@ Integrationskurse brauchen Nachweise, ein Sprachkurs eine Lehrfreigabe – und H
 | 11:41 | Verwaltungsleitung | Der Ausfall im Detail | Anliegen, Termine | `di-1141-anliegen-detail.jpg` |
 | 11:42 | Verwaltungsleitung | Zur Kenntnis genommen | Anliegen, Protokoll | `di-1142-kenntnis.jpg` |
 
-## Mittwoch, 25. November: Geld, das ankommt – und Geld, das fehlt
+## Mittwoch, 2. Dezember: Geld, das ankommt – und Geld, das fehlt
 
 Ruth Dahlke bringt die Finanzen in Ordnung: Kontoauszug, Mahnungen, Honorare. Abends bucht eine Teilnehmerin selbst.
 
@@ -61,7 +61,7 @@ Ruth Dahlke bringt die Finanzen in Ordnung: Kontoauszug, Mahnungen, Honorare. Ab
 | 17:30 | Teilnehmerin · Olena Kovalenko | Meine vhs auf dem Handy | Teilnehmendenportal | `mi-1730-portal.jpg` |
 | 17:35 | Teilnehmerin | Selbst buchen | Teilnehmendenportal, Vollmachten | `mi-1735-buchen.jpg` |
 
-## Donnerstag, 26. November: Planen, bescheinigen, schützen
+## Donnerstag, 3. Dezember: Planen, bescheinigen, schützen
 
 Das Frühjahrsprogramm wächst, eine Teilnehmerin braucht eine Bescheinigung, und der Datenschutz räumt auf.
 
@@ -71,7 +71,7 @@ Das Frühjahrsprogramm wächst, eine Teilnehmerin braucht eine Bescheinigung, un
 | 11:30 | Teilnehmerservice · Wiebke Nolting | Eine Bescheinigung, bitte | Personen, Bescheinigungen | `do-1100-person.jpg` |
 | 14:30 | Stellv. Leitung · Mareike Ostendorf | Datenschutz mit vier Augen | Datenschutz | `do-1400-datenschutz.jpg` |
 
-## Freitag, 27. November: Rückblick und Ausblick
+## Freitag, 4. Dezember: Rückblick und Ausblick
 
 Die Leitung schaut auf die Zahlen, die IT auf den Betrieb – und das Protokoll erzählt die ganze Woche.
 

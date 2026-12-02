@@ -13,6 +13,7 @@ eigene Layouts und Farbschema) mit **pptxgenjs** aus echten Bildschirmfotos der 
 | `symbole.js` | Symbole (Material Icons) als PNG → `symbole/` |
 | `thema.js` | schreibt Farbschema und Namen des Themas in die pptx |
 | `readme-bilder.mjs` | Bildschirmfotos für das README im Hauptordner → `docs/screenshots/` (gleiche Instanz, `node readme-bilder.mjs`) |
+| `../teaser.mjs` | Startbild des README und Titelbild (`docs/screenshots/held.png`): Startseite im Teilnehmerservice am Dienstagmorgen der Schulungswoche; braucht die Schulungsinstanz wie in `docs/praesentation/woche/README.md` |
 
 `shots/`, `crops/`, `symbole/` und `node_modules/` sind erzeugt und nicht im Repo.
 
@@ -28,5 +29,5 @@ eigene Layouts und Farbschema) mit **pptxgenjs** aus echten Bildschirmfotos der 
 5. `npm run folien`, danach PDF mit `.\tools\praesentation\pdf.ps1` im Hauptordner (README.md verlinkt die PDFs oben); dann jede Folie mit Markierungen ansehen (PowerPoint „Exportieren“ oder Folie als PNG) und
    die Markierungen in `folien.js` nachziehen, wenn sich die Oberfläche verschoben hat.
 
-Die Suchbeispiele (Folie 9) hängen an den Demodaten (z. B. Ayşe Çelik; Geburtsdatum 06.07.1970; Anna Becker, früher Schmidt);
+Die Suchbeispiele (Folie 9) hängen an den Demodaten (z. B. Ayşe Çelik; Geburtsdatum 08.07.1970; Anna Becker, früher Schmidt);
 `aufnahme.mjs` gibt die Treffer aus – „KEINE TREFFER“ heißt: Beispiel anpassen oder Suche prüfen.

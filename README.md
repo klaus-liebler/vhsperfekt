@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/held.png" alt="Vom Kurs bis zum Nachweis: Anmelden am Tresen mit Warteliste, Nachrückangebot im vollen Kurs, Teilnahmebescheinigung mit Prüfsumme" width="900">
+  <img src="docs/screenshots/held.png" alt="Startseite im Teilnehmerservice am Dienstagmorgen: zwei Rückrufbitten im Gruppenkorb, darunter was die nächtliche Automatik erledigt hat (Erinnerungen vor Kursbeginn, Briefe, Anwesenheitsliste)" width="900">
 </p>
 
 ---

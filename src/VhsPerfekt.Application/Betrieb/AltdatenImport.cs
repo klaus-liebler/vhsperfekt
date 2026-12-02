@@ -381,7 +381,7 @@ public sealed class AltdatenImportDienst(
                     ? new DateTimeOffset(DateOnly.ParseExact(F(Belegungsfeld.Angemeldet), Datumsformate, CultureInfo.InvariantCulture).ToDateTime(new TimeOnly(12, 0)), jetzt.Offset)
                     : jetzt;
                 var b = Belegung.Anlegen(kurs, personenZuordnung[F(Belegungsfeld.TeilnehmerAltnummer)], status == Belegungsstatus.Warteliste, Buchungsweg.Tresen, buchender,
-                    null, Zahlweise(F(Belegungsfeld.Zahlart))!.Value, am);
+                    null, Zahlweise(F(Belegungsfeld.Zahlart))!.Value, am, entgeltBekanntAm: jetzt);   // Entgelt nach heutigem Wissensstand (gerade importiert), Stichtag Anmeldedatum
                 if (status == Belegungsstatus.Storniert)
                 {
                     b.Stornieren(0, "Altdaten: storniert übernommen", von, jetzt);

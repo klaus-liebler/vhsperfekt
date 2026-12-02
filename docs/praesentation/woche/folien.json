@@ -47,7 +47,7 @@
   {
    "id": "kapitel-montag",
    "hintergrund": "tief",
-   "eyebrow": "Montag, 23. November",
+   "eyebrow": "Montag, 30. November",
    "kapitel": "Volle Kurse, ein Doppelgänger und eine Absage",
    "lead": "Der Tresen öffnet. Über Nacht hat VhsPerfekt schon gearbeitet – und bis zum Abend kommt einiges dazu.",
    "szenen": [
@@ -71,7 +71,7 @@
     "Eine Anwesenheitsliste"
    ],
    "fuss": "Eine turbulente Woche an der vhs · echte Bildschirmfotos, Testdaten",
-   "notiz": "Kapitel Montag, 23. November: Der Tresen öffnet. Über Nacht hat VhsPerfekt schon gearbeitet – und bis zum Abend kommt einiges dazu. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+   "notiz": "Kapitel Montag, 30. November: Der Tresen öffnet. Über Nacht hat VhsPerfekt schon gearbeitet – und bis zum Abend kommt einiges dazu. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
   },
   {
    "id": "mo-0730-start",
@@ -396,7 +396,7 @@
   {
    "id": "kapitel-dienstag",
    "hintergrund": "tief",
-   "eyebrow": "Dienstag, 24. November",
+   "eyebrow": "Dienstag, 1. Dezember",
    "kapitel": "BAMF, Lehrfreigabe und ein Krankheitsfall",
    "lead": "Integrationskurse brauchen Nachweise, ein Sprachkurs eine Lehrfreigabe – und Herr Daubner wird krank.",
    "szenen": [
@@ -412,7 +412,7 @@
     "Zur Kenntnis genommen"
    ],
    "fuss": "Eine turbulente Woche an der vhs · echte Bildschirmfotos, Testdaten",
-   "notiz": "Kapitel Dienstag, 24. November: Integrationskurse brauchen Nachweise, ein Sprachkurs eine Lehrfreigabe – und Herr Daubner wird krank. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+   "notiz": "Kapitel Dienstag, 1. Dezember: Integrationskurse brauchen Nachweise, ein Sprachkurs eine Lehrfreigabe – und Herr Daubner wird krank. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
   },
   {
    "id": "di-0830-start",
@@ -594,7 +594,7 @@
   {
    "id": "kapitel-mittwoch",
    "hintergrund": "tief",
-   "eyebrow": "Mittwoch, 25. November",
+   "eyebrow": "Mittwoch, 2. Dezember",
    "kapitel": "Geld, das ankommt – und Geld, das fehlt",
    "lead": "Ruth Dahlke bringt die Finanzen in Ordnung: Kontoauszug, Mahnungen, Honorare. Abends bucht eine Teilnehmerin selbst.",
    "szenen": [
@@ -608,7 +608,7 @@
     "Selbst buchen"
    ],
    "fuss": "Eine turbulente Woche an der vhs · echte Bildschirmfotos, Testdaten",
-   "notiz": "Kapitel Mittwoch, 25. November: Ruth Dahlke bringt die Finanzen in Ordnung: Kontoauszug, Mahnungen, Honorare. Abends bucht eine Teilnehmerin selbst. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+   "notiz": "Kapitel Mittwoch, 2. Dezember: Ruth Dahlke bringt die Finanzen in Ordnung: Kontoauszug, Mahnungen, Honorare. Abends bucht eine Teilnehmerin selbst. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
   },
   {
    "id": "mi-0830-finanzen",
@@ -752,7 +752,7 @@
   {
    "id": "kapitel-donnerstag",
    "hintergrund": "tief",
-   "eyebrow": "Donnerstag, 26. November",
+   "eyebrow": "Donnerstag, 3. Dezember",
    "kapitel": "Planen, bescheinigen, schützen",
    "lead": "Das Frühjahrsprogramm wächst, eine Teilnehmerin braucht eine Bescheinigung, und der Datenschutz räumt auf.",
    "szenen": [
@@ -761,7 +761,7 @@
     "Datenschutz mit vier Augen"
    ],
    "fuss": "Eine turbulente Woche an der vhs · echte Bildschirmfotos, Testdaten",
-   "notiz": "Kapitel Donnerstag, 26. November: Das Frühjahrsprogramm wächst, eine Teilnehmerin braucht eine Bescheinigung, und der Datenschutz räumt auf. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+   "notiz": "Kapitel Donnerstag, 3. Dezember: Das Frühjahrsprogramm wächst, eine Teilnehmerin braucht eine Bescheinigung, und der Datenschutz räumt auf. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
   },
   {
    "id": "do-0900-kurs-neu",
@@ -819,7 +819,7 @@
   {
    "id": "kapitel-freitag",
    "hintergrund": "tief",
-   "eyebrow": "Freitag, 27. November",
+   "eyebrow": "Freitag, 4. Dezember",
    "kapitel": "Rückblick und Ausblick",
    "lead": "Die Leitung schaut auf die Zahlen, die IT auf den Betrieb – und das Protokoll erzählt die ganze Woche.",
    "szenen": [
@@ -832,7 +832,7 @@
     "Hilfe und geführte Touren"
    ],
    "fuss": "Eine turbulente Woche an der vhs · echte Bildschirmfotos, Testdaten",
-   "notiz": "Kapitel Freitag, 27. November: Die Leitung schaut auf die Zahlen, die IT auf den Betrieb – und das Protokoll erzählt die ganze Woche. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+   "notiz": "Kapitel Freitag, 4. Dezember: Die Leitung schaut auf die Zahlen, die IT auf den Betrieb – und das Protokoll erzählt die ganze Woche. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
   },
   {
    "id": "fr-0800-leitung",

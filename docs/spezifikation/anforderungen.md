@@ -406,7 +406,7 @@ Nicht jede Person sieht alle Aufgaben. Aufgaben entstehen aus Regeln, gehen an d
 | QA-44 | Abwesenheiten mit Vertretung: Aufgaben abwesender Personen erscheinen bei der Vertretung. | Soll |
 | QA-45 | Entfällt der Anlass (z. B. Mindestzahl doch erreicht), schließt das System die Aufgabe selbst und protokolliert das. | Muss |
 | QA-46 | Jede Aufgabe führt per Klick direkt zur Maske mit dem passenden Folgeschritt. | Muss |
-| QA-47 | Startseite: „Meine Aufgaben“, „Offen in meinen Gruppen“, „Bei Kolleginnen und Kollegen“; für die Leitung zusätzlich eine Übersicht überfälliger Aufgaben je Gruppe. | Muss |
+| QA-47 | Startseite: „Meine Aufgaben“, „Offen in meinen Gruppen“, „Bei Kolleginnen und Kollegen“; für die Leitung zusätzlich eine Übersicht überfälliger Aufgaben je Gruppe. „Heute automatisch erledigt“ zeigt je aktiver Rolle nur die Schritte, die sie angehen: Finanzschritte (Lastschrift, Mahnvorschläge, Honorare) für Buchhaltung, Verwaltungsleitung und Leitung, Integrationskursschritte für das Integrationskurs-Team und die Leitungen, Kurs- und Anmeldeschritte (Erinnerungen, Nachrückangebote) für alle; Start- und Demodaten erscheinen dort nicht (Protokoll vollständig, 02.12.2026). | Muss |
 | QA-48 | Übernahme, Zuweisung, Erledigung, Eskalation und automatisches Schließen werden protokolliert. | Muss |
 
 ### Listen mit vielen Datensätzen

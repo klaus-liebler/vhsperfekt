@@ -12,7 +12,7 @@ FUSS = 'Eine turbulente Woche an der vhs · echte Bildschirmfotos, Testdaten'
 
 # (Zeit, Wer, Titel, Text, Bild, Bereiche, Nutzen-Marke, Nutzen-Satz, Sprechernotiz)
 TAGE = [
-    ('Montag, 23. November', 'Volle Kurse, ein Doppelgänger und eine Absage',
+    ('Montag, 30. November', 'Volle Kurse, ein Doppelgänger und eine Absage',
      'Der Tresen öffnet. Über Nacht hat VhsPerfekt schon gearbeitet – und bis zum Abend kommt einiges dazu.', [
         ('7:30', 'Verwaltungsleitung · Birte Kampmann', 'Was über Nacht passiert ist',
          'Die Startseite fasst zusammen, was die Automatik erledigt hat: Mahnvorschläge, Lastschriftlauf, Honorarentwürfe, festgeschriebene Belege. '
@@ -89,7 +89,7 @@ TAGE = [
          'mo-1832-liste', ['Anwesenheit'], 'Für die Teilnehmenden', 'Die Bescheinigung stimmt – weil die Liste stimmt.',
          'Nach dem Abschluss sind Änderungen Nacherfassungen mit Grund.'),
     ]),
-    ('Dienstag, 24. November', 'BAMF, Lehrfreigabe und ein Krankheitsfall',
+    ('Dienstag, 1. Dezember', 'BAMF, Lehrfreigabe und ein Krankheitsfall',
      'Integrationskurse brauchen Nachweise, ein Sprachkurs eine Lehrfreigabe – und Herr Daubner wird krank.', [
         ('8:30', 'Verwaltungsleitung · Birte Kampmann', 'Die erste Nacht',
          'Die Automatik ist durchgelaufen: Erinnerungen vor Kursbeginn, Aufgaben, Rechnungen. Alles steht auf der Startseite.',
@@ -128,7 +128,7 @@ TAGE = [
          'Die Entscheidung ist dokumentiert; Herr Daubner sieht sie im Portal.',
          'di-1142-kenntnis', ['Anliegen', 'Protokoll'], 'Für die Kursleitungen', 'Rückmeldung ohne Telefonkette.', ''),
     ]),
-    ('Mittwoch, 25. November', 'Geld, das ankommt – und Geld, das fehlt',
+    ('Mittwoch, 2. Dezember', 'Geld, das ankommt – und Geld, das fehlt',
      'Ruth Dahlke bringt die Finanzen in Ordnung: Kontoauszug, Mahnungen, Honorare. Abends bucht eine Teilnehmerin selbst.', [
         ('8:30', 'Buchhaltung · Ruth Dahlke', 'Was ist zu tun?',
          'Offene Forderungen, Überfälliges, Honorare, Belege – und eine Liste der nächsten Schritte.',
@@ -160,7 +160,7 @@ TAGE = [
          'Mit Kursnummer oder Suche bucht sie selbst – auch für ihren Sohn Taras, für den sie eine Vollmacht hat.',
          'mi-1735-buchen', ['Teilnehmendenportal', 'Vollmachten'], 'Für die Teilnehmenden', 'Weniger Schlange am Tresen.', ''),
     ]),
-    ('Donnerstag, 26. November', 'Planen, bescheinigen, schützen',
+    ('Donnerstag, 3. Dezember', 'Planen, bescheinigen, schützen',
      'Das Frühjahrsprogramm wächst, eine Teilnehmerin braucht eine Bescheinigung, und der Datenschutz räumt auf.', [
         ('9:30', 'Fachbereichsleitung · Dr. Natalia Hufnagel', 'Ein Kurs für das Frühjahr',
          'Spanisch A2 soll weitergehen. Die Kursart verlangt eine Lehrfreigabe für Spanisch: Herr Roloff erscheint mit Warnzeichen. Termine, Ferien und Räume rechnet die Vorschau, sobald eine geeignete Kursleitung gewählt ist.',
@@ -175,7 +175,7 @@ TAGE = [
          'do-1400-datenschutz', ['Datenschutz'], 'Für alle', 'DSGVO nicht als Projekt, sondern als Routine.',
          'Exporte und Zugriffe auf gesperrte Personen werden protokolliert.'),
     ]),
-    ('Freitag, 27. November', 'Rückblick und Ausblick',
+    ('Freitag, 4. Dezember', 'Rückblick und Ausblick',
      'Die Leitung schaut auf die Zahlen, die IT auf den Betrieb – und das Protokoll erzählt die ganze Woche.', [
         ('8:30', 'Leitung · Dr. Torben Rademacher', 'Wie war die Woche?',
          'Die Körbe sind leerer als am Montag. Was noch offen ist, steht oben.',
@@ -220,7 +220,7 @@ def bauen():
                    'lead': 'Dazu erfundene Teilnehmende (u. a. Olena Kovalenko, Nadia Haddad, Sabine Weber) und Kursleitungen (u. a. Ruben Daubner).',
                    'notiz': 'Die Rollen entsprechen den Zuständigkeiten auf der Teamseite; jede Rolle sieht in VhsPerfekt ihre eigenen Körbe und Rechte.'})
     drehbuch = ['# Drehbuch „Eine turbulente Woche an der vhs“', '',
-                'Echte Bildschirmfotos der laufenden Anwendung im Schulungsbetrieb (Spielzeit Mo 23.–Fr 27.11.2026, Demodaten der vhs Auental).',
+                'Echte Bildschirmfotos der laufenden Anwendung im Schulungsbetrieb (Spielzeit Mo 30.11.–Fr 04.12.2026, Demodaten der vhs Auental).',
                 'Die Ereignisse entstehen durch Klicks in der echten Oberfläche (`aufnahmen.json`, `tools/praesentation/app-bilder.mjs`);',
                 'Folien: `szenen.py` → `folien.json` → `py -3 tools/praesentation/praesentation.py woche`. Ablauf siehe `README.md`.', '']
     fehlend = []

@@ -1,6 +1,7 @@
 @page "/spielzeit"
 @using VhsPerfekt.Application.Betrieb
 @using VhsPerfekt.Infrastructure.Betrieb
+@using Microsoft.EntityFrameworkCore
 @inject IServiceProvider Dienste
 @inject NotificationService Hinweise
 @inject DialogService Dialoge
@@ -67,13 +68,77 @@ else
             <div class="vhs-alert vhs-crit">@s.LetzterFehler</div>
         }
     </section>
+
+    @if (zeilen.Count > 0)
+    {
+        var naechste = zeilen.Where(z => !z.Eingetroffen).Take(5).ToList();
+        var eingetroffen = zeilen.Where(z => z.Eingetroffen).Reverse().ToList();
+        <section class="vhs-card" id="drehbuch">
+            <div class="vhs-row"><h2 class="vhs-grow">Drehbuch: Ereignisse von außen</h2>
+                <BegruendeterButton Text="Aktualisieren" Icon="refresh" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@DrehbuchLadenAsync" /></div>
+            <p class="vhs-small vhs-muted">Webshop-Anmeldungen, Krankmeldungen, Mails, Briefe, Anrufe und Kontoauszüge kommen zu festen Spielzeiten über dieselben
+                Eingänge wie im Betrieb – die Arbeit liegt danach in den Aufgabenkörben. Die Vorlagen der Sprungmarken enthalten alles bis zu ihrem Zeitpunkt;
+                läuft die Uhr, treffen die nächsten Ereignisse von selbst ein.</p>
+            <h3>Als Nächstes</h3>
+            @if (naechste.Count == 0)
+            {
+                <p class="vhs-small vhs-muted">Für diese Woche ist nichts mehr geplant.</p>
+            }
+            <div class="vhs-list">
+                @foreach (var z in naechste)
+                {
+                    <div><span class="vhs-grow"><b>@z.Zeitpunkt.ToString("ddd HH:mm") · @z.Ereignis.Titel</b><br />
+                        <span class="vhs-small vhs-muted">Erwartet: @z.Ereignis.Erwartet</span></span></div>
+                }
+            </div>
+            <h3>Eingetroffen (@eingetroffen.Count)</h3>
+            <div class="vhs-list">
+                @foreach (var z in eingetroffen)
+                {
+                    <div><span class="vhs-grow"><b>@z.Zeitpunkt.ToString("ddd HH:mm") · @z.Ereignis.Titel</b><br />
+                        <span class="vhs-small @(z.Fehlgeschlagen ? "vhs-crit" : "vhs-muted")">@(z.Ergebnis ?? "in der Vorlage enthalten") · Erwartet: @z.Ereignis.Erwartet</span></span></div>
+                }
+            </div>
+        </section>
+    }
 }
 
 @code {
     private Schulungsbetrieb? betrieb;
     private bool springt;
 
-    protected override void OnInitialized() => betrieb = Dienste.GetService<Schulungsbetrieb>();
+    private sealed record Zeile(Drehbuchereignis Ereignis, DateTimeOffset Zeitpunkt, bool Eingetroffen, string? Ergebnis, bool Fehlgeschlagen);
+
+    private List<Zeile> zeilen = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        betrieb = Dienste.GetService<Schulungsbetrieb>();
+        await DrehbuchLadenAsync();
+    }
+
+    /// <summary>Drehbuch (QA-72) mit dem Stand dieser Instanz: eingetroffen ist, was vor der Spielzeit liegt; das Ergebnis steht im Protokoll.</summary>
+    private async Task DrehbuchLadenAsync()
+    {
+        if (betrieb?.Bezugstag is not { } bezug || Dienste.GetService<IDrehbuchEinspieler>() is not { } spieler)
+        {
+            return;
+        }
+
+        var zone = betrieb.Uhr.LocalTimeZone;
+        var jetzt = betrieb.Uhr.GetUtcNow();
+        await using var bereich = Dienste.CreateAsyncScope();
+        var eintraege = await bereich.ServiceProvider.GetRequiredService<VhsPerfekt.Infrastructure.Datenbank.VhsPerfektDbContext>().Protokoll.AsNoTracking()
+            .Where(p => p.Aktion == VhsPerfekt.Web.Betrieb.Drehbuchspieler.Aktion).OrderBy(p => p.Zeitpunkt).ThenBy(p => p.Id).ToListAsync();
+        zeilen = spieler.Drehbuch.Ereignisse.Select(e =>
+        {
+            var eintrag = eintraege.LastOrDefault(p => p.Beschreibung.StartsWith(e.Id + ":", StringComparison.Ordinal));
+            var kopf = $"{e.Id}: {e.Titel} – ";
+            var ergebnis = eintrag is null ? null : eintrag.Beschreibung.StartsWith(kopf, StringComparison.Ordinal) ? eintrag.Beschreibung[kopf.Length..] : eintrag.Beschreibung;
+            var zeit = Drehbuch.Zeitpunkt(e, bezug, zone);
+            return new Zeile(e, TimeZoneInfo.ConvertTime(zeit, zone), zeit <= jetzt, ergebnis, eintrag is { Erfolgreich: false });
+        }).ToList();
+    }
 
     private void Tun(Action aktion)
     {
@@ -93,6 +158,7 @@ else
         try
         {
             await betrieb!.SpringenAsync(m.Id);
+            await DrehbuchLadenAsync();
         }
         catch (InvalidOperationException ex)
         {

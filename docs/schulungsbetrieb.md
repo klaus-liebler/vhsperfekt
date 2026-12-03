@@ -1,6 +1,6 @@
 # Schulungsbetrieb: Instanzen mit Spielzeit
 
-Stand: 24.11.2026 · QA-68
+Stand: 03.12.2026 · QA-68, QA-72 (Drehbuch)
 
 Für Schulungen der Verwaltung bekommt jede teilnehmende Person (bis 20) eine **eigene VhsPerfekt-Instanz mit eigener Datenbank**. Jede Instanz
 ist eine Kopie einer fertigen **Vorlage** (PostgreSQL `CREATE DATABASE … TEMPLATE`, wenige Sekunden) und hat ihre eigene **Spielzeit**: Die
@@ -45,6 +45,60 @@ Jede spätere Marke entsteht beim Vorlagenbau aus der vorigen: Die Spielzeit lä
 - **Getrennte Anmeldungen:** Der Cookie-Name trägt den Instanznamen, mehrere Instanzen lassen sich im selben Browser öffnen.
 - **Kursleitung vor Teilnehmenden:** `sperren` nimmt den Teilnehmenden die Steuerung; die Seite „Spielzeit“ nennt den Grund.
 
+## Drehbuch: Ereignisse von außen (QA-72)
+
+Ohne Drehbuch ändert sich zwischen zwei Marken nur, was die Automatik selbst tut (Aufgaben, Erinnerungen, Rechnungs- und Mahnvorschläge). Das
+**Drehbuch** `tools/Testdaten/schulungsdrehbuch.json` ergänzt Ereignisse von außen mit festem Spielzeitpunkt, damit an jeder Marke echte Arbeit
+am Tresen liegt:
+
+| Spielzeit | Ereignis | Eingang | erwartete Reaktion |
+| --- | --- | --- | --- |
+| Mo 8:40 | Teilnehmerin ruft wegen Material an | Rückrufbitte (wie Schnellauswahl) | zurückrufen, Aufgabe erledigen |
+| Mo 9:10, 9:25 | zwei Webshop-Anmeldungen, eine per Lastschrift auf einen vollen Kurs | Shop-Dienst hinter der Shop-API | Anmeldung bzw. Warteliste, Dubletten- und Adressprüfung |
+| Mo 11:30 | Abmeldung per Mail | Aufgabe „Eingang“ im Korb Teilnehmerservice | Frist und Gebühr prüfen, stornieren, bestätigen |
+| Mo 15:30 | Kursleitung Pilates meldet sich für den Abend krank | Dozierendenportal (als die Kursleitung) | Fachbereichsleitung: Vertretung oder Absage |
+| Di 7:45 | Brief: Ermäßigungsnachweis nachgereicht | Aufgabe „Eingang“ | Ermäßigung erfassen |
+| Di 10:00 | Webshop-Anmeldung | Shop | Anmeldung mit Rechnung |
+| Mi 10:00 | Kontoauszug (Zahlungseingänge, ggf. Rücklastschrift) | Zahlungsimport (camt.053) | zuordnen, Rücklastschrift klären |
+| Do 11:00 | Rückfrage des BAMF zur Kursbeginnmeldung | Aufgabe „Eingang“ im Korb Integrationskurs-Team | Nachweis nachreichen |
+| Do 16:20 | Teilnehmer möchte umbuchen | Rückrufbitte | Umbuchung anbieten |
+| Fr 9:00 | Bitte um Ratenzahlung | Aufgabe „Eingang“ im Korb Buchhaltung | Ratenzahlung klären |
+| So 19:00 | Webshop-Anmeldung am Wochenende | Shop | am Montag in den Anmeldungen |
+| Mo2 9:00, 10:30 | Mail-Anfrage, Anruf einer Kursleitung (nach der letzten Marke, nur live) | Aufgabe „Eingang“, Rückrufbitte | beantworten |
+
+Regeln:
+
+- **Gleicher Weg wie im Betrieb:** Jedes Ereignis geht durch den echten Eingang (Dienst hinter Shop-API, Dozierendenportal, Zahlungsimport) und
+  erzeugt dieselben Aufgaben, Protokolleinträge und Folgeschritte. Mail, Brief und Telefon haben keinen eigenen Eingang: Sie werden zur Aufgabe
+  „Eingang bearbeiten (Mail, Brief)“ bzw. zur Rückrufbitte im zuständigen Korb (Teilnehmerservice oder die im Drehbuch genannte Rolle), mit
+  Verweis auf die Person. Nur erfundene Daten; Namen erfundener Personen sind bewusst verfremdet.
+- **Vorlagenbau:** Beim stundenweisen Vorlaufen hält die Uhr zusätzlich an jedem Ereignis an; das Ereignis trifft zu seiner Spielzeit ein, vor den
+  zeitgesteuerten Läufen desselben Zeitpunkts. Jede Marke enthält damit alle Ereignisse bis zu ihrem Zeitpunkt.
+- **Live:** Läuft die Spielzeit (oder wird sie vorgestellt), spielt die Instanz fällige Ereignisse selbst ein – jedes höchstens einmal
+  (Zeitraum „nach dem letzten Takt bis jetzt“), nach einem Sprung ab dem neuen Zeitpunkt.
+- **Nachvollziehbar:** Jedes eingespielte Ereignis steht mit Ergebnis im Protokoll (`Schulung.Drehbuch`); ein gescheitertes Ereignis (z. B. Kurs
+  fehlt) steht dort als nicht erfolgreich und hält die übrigen nicht auf.
+- **Für die Kursleitung lesbar:** Die Seite **Spielzeit** zeigt die nächsten fünf Ereignisse und alle eingetroffenen mit Ergebnis und erwarteter Reaktion.
+- **Geprüft:** `DrehbuchTests` (Web) spielt das Drehbuch auf den Demodaten durch und prüft je Marke die erwarteten Aufgaben, Buchungen und den Kontoauszug;
+  ein zweiter Test prüft, dass zwischen je zwei Marken etwas von außen passiert.
+
+### Drehbuch-Datei
+
+```json
+{ "id": "mo-1530-krank", "zeit": "mo 15:30", "art": "ausfall-kursleitung",
+  "titel": "Kursleitung Pilates meldet sich für heute Abend krank",
+  "erwartet": "Aufgabe der Fachbereichsleitung: Vertretung finden oder Termin absagen …",
+  "daten": { "kurs": "26H-704", "grund": "Krankheit (Erkältung)" } }
+```
+
+- `zeit`: Wochentag und Uhrzeit relativ zum Bezugstag (`mo` … `so`, `mo2` … `so2` für die zweite Woche).
+- Kurse mit der Demo-Kursnummer (`26H-…`); sie wird wie die Demodaten auf das aktuelle Semester verschoben.
+- Arten und Angaben: `shop-buchung` (kurs, vorname, nachname, email, strasse, plz, ort, zahlart `rechnung`/`lastschrift`, iban),
+  `ausfall-kursleitung` (kurs, grund, nachricht – nächster Termin des Kurses, Kursleitung braucht ein Portalkonto), `eingang` (kanal, betreff,
+  text, rolle; Absender: `kurs` + `teilnehmer` = n-te angemeldete Person oder `absender`), `telefon` (wie eingang, anliegen, telefon),
+  `kontoauszug` (keine Angaben). In Betreff und Text stehen `{Name}`, `{Kurs}`, `{Kursnummer}`.
+- Andere Datei: Einstellung `Schulung:Drehbuch` (Pfad). Fehlt die Datei, läuft der Schulungsbetrieb ohne Ereignisse von außen.
+
 ## Bedienung
 
 - **Spielzeitleiste** oben auf jeder Seite: Instanz, Spielzeit, Tempo, Link zur Seite **Spielzeit** (`/spielzeit`): Anhalten/Weiter,
@@ -73,4 +127,5 @@ Instanz mit `-Rechner <Name oder IP>` (Ports 5301 ff. in der Firewall freigeben)
 `Spielzeit` (Application/Betrieb) ist ein `TimeProvider`; im Schulungsbetrieb ersetzt er die Systemuhr in der Dependency Injection.
 `Zeitplan` (Infrastructure/Hintergrund) ist die gemeinsame Liste der zeitgesteuerten Läufe – im Echtbetrieb als Quartz-Cron, im
 Schulungsbetrieb führt sie der `Spielzeitplaner` nach Spielzeit aus. `Schulungsbetrieb` (Infrastructure/Betrieb) baut Vorlagen, bereitet
-Instanzen vor und springt; `Schulungsdatenbanken` kopiert und löscht Datenbanken mit Kennzeichnung.
+Instanzen vor und springt; `Schulungsdatenbanken` kopiert und löscht Datenbanken mit Kennzeichnung. Das Drehbuch (`Drehbuch`, Application/Betrieb)
+spielt der `Drehbuchspieler` (Web/Betrieb, Schnittstelle `IDrehbuchEinspieler`) ein; der `Spielzeitplaner` ruft ihn vor den fälligen Läufen auf.

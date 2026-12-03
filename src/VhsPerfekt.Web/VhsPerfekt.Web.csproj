@@ -28,6 +28,9 @@
     <!-- Startdaten der Pilot-VHS: wird beim ersten Start in eine leere Datenbank geladen. -->
     <Content Include="..\..\tools\Testdaten\testbenutzer-vhs-auental.json" Link="Startdaten\testbenutzer-vhs-auental.json"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Drehbuch des Schulungsbetriebs (QA-72): Ereignisse von außen zu festen Spielzeiten. -->
+    <Content Include="..\..\tools\Testdaten\schulungsdrehbuch.json" Link="Startdaten\schulungsdrehbuch.json"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\tools\Testdaten\logo-vhs-auental.png" Link="Startdaten\logo-vhs-auental.png"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

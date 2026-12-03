@@ -73,10 +73,18 @@ public sealed class Spielzeitplaner(IServiceProvider dienste, Spielzeit uhr, ILo
         }
     }
 
-    /// <summary>Alle in (von, bis] fälligen Läufe einmal ausführen (auch für den Vorlagenbau).</summary>
+    /// <summary>
+    /// Alle in (von, bis] fälligen Ereignisse des Drehbuchs (QA-72) einspielen und danach alle fälligen Läufe einmal ausführen
+    /// (auch für den Vorlagenbau).
+    /// </summary>
     public static async Task<int> NachholenAsync(IServiceProvider dienste, DateTimeOffset von, DateTimeOffset bis, TimeZoneInfo zone, ILogger log,
         CancellationToken abbruch)
     {
+        if (dienste.GetService<IDrehbuchEinspieler>() is { } drehbuch)
+        {
+            await drehbuch.EinspielenAsync(von, bis, abbruch);
+        }
+
         var faellig = Zeitplan.Faellig(von, bis, zone);
         foreach (var e in faellig)
         {

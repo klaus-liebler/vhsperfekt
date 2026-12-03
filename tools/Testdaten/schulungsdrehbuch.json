@@ -1,0 +1,101 @@
+// Drehbuch der Schulungswoche (QA-72, docs/schulungsbetrieb.md): Ereignisse von außen zu festen Spielzeiten.
+// Zeit: Wochentag und Uhrzeit relativ zum Bezugstag (mo … so; mo2 … so2 = zweite Woche). Kurse mit Demo-Kursnummer (26H-…),
+// Personen als n-te angemeldete Person eines Kurses oder erfunden (Namen bewusst verfremdet). Nur erfundene Daten.
+{
+  "ereignisse": [
+    {
+      "id": "mo-0840-telefon", "zeit": "mo 08:40", "art": "telefon",
+      "titel": "Teilnehmerin ruft wegen Material für den Aquarellkurs an",
+      "erwartet": "Rückrufbitte im Korb Teilnehmerservice: zurückrufen, Materialliste nennen, Aufgabe erledigen.",
+      "daten": { "kurs": "26H-201", "teilnehmer": "1", "telefon": "00110 47110", "anliegen": "Fragt, welches Material für {Kurs} mitzubringen ist." }
+    },
+    {
+      "id": "mo-0910-shop", "zeit": "mo 09:10", "art": "shop-buchung",
+      "titel": "Webshop: Anmeldung zu Spanisch A1",
+      "erwartet": "Neue Person mit Anmeldung und Rechnung; Dubletten- und Adressprüfung, Bestätigung im Postausgang.",
+      "daten": { "kurs": "26H-502", "vorname": "Jonte", "nachname": "Eichelkamp-Wiesner", "email": "jonte.eichelkamp@example.org",
+                 "strasse": "Auenweg 12", "plz": "00110", "ort": "Wiesenau" }
+    },
+    {
+      "id": "mo-0925-shop", "zeit": "mo 09:25", "art": "shop-buchung",
+      "titel": "Webshop: Anmeldung zu Yoga am Abend per Lastschrift",
+      "erwartet": "Anmeldung (oder Warteliste, wenn voll) mit SEPA-Mandat; Lastschrift im nächsten Einzugsvorschlag.",
+      "daten": { "kurs": "26H-801", "vorname": "Henrike", "nachname": "Sommerlatt", "email": "h.sommerlatt@example.org",
+                 "strasse": "Mühlbachstraße 3", "plz": "00120", "ort": "Brückenhain", "zahlart": "lastschrift", "iban": "DE02120300000000202051" }
+    },
+    {
+      "id": "mo-1130-mail-abmeldung", "zeit": "mo 11:30", "art": "eingang",
+      "titel": "Abmeldung per Mail aus „Erziehungskompetenz stärken“",
+      "erwartet": "Aufgabe im Korb Teilnehmerservice: Stornofrist und Gebühr prüfen, Belegung stornieren, Bestätigung senden, Aufgabe erledigen.",
+      "daten": { "kanal": "Mail", "kurs": "26H-303", "teilnehmer": "2", "betreff": "Abmeldung von {Kurs}",
+                 "text": "Guten Tag, leider muss ich mich aus beruflichen Gründen von {Kurs} abmelden. Bitte bestätigen Sie mir die Abmeldung kurz. Viele Grüße, {Name}" }
+    },
+    {
+      "id": "mo-1530-krank", "zeit": "mo 15:30", "art": "ausfall-kursleitung",
+      "titel": "Kursleitung Pilates meldet sich für heute Abend krank",
+      "erwartet": "Aufgabe der Fachbereichsleitung: Vertretung finden oder Termin absagen und die Teilnehmenden informieren.",
+      "daten": { "kurs": "26H-704", "grund": "Krankheit (Erkältung)" }
+    },
+    {
+      "id": "di-0745-brief-nachweis", "zeit": "di 07:45", "art": "eingang",
+      "titel": "Brief: Ermäßigungsnachweis nachgereicht",
+      "erwartet": "Aufgabe im Korb Teilnehmerservice: Ermäßigung an der Person erfassen, Rechnung ggf. korrigieren, Aufgabe erledigen.",
+      "daten": { "kanal": "Brief", "kurs": "26H-505", "teilnehmer": "1", "betreff": "Nachweis zur Ermäßigung für {Kursnummer}",
+                 "text": "Anbei die Kopie meines Bescheids (Bürgergeld) für die ermäßigte Kursgebühr. {Name}" }
+    },
+    {
+      "id": "di-1000-shop", "zeit": "di 10:00", "art": "shop-buchung",
+      "titel": "Webshop: Anmeldung zu „Nachhaltig einkaufen und kochen“",
+      "erwartet": "Anmeldung mit Rechnung; Bestätigung im Postausgang.",
+      "daten": { "kurs": "26H-104", "vorname": "Ole", "nachname": "Brakenhoff-Quist", "email": "ole.bq@example.org",
+                 "strasse": "Lehmkuhle 8", "plz": "00130", "ort": "Lehmbeck" }
+    },
+    {
+      "id": "mi-1000-konto", "zeit": "mi 10:00", "art": "kontoauszug",
+      "titel": "Kontoauszug der Bank mit Zahlungseingängen und einer Rücklastschrift",
+      "erwartet": "Buchhaltung: sichere Zuordnungen bestätigen, unklare Umsätze klären, Rücklastschrift bearbeiten.",
+      "daten": {}
+    },
+    {
+      "id": "do-1100-bamf", "zeit": "do 11:00", "art": "eingang",
+      "titel": "BAMF fragt zur Kursbeginnmeldung des Integrationskurses nach",
+      "erwartet": "Aufgabe im Korb Integrationskurs-Team: Berechtigung prüfen, fehlenden Nachweis nachreichen.",
+      "daten": { "kanal": "Mail", "kurs": "26H-401", "absender": "BAMF, Regionalstelle (Mock)", "rolle": "IntegrationskursTeam",
+                 "betreff": "Rückfrage zur Kursbeginnmeldung {Kursnummer}",
+                 "text": "Für eine gemeldete Person liegt uns keine gültige Teilnahmeberechtigung vor. Bitte reichen Sie den Nachweis innerhalb von zwei Wochen nach." }
+    },
+    {
+      "id": "do-1620-telefon", "zeit": "do 16:20", "art": "telefon",
+      "titel": "Teilnehmer möchte von Yoga in einen Vormittagskurs wechseln",
+      "erwartet": "Rückrufbitte: Umbuchung anbieten (Umbuchungsvorschläge an der Belegung).",
+      "daten": { "kurs": "26H-801", "teilnehmer": "3", "anliegen": "Möchte aus {Kurs} in einen Kurs am Vormittag wechseln." }
+    },
+    {
+      "id": "fr-0900-mail-rate", "zeit": "fr 09:00", "art": "eingang",
+      "titel": "Antwort auf eine Rechnung: Bitte um Ratenzahlung",
+      "erwartet": "Aufgabe im Korb Buchhaltung: Ratenzahlung vereinbaren oder ablehnen, Antwort senden.",
+      "daten": { "kanal": "Mail", "kurs": "26H-604", "teilnehmer": "2", "rolle": "Buchhaltung", "betreff": "Ihre Rechnung für {Kursnummer}",
+                 "text": "Vielen Dank für die Rechnung. Könnte ich den Betrag in drei Raten zahlen? Viele Grüße, {Name}" }
+    },
+    {
+      "id": "so-1900-shop", "zeit": "so 19:00", "art": "shop-buchung",
+      "titel": "Webshop am Wochenende: Anmeldung zu „Erste Hilfe am Kind“",
+      "erwartet": "Am Montag in den Anmeldungen: Anmeldung mit Rechnung.",
+      "daten": { "kurs": "26H-304", "vorname": "Fenja", "nachname": "Treckmann", "email": "fenja.treckmann@example.org",
+                 "strasse": "Am Deich 21", "plz": "00110", "ort": "Wiesenau" }
+    },
+    {
+      "id": "mo2-0900-mail", "zeit": "mo2 09:00", "art": "eingang",
+      "titel": "Mail: Frage nach einer Probestunde",
+      "erwartet": "Aufgabe im Korb Teilnehmerservice: antworten, ggf. Schnupperteilnahme eintragen.",
+      "daten": { "kanal": "Mail", "absender": "Bodo Quernheim (Interessent)", "betreff": "Probestunde Zumba?",
+                 "text": "Hallo, kann ich bei Zumba erst einmal eine Probestunde mitmachen, bevor ich mich anmelde?" }
+    },
+    {
+      "id": "mo2-1030-telefon", "zeit": "mo2 10:30", "art": "telefon",
+      "titel": "Kursleitung des Töpferkurses bittet um Rückruf wegen des Brennofens",
+      "erwartet": "Rückrufbitte: mit der Hausverwaltung klären, Kursleitung informieren.",
+      "daten": { "kurs": "26H-203", "absender": "Kursleitung Töpfern am Abend", "anliegen": "Der Brennofen in B 1.03 heizt nicht mehr richtig." }
+    }
+  ]
+}

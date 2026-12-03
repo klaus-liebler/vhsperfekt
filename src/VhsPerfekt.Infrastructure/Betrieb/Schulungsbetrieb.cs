@@ -260,6 +260,7 @@ public sealed class Schulungsbetrieb(Schulungsoptionen optionen, Spielzeit uhr, 
         }
 
         await datenbanken.LoeschenAsync(bau, abbruch);
+        Bezugstag = bezug;
         var erste = Schulungswoche.Marken[0];
         uhr.Stellen(Zeitpunkt(erste, bezug));
         await DatenbankInitialisierung.InitialisierenAsync(dienste, abbruch);
@@ -270,10 +271,17 @@ public sealed class Schulungsbetrieb(Schulungsoptionen optionen, Spielzeit uhr, 
             var ziel = Zeitpunkt(marke, bezug);
             if (ziel > vorher)
             {
-                // in Stunden-Schritten, damit stündliche Läufe je Stunde einmal laufen
+                // in Stunden-Schritten, damit stündliche Läufe je Stunde einmal laufen; an jedem Ereignis des Drehbuchs (QA-72) wird zusätzlich
+                // angehalten, damit es zu seiner Spielzeit eintrifft (Ereignis vor den Läufen desselben Zeitpunkts)
+                var drehbuch = dienste.GetService<IDrehbuchEinspieler>();
                 for (var t = vorher; t < ziel;)
                 {
                     var naechster = t.AddHours(1) < ziel ? t.AddHours(1) : ziel;
+                    if (drehbuch?.Zeitpunkte(t, naechster).FirstOrDefault(z => z < naechster) is { } ereignis && ereignis != default)
+                    {
+                        naechster = ereignis;
+                    }
+
                     uhr.Stellen(naechster);
                     await Spielzeitplaner.NachholenAsync(dienste, t, naechster, uhr.LocalTimeZone, log, abbruch);
                     t = naechster;

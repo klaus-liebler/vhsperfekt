@@ -191,6 +191,37 @@ public sealed class AufgabenDienst(
         return aufgabe;
     }
 
+    /// <summary>
+    /// Eingang per Mail oder Brief als Aufgabe (QA-72): in den Korb der eingestellten Zuständigkeit oder, wenn angegeben, einer anderen Rolle
+    /// (z. B. Rückmeldung des BAMF an das Integrationskurs-Team), fällig heute, mit Verweis auf die Person. Im Protokoll steht nur ein Pseudonym.
+    /// </summary>
+    public async Task<Aufgabe> EingangAnlegenAsync(string kanal, string absender, string betreff, string text, Guid? personId = null, Rolle? zustaendig = null,
+        CancellationToken abbruch = default)
+    {
+        var wer = await benutzer.ErmittelnAsync(abbruch);
+        if (!wer.IstAutomatik && (wer.Rolle is not { } r || !RueckrufRollen.Contains(r)))
+        {
+            throw new InvalidOperationException(Oberflaeche.Freigabe.NurFuer(wer.Rolle, RueckrufRollen).Begruendung);
+        }
+
+        if (string.IsNullOrWhiteSpace(absender) || string.IsNullOrWhiteSpace(betreff))
+        {
+            throw new ArgumentException("Bitte Absender und Betreff angeben.", nameof(betreff));
+        }
+
+        var typ = await TypAsync(Aufgabentypen.Eingang, abbruch);
+        var jetzt = uhr.GetLocalNow();
+        var beschreibung = $"{(string.IsNullOrWhiteSpace(text) ? "" : text.Trim() + System.Environment.NewLine)}Eingang ({kanal.Trim()}) von {absender.Trim()} am {jetzt:dd.MM.yyyy HH:mm}.";
+        var aufgabe = new Aufgabe(typ.Schluessel, $"{Aufgabentypen.Eingang}:{Domain.Gemeinsam.Ids.Neu():N}", $"{kanal.Trim()}: {betreff.Trim()}", beschreibung, Heute,
+            zustaendig is { } z ? new Zustaendigkeit(z.ToString()) : typ.Fuer(null), personId is { } p ? $"personen/{p}" : null, jetzt);
+        speicher.Hinzufuegen(aufgabe);
+        await protokoll.ProtokollierenAsync("Aufgabe.Eingang",
+            $"Eingang ({kanal.Trim()}) aufgenommen ({Korb(aufgabe)}){(personId is { } id ? $" von {Domain.Datenschutz.Pseudonym.Person(id)}" : "")}", Objekt, aufgabe.Id,
+            abbruch: abbruch);
+        await speicher.SpeichernAsync(abbruch);
+        return aufgabe;
+    }
+
     /// <summary>Überfällige Aufgaben nach der eingestellten Zeit an die Leitung eskalieren.</summary>
     public async Task<int> EskalierenAsync(CancellationToken abbruch = default)
     {

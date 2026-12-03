@@ -68,6 +68,7 @@ public static class Aufgabentypen
     public const string PortalFachbereich = "portal-fachbereich";
     public const string PortalDatenschutz = "portal-datenschutz";
     public const string Rueckruf = "rueckruf";
+    public const string Eingang = "eingang";
     public const string SchluesselRueckgabe = "schluessel-rueckgabe";
 
     public static IReadOnlyList<Aufgabentyp> Vorschlaege() =>
@@ -117,6 +118,9 @@ public static class Aufgabentypen
             nameof(Rolle.Teilnehmerservice), jeFachbereich: false, eskalationNachTagen: 14),
         new(Rueckruf, "Rückrufbitte", "Anruf am Tresen oder Telefon, der nicht sofort erledigt werden konnte (Schnellauswahl): zurückrufen und das Anliegen klären.",
             nameof(Rolle.Teilnehmerservice), jeFachbereich: false, eskalationNachTagen: 1),
+        new(Eingang, "Eingang bearbeiten (Mail, Brief)",
+            "Mail oder Brief einer Person (z. B. Abmeldung, Rückfrage, nachgereichter Nachweis) oder Rückmeldung einer Stelle: lesen, bearbeiten und mit Vermerk erledigen.",
+            nameof(Rolle.Teilnehmerservice), jeFachbereich: false, eskalationNachTagen: 2),
         new(Ruecklastschrift, "Rücklastschrift klären", "Nach einer Rücklastschrift ist die Rechnung wieder offen: Kontakt aufnehmen, neues Mandat oder Überweisung.",
             nameof(Rolle.Buchhaltung), jeFachbereich: false, eskalationNachTagen: 7),
     ];

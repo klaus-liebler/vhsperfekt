@@ -94,6 +94,12 @@ if (schulung.Aktiv)
     builder.Services.Replace(ServiceDescriptor.Singleton<TimeProvider>(spielzeit));
     builder.Services.AddSingleton(schulung);
     builder.Services.AddSingleton<VhsPerfekt.Infrastructure.Betrieb.Schulungsbetrieb>();
+    // Drehbuch (QA-72): Ereignisse von außen (Webshop, Krankmeldung, Mail, Brief, Telefon, Kontoauszug) zu festen Spielzeiten.
+    var drehbuchDatei = builder.Configuration["Schulung:Drehbuch"] ?? Path.Combine(AppContext.BaseDirectory, "Startdaten", "schulungsdrehbuch.json");
+    builder.Services.AddSingleton(d => VhsPerfekt.Web.Betrieb.Drehbuchspieler.Laden(drehbuchDatei,
+        d.GetRequiredService<ILoggerFactory>().CreateLogger<VhsPerfekt.Web.Betrieb.Drehbuchspieler>()));
+    builder.Services.AddSingleton<VhsPerfekt.Web.Betrieb.Drehbuchspieler>();
+    builder.Services.AddSingleton<VhsPerfekt.Application.Betrieb.IDrehbuchEinspieler>(d => d.GetRequiredService<VhsPerfekt.Web.Betrieb.Drehbuchspieler>());
 }
 
 VhsPerfekt.Web.Sicherheit.Sicherheitsheader.AddRateLimits(builder.Services, builder.Configuration);

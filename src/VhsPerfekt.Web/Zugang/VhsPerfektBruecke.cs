@@ -3,6 +3,7 @@ using VhsPerfekt.Adapters.Mocks;
 using VhsPerfekt.Application.Protokoll;
 using VhsPerfekt.Application.Sicherheit;
 using VhsPerfekt.Infrastructure.Datenbank;
+using Webkern.Sicherheit;
 
 namespace VhsPerfekt.Web.Zugang;
 

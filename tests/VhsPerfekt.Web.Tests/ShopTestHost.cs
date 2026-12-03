@@ -18,6 +18,7 @@ using VhsPerfekt.Infrastructure;
 using VhsPerfekt.Infrastructure.Datenbank;
 using VhsPerfekt.Web.Shop;
 using VhsPerfekt.Web.Sicherheit;
+using Webkern.Sicherheit;
 using VhsPerfekt.Tests.Gemeinsam;
 
 namespace VhsPerfekt.Web.Tests;
@@ -89,7 +90,7 @@ internal sealed class ShopTestHost : IAsyncDisposable
         uhr.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"));
         s.Replace(ServiceDescriptor.Singleton<TimeProvider>(uhr));
         s.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(ordner, "schluessel")));
-        Sicherheitsheader.AddRateLimits(s, builder.Configuration);
+        s.AddWebschutz(builder.Configuration);
         s.AddShopApi(builder.Configuration, builder.Environment);
 
         var app = builder.Build();

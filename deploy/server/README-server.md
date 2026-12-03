@@ -2,7 +2,7 @@
 
 Schritt-für-Schritt-Anleitung für die **Erstinstallation** auf einem Linux-Server und für **Updates**. Hintergründe (was wo liegt,
 Konfiguration, Datenbank, Betrieb) stehen im Handbuch [`docs/bereitstellung.md`](../../docs/bereitstellung.md), das Werkzeug selbst
-in [`README.md`](README.md).
+in [`extern/webkern/deploy/server/README.md`](../../extern/webkern/deploy/server/README.md) (Deploy-Kit aus webkern).
 
 Es gibt zwei Orte:
 

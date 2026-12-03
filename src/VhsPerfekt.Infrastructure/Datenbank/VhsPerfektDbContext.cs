@@ -14,7 +14,7 @@ using VhsPerfekt.Infrastructure.Personen;
 namespace VhsPerfekt.Infrastructure.Datenbank;
 
 public sealed class VhsPerfektDbContext(DbContextOptions<VhsPerfektDbContext> optionen, TimeProvider? uhr = null)
-    : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserContext<Zugang.Anmeldekonto, Guid,
+    : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserContext<Webkern.Sicherheit.Anmeldekonto, Guid,
         Microsoft.AspNetCore.Identity.IdentityUserClaim<Guid>, Microsoft.AspNetCore.Identity.IdentityUserLogin<Guid>,
         Microsoft.AspNetCore.Identity.IdentityUserToken<Guid>, Microsoft.AspNetCore.Identity.IdentityUserPasskey<Guid>>(optionen)
 {
@@ -77,7 +77,7 @@ public sealed class VhsPerfektDbContext(DbContextOptions<VhsPerfektDbContext> op
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);   // ASP.NET Core Identity (Anmeldekonten, Verknüpfungen, Passkeys …)
-        Zugang.AnmeldeModell.Konfigurieren(modelBuilder);
+        Webkern.Sicherheit.AnmeldeModell.Konfigurieren(modelBuilder);
         modelBuilder.Entity<Aenderungsvorgang>(b =>
         {
             b.ToTable("Aenderungsvorgaenge");

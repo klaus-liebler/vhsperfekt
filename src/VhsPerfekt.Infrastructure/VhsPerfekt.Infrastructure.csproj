@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VhsPerfekt.Application\VhsPerfekt.Application.csproj" />
+    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sicherheit.Daten\Webkern.Sicherheit.Daten.csproj" />
   </ItemGroup>
 
   <ItemGroup>

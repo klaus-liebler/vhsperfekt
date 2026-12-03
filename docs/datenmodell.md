@@ -2722,7 +2722,7 @@ Indizes: `IX_AnmeldeVerknuepfungen_UserId` (UserId)
 
 Zugangsdaten je Benutzerkonto (ASP.NET Core Identity, gleiche Id): Passwort-Hash, TOTP-Schalter, Sperre, Sicherheitsstempel. (Bereich: System)
 
-Klasse: `VhsPerfekt.Infrastructure.Zugang.Anmeldekonto`
+Klasse: `Webkern.Sicherheit.Anmeldekonto`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung / Hinweis |
 |---|---|---|---|---|

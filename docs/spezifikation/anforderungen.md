@@ -522,7 +522,7 @@ nur die Lücken von VhsPerfekt; der Stand je WK-Nummer steht in [sicherheit-und-
 | NFA-35 | EF-Migrationen vor dem ersten Produktivbetrieb (WK-502; konkretisiert NFA-12 und NFA-27). | Muss |
 | NFA-36 | Betriebsanbindung: Abhängigkeitsprüfung in der CI, Logs wahlweise als JSON, OpenTelemetry (OTLP), `/metrics` nur aus Monitoring-Netzen, `/gesund/live`, `/gesund/bereit`, `/gesund/version` (WK-505 bis WK-509). | Muss |
 | NFA-37 | Prüfbarkeit: getrenntes, hash-verkettetes Sicherheitsprotokoll mit SIEM-Weiterleitung, Rolle „Revision“, Sicherheitsbericht, Rollen-Rechte-Matrix aus dem Code, `security.txt`, Meldung von Lockerungen beim Start, TOM und ASVS-Checkliste (WK-510, WK-601 bis WK-605, WK-607, WK-608). | Muss |
-| NFA-38 | Deploy-Kit auf den gemeinsamen Stand bringen (`kit-abgleich.ps1` ohne Abweichung) (WK-501). | Soll |
+| NFA-38 | Deploy-Kit auf den gemeinsamen Stand bringen (WK-501). Umgesetzt 03.12.2026: Kit nur noch in webkern (`extern/webkern`). | Soll |
 
 ## Entscheidungen
 

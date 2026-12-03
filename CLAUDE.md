@@ -26,7 +26,7 @@ src/VhsPerfekt.Domain          Fachmodell (bitemporal: BitemporaleVersion, Zeitl
 src/VhsPerfekt.Application     Dienste/Anwendungsfälle, Ports (I…Speicher), Rechteprüfung, Protokoll
 src/VhsPerfekt.Infrastructure  EF Core (VhsPerfektDbContext, Schema per EnsureCreated – derzeit keine Migrationen), Quartz-Jobs, PDF, Startdaten
 src/VhsPerfekt.Adapters.Mocks  Sitzungs-Claims (MockAnmeldung), Mail/Schnittstellen, Übersetzer, Virenprüfung, Geokodierer, BAMF (Mocks)
-src/VhsPerfekt.Web             Anmeldung (Zugang/: ASP.NET Core Identity), Blazor-Seiten (Components/Pages, Bausteine, Layout), Shop-API, Portale, Demodaten (Entwicklung/)
+src/VhsPerfekt.Web             Anmeldung (Baustein `Webkern.Sicherheit` aus extern/webkern, hier nur Zugang/VhsPerfektBruecke.cs und AnmeldeKopf), Blazor-Seiten (Components/Pages, Bausteine, Layout), Shop-API, Portale, Demodaten (Entwicklung/)
 tests/…                     Domain, Application, Infrastructure (Wegwerf-Datenbank je Test aus Vorlage, Schema wie im Betrieb), Web (ShopTestHost), Shop.Komponente (Headless-Edge)
 tools/Testdaten             Startdaten vhs Auental (testbenutzer-vhs-auental.json, logo), Beispiel-CSV für Importe
 deploy/server               Bereitstellungs-Kit (Runbook, Schritt-Skripte, deploy.ps1)
@@ -121,6 +121,6 @@ Virenscanner und Übersetzer (heute Mocks), interne Lehrfreigaben/Eignungsprüfu
 
 ## Bereitstellung
 
-Deploy-Kit in `deploy/server` (allgemein, in mehreren Repositories byte-gleich; Kit-Dateien nur über `deploy/server/kit-abgleich.ps1`
-ändern, Simulation `deploy/test/simulation.sh`). VhsPerfekt-eigen: `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`,
+Deploy-Kit aus webkern (`extern/webkern/deploy/server`, Simulation `extern/webkern/deploy/test/simulation.sh`); Kit nur in webkern
+ändern, danach Submodul-Stand hier nachziehen. `deploy/server/deploy.ps1` ruft nur das Kit auf. VhsPerfekt-eigen: `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`,
 `nginx/locations.conf`; Werte des eigenen Servers in `konfiguration.lokal.env` (nicht im Repository). Anleitung: `deploy/server/README-server.md`.

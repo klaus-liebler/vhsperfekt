@@ -1,4 +1,4 @@
-using VhsPerfekt.Infrastructure.Zugang;
+using Webkern.Sicherheit;
 using Microsoft.EntityFrameworkCore;
 using VhsPerfekt.Application.Personen;
 using VhsPerfekt.Application.Programm;

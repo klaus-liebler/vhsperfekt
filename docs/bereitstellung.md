@@ -4,8 +4,8 @@ Dieses Dokument erklärt, **wie VhsPerfekt auf einen Linux-Server kommt, wie es 
 Es richtet sich an alle, die das System betreiben. Die einzelnen Befehle stehen in der Schritt-für-Schritt-Anleitung
 [`deploy/server/README-server.md`](../deploy/server/README-server.md); hier steht das Gesamtbild mit den Gründen.
 
-> **Deploy-Kit:** VhsPerfekt rollt mit einem allgemeinen Kit aus (`deploy/server`, Beschreibung und Vertrag:
-> [`deploy/server/README.md`](../deploy/server/README.md)). Anwendungseigen sind nur `konfiguration.env`, `umgebung.kit`,
+> **Deploy-Kit:** VhsPerfekt rollt mit dem allgemeinen Kit aus webkern aus (Submodul `extern/webkern`, Beschreibung und Vertrag:
+> [`extern/webkern/deploy/server/README.md`](../extern/webkern/deploy/server/README.md)). Anwendungseigen sind nur `konfiguration.env`, `umgebung.kit`,
 > `umgebung.beispiel` und `nginx/locations.conf`; die Werte des eigenen Servers stehen in `konfiguration.lokal.env` (nicht im
 > Repository). Betriebsarten `framework` (Standard, gemeinsame ASP.NET-Core-Runtime auf dem Server), `self-contained` und `docker`.
 > Anmeldung: ASP.NET Core Identity (Passwort + zweiter Faktor, Passkeys, SAML/OIDC) – siehe „Zugang“ in Abschnitt 8.
@@ -181,7 +181,7 @@ Erstinstallation und Update sind derselbe Aufruf, auf dem Entwicklungsrechner im
 
 ### Was dabei passiert
 
-Ablauf, Prüfungen und Rückweg beschreibt das Kit ausführlich ([`deploy/server/README.md`](../deploy/server/README.md)). Kurz:
+Ablauf, Prüfungen und Rückweg beschreibt das Kit ausführlich ([`extern/webkern/deploy/server/README.md`](../extern/webkern/deploy/server/README.md)). Kurz:
 
 1. **Entwicklungsrechner:** (mit `-Tests` die Tests), `dotnet publish` für linux-x64 (framework-abhängig; `-Modus self-contained` bzw.
    `-Modus docker`), Paket mit Prüfsumme; Kit und Paket werden **einmal** hochgeladen.

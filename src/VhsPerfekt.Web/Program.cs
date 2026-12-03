@@ -13,6 +13,7 @@ using Radzen;
 using Serilog;
 using VhsPerfekt.Adapters.Mocks;
 using VhsPerfekt.Web.Zugang;
+using Webkern.Sicherheit;
 using VhsPerfekt.Application;
 using VhsPerfekt.Application.Sicherheit;
 using VhsPerfekt.Infrastructure;
@@ -53,6 +54,7 @@ builder.Services.AddRadzenComponents();
 // Schulungsbetrieb, in einer Lerninstanz und in der Entwicklung. Portale melden per Einmal-Link aus der Mail an (nur Portalrolle).
 var oeffentlicheAdresse = new Uri(builder.Configuration["OeffentlicheAdresse"] ?? "http://localhost:5189/");
 var schluesselOrdner = Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Speicher:Schluessel"] ?? "data/schluessel");
+builder.Services.AddAnmeldeOberflaeche<VhsPerfekt.Web.Components.Layout.LeeresLayout, VhsPerfekt.Web.Components.Zugang.AnmeldeKopf>();
 builder.Services.AddAnmeldung<VhsPerfektDbContext, VhsPerfektBruecke>(builder.Configuration, schluesselOrdner,
     schulung.Aktiv ? $"vhsperfekt.{schulung.Instanz}" : "vhsperfekt", oeffentlicheAdresse.ToString(), VhsPerfektBruecke.AktiveRolleUebernehmen, o =>
     {
@@ -102,7 +104,37 @@ if (schulung.Aktiv)
     builder.Services.AddSingleton<VhsPerfekt.Application.Betrieb.IDrehbuchEinspieler>(d => d.GetRequiredService<VhsPerfekt.Web.Betrieb.Drehbuchspieler>());
 }
 
-VhsPerfekt.Web.Sicherheit.Sicherheitsheader.AddRateLimits(builder.Services, builder.Configuration);
+// Webschutz aus webkern: Sicherheitsheader und Rate-Limits je IP für die öffentlichen Pfade
+builder.Services.AddWebschutz(builder.Configuration, o =>
+{
+    foreach (var p in new[] { "/checkin", "/brief", "/uebersetzen", "/k", "/u", "/portal/dozierende/anmelden", "/portal/dozierende/link",
+                 "/portal/dozierende/kalender", "/portal/teilnehmende/anmelden", "/portal/teilnehmende/link", "/portal/teilnehmende/kalender",
+                 "/portal/teilnehmende/email" })
+    {
+        o.OeffentlichePfade.Add(p);
+    }
+
+    // Personen- und Finanzdaten nicht im Browser- oder Proxy-Cache ablegen
+    foreach (var p in new[] { "/dokumente", "/finanzen", "/personen", "/auswertungen" })
+    {
+        o.OhneCache.Add(p);
+    }
+
+    o.Csp["media-src"] = "'self' blob: mediastream:";   // QR-Scanner (Kamera)
+    o.Csp["worker-src"] = "'self' blob:";
+    o.Csp.Remove("manifest-src");
+    o.PermissionsPolicy = "camera=(self), microphone=(), geolocation=(), payment=(), usb=()";
+    o.Ergaenzen = (kontext, h) =>
+    {
+        if (kontext.Request.Path.Equals("/shop/shop.js", StringComparison.OrdinalIgnoreCase))
+        {
+            // Die Web-Komponente wird als ES-Modul von fremden Websites (z. B. TYPO3) geladen; Module brauchen CORS.
+            // Unbedenklich: öffentliche, statische Datei ohne Zugangsdaten.
+            h["Access-Control-Allow-Origin"] = "*";
+            h["Cross-Origin-Resource-Policy"] = "cross-origin";
+        }
+    };
+});
 // Öffentliche Buchungs-API (Webshop, TYPO3): CORS, Proof-of-Work, Rate-Limits, Test-Identitätsdienst.
 builder.Services.AddShopApi(builder.Configuration, builder.Environment);
 builder.Services.AddSingleton(new VhsPerfekt.Application.Integration.IntegrationOptionen(builder.Configuration.GetValue("Integration:LichtbildFristTage", 14)));
@@ -226,7 +258,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-VhsPerfekt.Web.Sicherheit.Sicherheitsheader.UseSicherheitsheader(app);
+app.UseSicherheitsheader();
 app.UseCors();
 app.UseRateLimiter();
 VhsPerfekt.Web.Betrieb.SchulungApi.UseSchulungWartung(app);
@@ -416,6 +448,7 @@ app.MapShopApi();
 VhsPerfekt.Web.Betrieb.SchulungApi.MapSchulungApi(app);
 VhsPerfekt.Web.Portal.PortalApi.MapPortalApi(app);
 app.MapRazorComponents<App>()
+    .AddAdditionalAssemblies(AnmeldeOberflaeche.Seiten)
     .AddInteractiveServerRenderMode();
 
 await app.RunAsync();

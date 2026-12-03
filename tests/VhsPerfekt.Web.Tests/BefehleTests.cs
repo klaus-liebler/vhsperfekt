@@ -31,9 +31,9 @@ public sealed class BefehleTests
     [Fact]
     public void Jede_Seite_hat_einen_Befehl_mit_Nummer_oder_ist_ausgenommen()
     {
-        Routenabdeckung.Fehlende(Register, typeof(App).Assembly).ShouldBeEmpty();
-        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly).ShouldBeEmpty();
-        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly).ShouldBeEmpty();
+        Routenabdeckung.Fehlende(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
     }
 
     [Fact]

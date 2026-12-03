@@ -32,7 +32,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-101 | ✅ | Deploy-Kit (`deploy/server`): framework, self-contained, docker. |
+| WK-101 | ✅ | Deploy-Kit aus webkern, eigene Dateien in `deploy/server`: framework, self-contained, docker. |
 | WK-102 | ✅ | PostgreSQL 17 im eigenen Container, Passwort zufällig je Instanz, kein veröffentlichter Port. |
 | WK-103 | ✅ | Kestrel bzw. Container nur auf `127.0.0.1` (`deploy/server/systemd/app.service`, `docker/compose.yml`). |
 | WK-104 | ✅ | `X-Forwarded-*` nur aus konfigurierten Proxy-Netzen; Pfad frei wählbar. |
@@ -45,9 +45,9 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
 | WK-201 | ✅ | HSTS außerhalb der Entwicklung (`Program.cs`). |
-| WK-202 | ✅ | `Sicherheit/Sicherheitsheader.cs`: CSP ohne `unsafe-inline` für Skripte (Hash der Import-Map), `frame-ancestors 'none'`, nosniff, Referrer- und Permissions-Policy. |
+| WK-202 | ✅ | `Webkern.Sicherheit` (Webschutz, eingestellt in `Program.cs`): CSP ohne `unsafe-inline` für Skripte (Hash der Import-Map), `frame-ancestors 'none'`, nosniff, Referrer- und Permissions-Policy. |
 | WK-203 | ✅ | Rate-Limit je Pfad und IP für Anmeldung, Check-in und Übersetzungslinks (`Sicherheit:RateLimitProMinute`, Standard 60). |
-| WK-204 | ✅ | Anmeldebremse je IP und Kennung (`Zugang/Registrierung.cs`). |
+| WK-204 | ✅ | Anmeldebremse je IP und Kennung (`Webkern.Sicherheit`). |
 | WK-205 | ✅ | EF Core mit Parametern, Antiforgery. |
 | WK-206 | ⚠️ | Uploads mit Größenlimit, Dateisignatur nur teilweise geprüft; Formelschutz für CSV und DTD-Sperre für XML nicht gefunden. → NFA-32 |
 | WK-207 | ✅ | nginx-Vorlage und Konfigurationsprüfung (`konfig-abgleich.sh` warnt bei fehlendem `server_tokens off` und TLS < 1.2). |
@@ -56,9 +56,9 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-301 | ✅ | ASP.NET Core Identity (`Zugang/`), Schema mit Passkeys. |
+| WK-301 | ✅ | ASP.NET Core Identity über den Baustein `Webkern.Sicherheit`; systemeigen nur `Zugang/VhsPerfektBruecke.cs`. Schema mit Passkeys. |
 | WK-302 | ✅ | `Anmeldung:Verfahren` (Saml, Oidc, Passwort, Passkey), getrennte Kacheln; unbekanntes Verfahren verhindert den Start. |
-| WK-303 | ✅ | Sustainsys.Saml2 (`Zugang/Saml.cs`), Metadaten und Zertifikat aus der Anwendung. |
+| WK-303 | ✅ | Sustainsys.Saml2 (`Webkern.Sicherheit`), Metadaten und Zertifikat aus der Anwendung. |
 | WK-304 | ✅ | OpenID Connect mit Code-Flow; Client-Geheimnis aus der Umgebung. Nicht gegen einen echten Anbieter geprüft. |
 | WK-305 | ✅ | Mindestlänge 12; Zugangslinks einmalig, befristet, nur als Hash. |
 | WK-306 | ✅ | Identity-Sperre nach Fehlversuchen (`Anmeldung:SperreNachFehlversuchen`, `SperreMinuten`). |
@@ -93,7 +93,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown und Rückweg. Der Kit-Stand weicht von den anderen Systemen ab (`kit-abgleich.ps1`). → NFA-38 |
+| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown und Rückweg. Kit aus webkern (Submodul `extern/webkern`), hier nur die eigenen Dateien. |
 | WK-502 | ⚠️ | `--datenbankstand` vorhanden, Schema aber per `EnsureCreated` ohne EF-Migrationen. → NFA-35 |
 | WK-503 | ✅ | systemd-Härtung bzw. Container ohne Root (Kit). |
 | WK-504 | ✅ | SHA-256 und SBOM je Paket, Prüfung beim Ausrollen. |

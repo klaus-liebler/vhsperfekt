@@ -20,6 +20,7 @@
 |---|---|
 | **[VhsPerfekt – Funktionsüberblick (PDF)](docs/praesentation/VhsPerfekt-Praesentation.pdf)** | Alle Bereiche mit Bildschirmfotos ([PowerPoint](docs/praesentation/VhsPerfekt-Praesentation.pptx)) |
 | **[Eine turbulente Woche an der vhs (PDF)](docs/praesentation/woche/woche.pdf)** | Eine Woche Alltag als Geschichte ([PowerPoint](docs/praesentation/woche/woche.pptx), [Drehbuch](docs/praesentation/woche/drehbuch.md)) |
+| **[Sicherheit, Datenschutz und Betrieb (PDF)](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)** | Für IT-Leitung und Datenschutz; gemeinsam für alle Anwendungen auf Basis von webkern ([was in VhsPerfekt gilt](docs/sicherheit-und-betrieb.md)) |
 | [Kurs-QR: Aushang](docs/muster/kurs-qr-aushang.pdf) · [Programmheft](docs/muster/kurs-qr-programmheft.pdf) | Druckmuster |
 
 ---
@@ -209,7 +210,7 @@ Demodaten ist erfunden, ebenso ihre Orte und alle Namen.
 | [Schnittstellen](docs/schnittstellen.md) | Mail, Messaging, VHS-Systeme, Stadtverwaltung, Finanzen, BAMF |
 | [Bereitstellung und Betrieb](docs/bereitstellung.md) | Handbuch für Administratorinnen und Administratoren |
 | [Sicherung und Wiederherstellung](docs/betrieb.md) | Sicherung, Wiederherstellung, Messwerte |
-| [Sicherheit und Betrieb](docs/sicherheit-und-betrieb.md) · [Zielbild](docs/zielbild-sicherheit-und-betrieb.md) · [OWASP-Checkliste](docs/sicherheit.md) | Sicherheitskonzept |
+| [Sicherheit und Betrieb](docs/sicherheit-und-betrieb.md) (Systemprofil und Ist-Stand; Zielbild in webkern) · [OWASP-Checkliste](docs/sicherheit.md) | Sicherheitskonzept |
 | [Nichtfunktionale Anforderungen](docs/nichtfunktionale-anforderungen.md) | Nachweise im Repository |
 | [Datenmodell](docs/datenmodell.md) | Tabellenstrukturen |
 | [Mandantenfähigkeit](docs/mandanten.md) | Konzept für mehrere Einrichtungen |

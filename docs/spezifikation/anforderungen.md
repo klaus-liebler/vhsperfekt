@@ -507,6 +507,23 @@ Das System läuft als ein Docker-Image im kommunalen Rechenzentrum und hält all
 | NFA-29 | Die Suche nach Personen bleibt auch bei vielen Personen schnell, ohne eigene Suchtabelle und ohne Kopien: Trigramm-Indizes auf den normalisierten Suchausdrücken der Versionstabellen (PostgreSQL pg_trgm). | Muss |
 | NFA-30 | Tests laufen gegen dieselbe Datenbank wie der Betrieb (PostgreSQL); je Test eine Wegwerf-Datenbank als Kopie einer Vorlage, damit Tests unabhängig und schnell bleiben. | Muss |
 
+### Sicherheit und Betrieb: Umsetzung des Zielbilds
+
+Das Zielbild und die Anforderungen `WK-…` gelten gemeinsam für alle Systeme auf Basis von webkern
+([Anforderungen](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/anforderungen.md)). Hier stehen
+nur die Lücken von VhsPerfekt; der Stand je WK-Nummer steht in [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).
+
+| ID | Anforderung | Prio |
+| --- | --- | --- |
+| NFA-31 | Verwaltung in der Anwendung auf Netze beschränkbar (`Sicherheit:VerwaltungNetze`, Standard aus); Webshop, Portale, Kalender-Abos, Check-in und Info-Monitore bleiben erreichbar (WK-106). | Muss |
+| NFA-32 | Uploads nach Größe, Endung und Dateisignatur prüfen; CSV-Exporte mit Formelschutz, XML-Importe ohne DTD (WK-206). | Muss |
+| NFA-33 | Ausgewiesenes Notfallkonto mit eigenem Passwort und TOTP; erstes Konto nur mit einmaligem Einrichtungscode vom Server (WK-315, WK-316). | Muss |
+| NFA-34 | Feldverschlüsselung (AES-256-GCM mit Schlüsselversion, Rotation im Betrieb) für IBAN, Aufenthaltsdaten, Gesundheitsangaben und Lichtbilder; Klassifizierung je Datenart im Code; Schlüssel als systemd-Credential bzw. Docker Secret (WK-401, WK-403 bis WK-405; konkretisiert NFA-07). | Muss |
+| NFA-35 | EF-Migrationen vor dem ersten Produktivbetrieb (WK-502; konkretisiert NFA-12 und NFA-27). | Muss |
+| NFA-36 | Betriebsanbindung: Abhängigkeitsprüfung in der CI, Logs wahlweise als JSON, OpenTelemetry (OTLP), `/metrics` nur aus Monitoring-Netzen, `/gesund/live`, `/gesund/bereit`, `/gesund/version` (WK-505 bis WK-509). | Muss |
+| NFA-37 | Prüfbarkeit: getrenntes, hash-verkettetes Sicherheitsprotokoll mit SIEM-Weiterleitung, Rolle „Revision“, Sicherheitsbericht, Rollen-Rechte-Matrix aus dem Code, `security.txt`, Meldung von Lockerungen beim Start, TOM und ASVS-Checkliste (WK-510, WK-601 bis WK-605, WK-607, WK-608). | Muss |
+| NFA-38 | Deploy-Kit auf den gemeinsamen Stand bringen (`kit-abgleich.ps1` ohne Abweichung) (WK-501). | Soll |
+
 ## Entscheidungen
 
 Die offenen Fragen sind am 14.11.2026 geklärt. Die Annahmen gelten als Vorgabe.

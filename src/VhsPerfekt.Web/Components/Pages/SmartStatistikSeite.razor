@@ -90,13 +90,13 @@ else
                 }
                 var hoechst = e.Zellen.Where(z => z.Wert is not null).Select(z => Math.Abs(z.Wert!.Value)).DefaultIfEmpty(1).Max();
                 <table>
-                    <thead><tr>@foreach (var d in e.Dimensionen) { <th>@DimName(d)</th> }<th style="text-align:right">@a.Kennzahl?.Einheit</th>@if (antwortDarstellung == "Balken") { <th></th> }</tr></thead>
+                    <thead><tr>@foreach (var d in e.Dimensionen) { <th>@DimName(d)</th> }<th style="text-align:end">@a.Kennzahl?.Einheit</th>@if (antwortDarstellung == "Balken") { <th></th> }</tr></thead>
                     <tbody>
                         @foreach (var z in e.Zellen)
                         {
                             <tr>
                                 @foreach (var s in z.Schluessel) { <td>@s</td> }
-                                <td style="text-align:right">@(z.Unterdrueckt ? $"< {a.Mindestzellgroesse}" : Zahl(z.Wert))</td>
+                                <td style="text-align:end">@(z.Unterdrueckt ? $"< {a.Mindestzellgroesse}" : Zahl(z.Wert))</td>
                                 @if (antwortDarstellung == "Balken")
                                 {
                                     <td style="width:40%"><div class="vhs-statistik-balken" style="width:@(z.Wert is { } w && hoechst > 0 ? Math.Round(100 * Math.Abs(w) / hoechst, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "0")%"></div></td>
@@ -104,7 +104,7 @@ else
                             </tr>
                         }
                     </tbody>
-                    <tfoot><tr><td colspan="@Math.Max(1, e.Dimensionen.Count)"><b>Summe</b></td><td style="text-align:right"><b>@(e.GesamtUnterdrueckt ? $"< {a.Mindestzellgroesse}" : Zahl(e.Gesamt))</b></td></tr></tfoot>
+                    <tfoot><tr><td colspan="@Math.Max(1, e.Dimensionen.Count)"><b>Summe</b></td><td style="text-align:end"><b>@(e.GesamtUnterdrueckt ? $"< {a.Mindestzellgroesse}" : Zahl(e.Gesamt))</b></td></tr></tfoot>
                 </table>
             }
         </section>

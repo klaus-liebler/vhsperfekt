@@ -1,0 +1,2 @@
+# Weitere Quellordner mit markierten Texten (Texte.N): Funktionskatalog, Rollen
+../VhsPerfekt.Application

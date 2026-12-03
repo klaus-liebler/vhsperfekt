@@ -7,11 +7,12 @@
 <div class="vhs-portal">
     <Testsystemhinweis />
     <header class="vhs-portal-kopf">
-        <b>@(Teilnehmende ? "Meine vhs" : "Dozierendenportal")</b>
-        <span class="vhs-small vhs-muted" style="flex:1">Volkshochschule</span>
+        <b>@(Teilnehmende ? T["Meine vhs"] : T["Dozierendenportal"])</b>
+        <span class="vhs-small vhs-muted" style="flex:1">@T["Volkshochschule"]</span>
+        <Sprachwahl Klasse="vhs-sprachwahl" />
         <AuthorizeView>
             <Authorized>
-                <span class="vhs-small" data-testid="portal-begruessung">@(begruessung ?? context.User.Identity?.Name)</span>
+                <span class="vhs-small" data-testid="portal-begruessung"><bdi>@(begruessung ?? context.User.Identity?.Name)</bdi></span>
                 @if (VhsPerfekt.Adapters.Mocks.MockAnmeldung.AlsBenutzer(context.User) is { } ich
                      && ich.Rollen.Contains(VhsPerfekt.Application.Sicherheit.Rolle.Teilnehmende) && ich.Rollen.Contains(VhsPerfekt.Application.Sicherheit.Rolle.Dozierende))
                 {
@@ -20,22 +21,22 @@
                         <AntiforgeryToken />
                         <input type="hidden" name="rolle" value="@(Teilnehmende ? "Dozierende" : "Teilnehmende")" />
                         <input type="hidden" name="zurueck" value="@(Teilnehmende ? "portal/dozierende" : "portal/teilnehmende")" />
-                        <button type="submit" class="vhs-linkbutton">@(Teilnehmende ? "Zum Dozierendenportal" : "Zu „Meine vhs“")</button>
+                        <button type="submit" class="vhs-linkbutton">@(Teilnehmende ? T["Zum Dozierendenportal"] : T["Zu „Meine vhs“"])</button>
                     </form>
                 }
                 <form method="post" action="abmelden" style="display:inline">
                     <AntiforgeryToken />
-                    <button type="submit" class="vhs-linkbutton">Abmelden</button>
+                    <button type="submit" class="vhs-linkbutton">@T["Abmelden"]</button>
                 </form>
             </Authorized>
         </AuthorizeView>
     </header>
     <AuthorizeView>
         <Authorized>
-            <nav class="vhs-portal-nav" aria-label="Portal">
+            <nav class="vhs-portal-nav" aria-label="@T["Portal"]">
                 @foreach (var (pfad, text) in Teilnehmende ? TnPunkte : Navigationspunkte)
                 {
-                    <a href="@pfad" class="@(Aktiv(pfad) ? "active" : null)" aria-current="@(Aktiv(pfad) ? "page" : null)">@text</a>
+                    <a href="@pfad" class="@(Aktiv(pfad) ? "active" : null)" aria-current="@(Aktiv(pfad) ? "page" : null)">@T[text]</a>
                 }
             </nav>
         </Authorized>
@@ -43,7 +44,7 @@
     <main class="vhs-portal-inhalt">
         <CascadingValue Value="ansprache">@Body</CascadingValue>
     </main>
-    <footer class="vhs-portal-fuss vhs-small"><a href="impressum">Impressum</a></footer>
+    <footer class="vhs-portal-fuss vhs-small"><a href="impressum">@T["Impressum"]</a></footer>
 </div>
 
 @code {
@@ -68,20 +69,20 @@
 
     private static readonly (string Pfad, string Text)[] Navigationspunkte =
     [
-        ("portal/dozierende", "Termine"),
-        ("portal/dozierende/kurse", "Kurse & Unterlagen"),
-        ("portal/dozierende/honorar", "Honorar"),
-        ("portal/dozierende/planung", "Nächstes Semester"),
-        ("portal/dozierende/daten", "Meine Daten"),
+        ("portal/dozierende", Webkern.Sprache.Texte.N("Termine")),
+        ("portal/dozierende/kurse", Webkern.Sprache.Texte.N("Kurse & Unterlagen")),
+        ("portal/dozierende/honorar", Webkern.Sprache.Texte.N("Honorar")),
+        ("portal/dozierende/planung", Webkern.Sprache.Texte.N("Nächstes Semester")),
+        ("portal/dozierende/daten", Webkern.Sprache.Texte.N("Meine Daten")),
     ];
 
     private static readonly (string Pfad, string Text)[] TnPunkte =
     [
-        ("portal/teilnehmende", "Termine"),
-        ("portal/teilnehmende/buchungen", "Buchungen"),
-        ("portal/teilnehmende/unterlagen", "Unterlagen & Rechnungen"),
-        ("portal/teilnehmende/daten", "Meine Daten"),
-        ("portal/teilnehmende/hilfe", "Hilfe / Sprache"),
+        ("portal/teilnehmende", Webkern.Sprache.Texte.N("Termine")),
+        ("portal/teilnehmende/buchungen", Webkern.Sprache.Texte.N("Buchungen")),
+        ("portal/teilnehmende/unterlagen", Webkern.Sprache.Texte.N("Unterlagen & Rechnungen")),
+        ("portal/teilnehmende/daten", Webkern.Sprache.Texte.N("Meine Daten")),
+        ("portal/teilnehmende/hilfe", Webkern.Sprache.Texte.N("Hilfe / Sprache")),
     ];
 
     private bool Teilnehmende => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("portal/teilnehmende", StringComparison.Ordinal);

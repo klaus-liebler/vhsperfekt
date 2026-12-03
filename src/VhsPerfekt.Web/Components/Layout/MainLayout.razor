@@ -16,76 +16,77 @@
     <Spielzeitleiste />
     <aside class="vhs-side">
         <div class="vhs-brand" title="@einrichtung?.Name"><b>VhsPerfekt</b><span>@(einrichtung?.Kurzname ?? "Volkshochschule")</span></div>
-        <nav class="vhs-nav" aria-label="Hauptnavigation">
+        <nav class="vhs-nav" aria-label="@T["Hauptnavigation"]">
             @foreach (var gruppe in Hauptmenue.Punkte.GroupBy(n => n.Gruppe))
             {
-                <div class="vhs-grp">@gruppe.Key</div>
+                <div class="vhs-grp">@T[gruppe.Key]</div>
                 @foreach (var punkt in gruppe)
                 {
                     @if ((punkt.Gesperrt ?? GesperrtFuerRolle(punkt)) is { } grund)
                     {
-                        <span class="vhs-why vhs-nav-off" tabindex="0" data-why="@grund" aria-disabled="true">@punkt.Titel</span>
+                        <span class="vhs-why vhs-nav-off" tabindex="0" data-why="@grund" aria-disabled="true">@T[punkt.Titel]</span>
                     }
                     else
                     {
-                        <NavLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="on" title="@Befehle.Tooltip(punkt.Ziel)" aria-keyshortcuts="@Befehle.Aria(punkt.Ziel)">@punkt.Titel</NavLink>
+                        <NavLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="on" title="@Befehle.Tooltip(punkt.Ziel)" aria-keyshortcuts="@Befehle.Aria(punkt.Ziel)">@T[punkt.Titel]</NavLink>
                     }
                 }
             }
         </nav>
-        <div class="vhs-foot">Phase B · bis Iteration 9<br />Entwicklungsstand, Mock-Anbindungen<br /><a href="impressum">Impressum</a></div>
+        <div class="vhs-foot">@T["Phase B · bis Iteration 9"]<br />@T["Entwicklungsstand, Mock-Anbindungen"]<br /><a href="impressum">@T["Impressum"]</a></div>
     </aside>
     <div class="vhs-main">
         <header class="vhs-top">
             <GlobaleSuche />
             <button type="button" class="vhs-btn vhs-btn-schnell" data-schnellauswahl @onclick="SchnellauswahlAsync"
-                    title="Schnellauswahl für Anrufe und Anliegen am Tresen (auch mit F8)">⚡ Schnell <kbd>F8</kbd></button>
+                    title="@T["Schnellauswahl für Anrufe und Anliegen am Tresen (auch mit F8)"]">⚡ @T["Schnell"] <kbd>F8</kbd></button>
+            <Sprachwahl Klasse="vhs-sprachwahl" />
             <AuthorizeView>
                 <Authorized>
                     @{
                         var benutzer = VhsPerfekt.Adapters.Mocks.MockAnmeldung.AlsBenutzer(context.User);
                     }
                     <div class="vhs-role">
-                        <span>Angemeldet als <b>@benutzer?.Name</b></span>
+                        <span>@T["Angemeldet als"] <b><bdi>@benutzer?.Name</bdi></b></span>
                         @if (benutzer is { Rollen.Count: > 1 })
                         {
                             <form method="post" action="rolle-wechseln" class="vhs-inline">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="zurueck" value="@AktuellerPfad" />
-                                <label for="rolle-wahl">Rolle</label>
+                                <label for="rolle-wahl">@T["Rolle"]</label>
                                 <select id="rolle-wahl" name="rolle" class="vhs-select" data-auto-absenden
-                                        title="Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr.">
+                                        title="@T["Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr."]">
                                     @foreach (var r in benutzer.Rollen)
                                     {
-                                        <option value="@r" selected="@(r == benutzer.Rolle)">@r.Anzeigename()</option>
+                                        <option value="@r" selected="@(r == benutzer.Rolle)">@T[r.Anzeigename()]</option>
                                     }
                                 </select>
-                                <noscript><button type="submit" class="vhs-linkbutton">wechseln</button></noscript>
+                                <noscript><button type="submit" class="vhs-linkbutton">@T["wechseln"]</button></noscript>
                             </form>
                         }
                         else
                         {
-                            <span class="vhs-why" tabindex="0" data-why="Ihrem Konto ist nur diese eine Rolle zugeordnet.">Rolle&nbsp;<b>@benutzer?.Rolle?.Anzeigename()</b></span>
+                            <span class="vhs-why" tabindex="0" data-why="@T["Ihrem Konto ist nur diese eine Rolle zugeordnet."]">@T["Rolle"]&nbsp;<b>@(benutzer?.Rolle is { } aktiv ? T[aktiv.Anzeigename()] : null)</b></span>
                         }
-                        <a href="hilfe" class="vhs-link" title="Bedienung, Abläufe Schritt für Schritt, geführte Touren">Hilfe</a>
-                        <a href="meine-einstellungen" class="vhs-link" title="Wie Sie angesprochen werden (Du/Sie, förmlich/freundlich)">Meine Einstellungen</a>
+                        <a href="hilfe" class="vhs-link" title="@T["Bedienung, Abläufe Schritt für Schritt, geführte Touren"]">@T["Hilfe"]</a>
+                        <a href="meine-einstellungen" class="vhs-link" title="@T["Wie Sie angesprochen werden (Du/Sie, förmlich/freundlich)"]">@T["Meine Einstellungen"]</a>
                         @if (Bruecke.TestanmeldungErlaubt)
                         {
-                            <a href="anmelden" class="vhs-link" title="Mit einem anderen Demokonto anmelden (nur Übungsbetrieb)">Konto wechseln</a>
+                            <a href="anmelden" class="vhs-link" title="@T["Mit einem anderen Demokonto anmelden (nur Übungsbetrieb)"]">@T["Konto wechseln"]</a>
                         }
-                        <a href="konto/sicherheit" class="vhs-link" title="Passwort, zweiter Faktor, Passkeys, verknüpfte Konten">Anmeldung und Sicherheit</a>
+                        <a href="konto/sicherheit" class="vhs-link" title="@T["Passwort, zweiter Faktor, Passkeys, verknüpfte Konten"]">@T["Anmeldung und Sicherheit"]</a>
                         @if (benutzer?.Rolle == Rolle.Systemverwaltung)
                         {
-                            <a href="verwaltung/zugaenge" class="vhs-link" title="Zugänge aller Konten: Zugangslinks, Sperren, zweiten Faktor zurücksetzen">Zugänge</a>
+                            <a href="verwaltung/zugaenge" class="vhs-link" title="@T["Zugänge aller Konten: Zugangslinks, Sperren, zweiten Faktor zurücksetzen"]">@T["Zugänge"]</a>
                         }
                         <form method="post" action="abmelden" class="vhs-inline">
                             <AntiforgeryToken />
-                            <button type="submit" class="vhs-linkbutton">Abmelden</button>
+                            <button type="submit" class="vhs-linkbutton">@T["Abmelden"]</button>
                         </form>
                     </div>
                 </Authorized>
             </AuthorizeView>
-            <span class="vhs-proto" title="Alle Mails und Schnittstellen werden nur simuliert; nichts verlässt das System.">@(Konfiguration.GetValue("Testsystem:Aktiv", false) ? "Testsystem" : "Entwicklung") · Mock-Anbindungen</span>
+            <span class="vhs-proto" title="@T["Alle Mails und Schnittstellen werden nur simuliert; nichts verlässt das System."]">@(Konfiguration.GetValue("Testsystem:Aktiv", false) ? T["Testsystem"] : T["Entwicklung"]) · @T["Mock-Anbindungen"]</span>
         </header>
         <main class="vhs-content">
             @Body
@@ -94,8 +95,8 @@
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    Es ist ein unerwarteter Fehler aufgetreten.
-    <a href="." class="reload">Neu laden</a>
+    @T["Es ist ein unerwarteter Fehler aufgetreten."]
+    <a href="." class="reload">@T["Neu laden"]</a>
     <span class="dismiss">🗙</span>
 </div>
 
@@ -110,7 +111,7 @@
     private string AktuellerPfad => Navigation.ToBaseRelativePath(Navigation.Uri);
 
     private Task SchnellauswahlAsync()
-        => Dialoge.OpenAsync<SchnellauswahlDialog>("⚡ Schnellauswahl", options: new DialogOptions { Width = "620px", CloseDialogOnEsc = true, CloseDialogOnOverlayClick = true });
+        => Dialoge.OpenAsync<SchnellauswahlDialog>("⚡ " + T["Schnellauswahl"], options: new DialogOptions { Width = "620px", CloseDialogOnEsc = true, CloseDialogOnOverlayClick = true });
 
     protected override async Task OnInitializedAsync()
     {

@@ -1,0 +1,726 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/Hauptmenue.cs:18
+#: Components/Layout/Hauptmenue.cs:19
+#: Components/Layout/Hauptmenue.cs:20
+#: Components/Layout/Hauptmenue.cs:21
+msgid "Übersicht"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:18
+msgid "Start"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:19
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:29
+msgid "Aufgaben"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:20
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:30
+msgid "Dashboard"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:21
+#: Components/Layout/MainLayout.razor:71
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:31
+msgid "Hilfe"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:22
+#: Components/Layout/Hauptmenue.cs:23
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:27
+#: Components/Layout/Hauptmenue.cs:28
+msgid "Programm"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:22
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:32
+msgid "Kurse"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:23
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:34
+msgid "Raumplan"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:24
+msgid "Orte"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:25
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:37
+msgid "Info-Monitore"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:26
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:36
+msgid "Schlüssel"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:27
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:38
+msgid "Qualifikationen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:28
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:39
+msgid "Ferien und Feiertage"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:32
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+msgid "Teilnahme"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:29
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:40
+msgid "Anmeldung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:30
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:41
+msgid "Personen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:31
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:44
+msgid "Anwesenheit"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:32
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:45
+msgid "Unterrichts-Apps"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:33
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:46
+msgid "Integrationskurse"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:34
+msgid "Anliegen Kursleitungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+msgid "Verwaltung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:35
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:48
+msgid "Finanzen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:36
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:55
+msgid "Postausgang"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:37
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:57
+msgid "Vorlagen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:38
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:58
+msgid "Protokoll"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:39
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:59
+msgid "Datenschutz"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:40
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:60
+msgid "Auswertungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:41
+msgid "SmartStatistics"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:42
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:61
+msgid "Import"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:43
+msgid "Betrieb"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:44
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:63
+msgid "Einstellungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:45
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:65
+msgid "Dokumentation"
+msgstr ""
+
+#: Components/Layout/LeeresLayout.razor:6
+#: Components/Layout/MainLayout.razor:36
+#: Components/Layout/PortalLayout.razor:47
+#: VhsPerfektBefehle.cs:76
+msgid "Impressum"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:19
+msgid "Hauptnavigation"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:36
+msgid "Phase B · bis Iteration 9"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:36
+msgid "Entwicklungsstand, Mock-Anbindungen"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:42
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen (auch mit F8)"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:42
+msgid "Schnell"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:50
+msgid "Angemeldet als"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:56
+#: Components/Layout/MainLayout.razor:69
+msgid "Rolle"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:58
+msgid "Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:64
+msgid "wechseln"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:69
+msgid "Ihrem Konto ist nur diese eine Rolle zugeordnet."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:71
+msgid "Bedienung, Abläufe Schritt für Schritt, geführte Touren"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:72
+msgid "Wie Sie angesprochen werden (Du/Sie, förmlich/freundlich)"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:72
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:64
+msgid "Meine Einstellungen"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:75
+msgid "Mit einem anderen Demokonto anmelden (nur Übungsbetrieb)"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:75
+msgid "Konto wechseln"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:77
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Konten"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:77
+#: VhsPerfektBefehle.cs:73
+msgid "Anmeldung und Sicherheit"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:80
+msgid "Zugänge aller Konten: Zugangslinks, Sperren, zweiten Faktor zurücksetzen"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:80
+msgid "Zugänge"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:84
+#: Components/Layout/PortalLayout.razor:29
+msgid "Abmelden"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:89
+msgid "Alle Mails und Schnittstellen werden nur simuliert; nichts verlässt das System."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:89
+msgid "Testsystem"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:89
+msgid "Entwicklung"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:89
+msgid "Mock-Anbindungen"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:98
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:99
+msgid "Neu laden"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:114
+msgid "Schnellauswahl"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:10
+msgid "Meine vhs"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:10
+msgid "Dozierendenportal"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:11
+#: Components/Zugang/AnmeldeKopf.razor:5
+msgid "Volkshochschule"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:24
+msgid "Zum Dozierendenportal"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:24
+msgid "Zu „Meine vhs“"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:36
+msgid "Portal"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:72
+#: Components/Layout/PortalLayout.razor:81
+msgid "Termine"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:73
+msgid "Kurse & Unterlagen"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:74
+msgid "Honorar"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:75
+msgid "Nächstes Semester"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:76
+#: Components/Layout/PortalLayout.razor:84
+msgid "Meine Daten"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:82
+msgid "Buchungen"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:83
+msgid "Unterlagen & Rechnungen"
+msgstr ""
+
+#: Components/Layout/PortalLayout.razor:85
+msgid "Hilfe / Sprache"
+msgstr ""
+
+#: VhsPerfektBefehle.cs:40
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen; darin 1 … 9 wählen"
+msgstr ""
+
+#: VhsPerfektBefehle.cs:72
+msgid "Persönlich"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:73
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr ""
+
+#: VhsPerfektBefehle.cs:74
+msgid "Zugänge verwalten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:74
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:76
+msgctxt "Stichwörter"
+msgid "anbieter kontakt"
+msgstr ""
+
+#: VhsPerfektBefehle.cs:77
+msgid "Tastenkürzel anzeigen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:77
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:28
+msgid "Startseite"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:28
+msgctxt "Stichwörter"
+msgid "start übersicht was steht an"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:29
+msgctxt "Stichwörter"
+msgid "wiedervorlage korb erledigen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:30
+msgctxt "Stichwörter"
+msgid "kennzahlen übersicht"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:31
+msgctxt "Stichwörter"
+msgid "bedienung anleitung tour tastenkürzel"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:32
+msgctxt "Stichwörter"
+msgid "programm kursliste veranstaltung"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:33
+msgid "Kurs anlegen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:33
+msgctxt "Stichwörter"
+msgid "neuer kurs"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:34
+msgctxt "Stichwörter"
+msgid "belegung räume woche"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:35
+msgid "Orte und Räume"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:35
+msgctxt "Stichwörter"
+msgid "raum gebäude außenstelle"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:36
+msgctxt "Stichwörter"
+msgid "transponder schließanlage ausgabe rückgabe"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:37
+msgctxt "Stichwörter"
+msgid "bildschirm foyer heute im haus aushang"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:38
+msgctxt "Stichwörter"
+msgid "nachweis zulassung kursleitung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:39
+msgctxt "Stichwörter"
+msgid "schulferien feiertag"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:40
+msgctxt "Stichwörter"
+msgid "buchen tresen anmelden warteliste"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:41
+msgctxt "Stichwörter"
+msgid "teilnehmende kursleitung kunden adresse"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:42
+msgid "Person anlegen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:42
+msgctxt "Stichwörter"
+msgid "neue person"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:43
+msgid "Dubletten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:43
+msgctxt "Stichwörter"
+msgid "doppelt zusammenführen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:44
+msgctxt "Stichwörter"
+msgid "check-in liste anwesend"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:45
+msgctxt "Stichwörter"
+msgid "podium quiz abstimmung lern-app h5p werkzeug"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:46
+msgctxt "Stichwörter"
+msgid "bamf integration lichtbild fahrtkosten"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:47
+msgid "Anliegen der Kursleitungen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:47
+msgctxt "Stichwörter"
+msgid "portal verfügbarkeit kursvorschlag"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:48
+msgctxt "Stichwörter"
+msgid "rechnung beleg buchhaltung"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:49
+msgid "GoBD-Prüfung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:49
+msgctxt "Stichwörter"
+msgid "gobd export prüfer kette"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:50
+msgid "Belege"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:50
+msgctxt "Stichwörter"
+msgid "rechnung gutschrift storno"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:51
+msgid "Mahnwesen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:51
+msgctxt "Stichwörter"
+msgid "mahnung mahnlauf zahlungserinnerung"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:52
+msgid "Zahlungsläufe"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:52
+msgctxt "Stichwörter"
+msgid "lastschrift sepa einzug"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:53
+msgid "Kontoauszüge"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:53
+msgctxt "Stichwörter"
+msgid "zahlungseingang camt bank"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:54
+msgid "Honorare"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:54
+msgctxt "Stichwörter"
+msgid "honorar abrechnung kursleitung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:55
+msgctxt "Stichwörter"
+msgid "mail brief versand"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:56
+msgid "Rundschreiben"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:56
+msgctxt "Stichwörter"
+msgid "serienmail newsletter rundmail"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:57
+msgctxt "Stichwörter"
+msgid "textvorlage mail brief"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:58
+msgctxt "Stichwörter"
+msgid "audit änderungen wer"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:59
+msgctxt "Stichwörter"
+msgid "löschen auskunft sperre aufbewahrung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:60
+msgctxt "Stichwörter"
+msgid "statistik export excel"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:61
+msgctxt "Stichwörter"
+msgid "kufer altdaten csv"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:62
+msgid "Betrieb und Sicherung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:62
+msgctxt "Stichwörter"
+msgid "sicherung backup wiederherstellung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:63
+msgctxt "Stichwörter"
+msgid "logo website benutzer konto"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:64
+msgctxt "Stichwörter"
+msgid "ansprache du sie"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:65
+msgctxt "Stichwörter"
+msgid "spezifikation kommentare"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:33
+msgid "Leitung"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:34
+msgid "Verwaltungsleitung"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:35
+msgid "Fachbereichsleitung"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:36
+msgid "Teilnehmerservice"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:37
+msgid "Buchhaltung"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:38
+msgid "Integrationskurs-Team"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:39
+msgid "Systemverwaltung"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:40
+msgid "Dozierende"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:41
+msgid "Teilnehmende"
+msgstr ""
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:42
+msgid "Prüfung (nur lesen)"
+msgstr ""

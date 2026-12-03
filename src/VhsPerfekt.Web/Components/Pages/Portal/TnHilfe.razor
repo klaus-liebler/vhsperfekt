@@ -40,8 +40,8 @@
 @foreach (var (titel, text) in Texte)
 {
     <section class="vhs-portal-karte">
-        <h2 style="font-size:18px">@T(titel)</h2>
-        <p style="white-space:pre-line">@T(text)</p>
+        <h2 style="font-size:18px">@Ue(titel)</h2>
+        <p style="white-space:pre-line">@Ue(text)</p>
     </section>
 }
 
@@ -79,7 +79,7 @@
         }
     }
 
-    private string T(string text) => sprache == "de" ? text : Uebersetzer.Uebersetzen(text, sprache);
+    private string Ue(string text) => sprache == "de" ? text : Uebersetzer.Uebersetzen(text, sprache);
 
     private async Task MerkenAsync()
     {
@@ -87,7 +87,7 @@
         {
             await Portal.SpracheAsync(Gewaehlt ?? "de");
             sprache = Gewaehlt ?? "de";
-            meldung = T("Gespeichert. Mails und Briefe kommen jetzt in dieser Sprache, mit Übersetzungslink.");
+            meldung = Ue("Gespeichert. Mails und Briefe kommen jetzt in dieser Sprache, mit Übersetzungslink.");
         }
         catch (PortalFehler f)
         {

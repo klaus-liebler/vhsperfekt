@@ -67,7 +67,8 @@ public sealed partial class BedienregelnTests
     [GeneratedRegex(@"(?i:\b(strg|alt|umschalt)\s*\+|\b(tab|enter|esc|eingabe)-?taste\b)|\bF([1-9]|1[0-2])\b")]
     private static partial Regex Tastenhinweis();
 
-    [GeneratedRegex(@"<kbd>.*?</kbd>|`[^`]*`|""[^""\n]*""|<code>.*?</code>", RegexOptions.Singleline)]
+    // T["…"] (Sprachpakete) zählt als ein String, auch innerhalb eines Attributs: title="@T["… (auch mit F8)"]"
+    [GeneratedRegex(@"""?@?T\[""[^""\n]*""\]""?|<kbd>.*?</kbd>|`[^`]*`|""[^""\n]*""|<code>.*?</code>", RegexOptions.Singleline)]
     private static partial Regex Ausgenommen();
 
     [Fact]

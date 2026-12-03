@@ -1,0 +1,871 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/Hauptmenue.cs:18
+#: Components/Layout/Hauptmenue.cs:19
+#: Components/Layout/Hauptmenue.cs:20
+#: Components/Layout/Hauptmenue.cs:21
+#, maschinell
+msgid "Übersicht"
+msgstr "Огляд"
+
+#: Components/Layout/Hauptmenue.cs:18
+#, maschinell
+msgid "Start"
+msgstr "Головна"
+
+#: Components/Layout/Hauptmenue.cs:19
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:29
+#, maschinell
+msgid "Aufgaben"
+msgstr "Завдання"
+
+#: Components/Layout/Hauptmenue.cs:20
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:30
+#, maschinell
+msgid "Dashboard"
+msgstr "Панель"
+
+#: Components/Layout/Hauptmenue.cs:21
+#: Components/Layout/MainLayout.razor:71
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:31
+#, maschinell
+msgid "Hilfe"
+msgstr "Довідка"
+
+#: Components/Layout/Hauptmenue.cs:22
+#: Components/Layout/Hauptmenue.cs:23
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:27
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Programm"
+msgstr "Програма"
+
+#: Components/Layout/Hauptmenue.cs:22
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:32
+#, maschinell
+msgid "Kurse"
+msgstr "Курси"
+
+#: Components/Layout/Hauptmenue.cs:23
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:34
+#, maschinell
+msgid "Raumplan"
+msgstr "План приміщень"
+
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgid "Orte"
+msgstr "Місця"
+
+#: Components/Layout/Hauptmenue.cs:25
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:37
+#, maschinell
+msgid "Info-Monitore"
+msgstr "Інформаційні екрани"
+
+#: Components/Layout/Hauptmenue.cs:26
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:36
+#, maschinell
+msgid "Schlüssel"
+msgstr "Ключі"
+
+#: Components/Layout/Hauptmenue.cs:27
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:38
+#, maschinell
+msgid "Qualifikationen"
+msgstr "Кваліфікації"
+
+#: Components/Layout/Hauptmenue.cs:28
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:39
+#, maschinell
+msgid "Ferien und Feiertage"
+msgstr "Канікули та свята"
+
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:32
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Teilnahme"
+msgstr "Участь"
+
+#: Components/Layout/Hauptmenue.cs:29
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:40
+#, maschinell
+msgid "Anmeldung"
+msgstr "Запис"
+
+#: Components/Layout/Hauptmenue.cs:30
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:41
+#, maschinell
+msgid "Personen"
+msgstr "Особи"
+
+#: Components/Layout/Hauptmenue.cs:31
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:44
+#, maschinell
+msgid "Anwesenheit"
+msgstr "Відвідуваність"
+
+#: Components/Layout/Hauptmenue.cs:32
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:45
+#, maschinell
+msgid "Unterrichts-Apps"
+msgstr "Навчальні застосунки"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:46
+#, maschinell
+msgid "Integrationskurse"
+msgstr "Інтеграційні курси"
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Anliegen Kursleitungen"
+msgstr "Запити викладачів"
+
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+#, maschinell
+msgid "Verwaltung"
+msgstr "Адміністрування"
+
+#: Components/Layout/Hauptmenue.cs:35
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:48
+#, maschinell
+msgid "Finanzen"
+msgstr "Фінанси"
+
+#: Components/Layout/Hauptmenue.cs:36
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:55
+#, maschinell
+msgid "Postausgang"
+msgstr "Вихідні"
+
+#: Components/Layout/Hauptmenue.cs:37
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:57
+#, maschinell
+msgid "Vorlagen"
+msgstr "Шаблони"
+
+#: Components/Layout/Hauptmenue.cs:38
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:58
+#, maschinell
+msgid "Protokoll"
+msgstr "Журнал"
+
+#: Components/Layout/Hauptmenue.cs:39
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:59
+#, maschinell
+msgid "Datenschutz"
+msgstr "Захист даних"
+
+#: Components/Layout/Hauptmenue.cs:40
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:60
+#, maschinell
+msgid "Auswertungen"
+msgstr "Звіти"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "SmartStatistics"
+msgstr "SmartStatistics"
+
+#: Components/Layout/Hauptmenue.cs:42
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:61
+#, maschinell
+msgid "Import"
+msgstr "Імпорт"
+
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Betrieb"
+msgstr "Експлуатація"
+
+#: Components/Layout/Hauptmenue.cs:44
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:63
+#, maschinell
+msgid "Einstellungen"
+msgstr "Налаштування"
+
+#: Components/Layout/Hauptmenue.cs:45
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:65
+#, maschinell
+msgid "Dokumentation"
+msgstr "Документація"
+
+#: Components/Layout/LeeresLayout.razor:6
+#: Components/Layout/MainLayout.razor:36
+#: Components/Layout/PortalLayout.razor:47
+#: VhsPerfektBefehle.cs:76
+#, maschinell
+msgid "Impressum"
+msgstr "Вихідні дані"
+
+#: Components/Layout/MainLayout.razor:19
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "Головна навігація"
+
+#: Components/Layout/MainLayout.razor:36
+#, maschinell
+msgid "Phase B · bis Iteration 9"
+msgstr "Фаза B · до ітерації 9"
+
+#: Components/Layout/MainLayout.razor:36
+#, maschinell
+msgid "Entwicklungsstand, Mock-Anbindungen"
+msgstr "Версія в розробці, імітовані підключення"
+
+#: Components/Layout/MainLayout.razor:42
+#, maschinell
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen (auch mit F8)"
+msgstr "Швидкий вибір для дзвінків і звернень на стійці (також клавішею F8)"
+
+#: Components/Layout/MainLayout.razor:42
+#, maschinell
+msgid "Schnell"
+msgstr "Швидко"
+
+#: Components/Layout/MainLayout.razor:50
+#, maschinell
+msgid "Angemeldet als"
+msgstr "Ви ввійшли як"
+
+#: Components/Layout/MainLayout.razor:56
+#: Components/Layout/MainLayout.razor:69
+#, maschinell
+msgid "Rolle"
+msgstr "Роль"
+
+#: Components/Layout/MainLayout.razor:58
+#, maschinell
+msgid "Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr."
+msgstr "Змінити активну роль: від неї залежать завдання й права."
+
+#: Components/Layout/MainLayout.razor:64
+#, maschinell
+msgid "wechseln"
+msgstr "змінити"
+
+#: Components/Layout/MainLayout.razor:69
+#, maschinell
+msgid "Ihrem Konto ist nur diese eine Rolle zugeordnet."
+msgstr "Вашому обліковому запису призначено лише цю роль."
+
+#: Components/Layout/MainLayout.razor:71
+#, maschinell
+msgid "Bedienung, Abläufe Schritt für Schritt, geführte Touren"
+msgstr "Користування, процеси крок за кроком, інтерактивні тури"
+
+#: Components/Layout/MainLayout.razor:72
+#, maschinell
+msgid "Wie Sie angesprochen werden (Du/Sie, förmlich/freundlich)"
+msgstr "Як до вас звертаються (на «ти»/на «ви»)"
+
+#: Components/Layout/MainLayout.razor:72
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:64
+#, maschinell
+msgid "Meine Einstellungen"
+msgstr "Мої налаштування"
+
+#: Components/Layout/MainLayout.razor:75
+#, maschinell
+msgid "Mit einem anderen Demokonto anmelden (nur Übungsbetrieb)"
+msgstr "Увійти з іншим демо-обліковим записом (лише в навчальному режимі)"
+
+#: Components/Layout/MainLayout.razor:75
+#, maschinell
+msgid "Konto wechseln"
+msgstr "Змінити обліковий запис"
+
+#: Components/Layout/MainLayout.razor:77
+#, maschinell
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Konten"
+msgstr "Пароль, другий фактор, ключі доступу, пов’язані облікові записи"
+
+#: Components/Layout/MainLayout.razor:77
+#: VhsPerfektBefehle.cs:73
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "Вхід і безпека"
+
+#: Components/Layout/MainLayout.razor:80
+#, maschinell
+msgid "Zugänge aller Konten: Zugangslinks, Sperren, zweiten Faktor zurücksetzen"
+msgstr "Доступи всіх облікових записів: посилання для доступу, блокування, скидання другого фактора"
+
+#: Components/Layout/MainLayout.razor:80
+#, maschinell
+msgid "Zugänge"
+msgstr "Доступи"
+
+#: Components/Layout/MainLayout.razor:84
+#: Components/Layout/PortalLayout.razor:29
+#, maschinell
+msgid "Abmelden"
+msgstr "Вийти"
+
+#: Components/Layout/MainLayout.razor:89
+#, maschinell
+msgid "Alle Mails und Schnittstellen werden nur simuliert; nichts verlässt das System."
+msgstr "Усі листи й інтерфейси лише імітуються; ніщо не залишає систему."
+
+#: Components/Layout/MainLayout.razor:89
+#, maschinell
+msgid "Testsystem"
+msgstr "Тестова система"
+
+#: Components/Layout/MainLayout.razor:89
+#, maschinell
+msgid "Entwicklung"
+msgstr "Розробка"
+
+#: Components/Layout/MainLayout.razor:89
+#, maschinell
+msgid "Mock-Anbindungen"
+msgstr "імітовані підключення"
+
+#: Components/Layout/MainLayout.razor:98
+#, maschinell
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr "Сталася неочікувана помилка."
+
+#: Components/Layout/MainLayout.razor:99
+#, maschinell
+msgid "Neu laden"
+msgstr "Перезавантажити"
+
+#: Components/Layout/MainLayout.razor:114
+#, maschinell
+msgid "Schnellauswahl"
+msgstr "Швидкий вибір"
+
+#: Components/Layout/PortalLayout.razor:10
+#, maschinell
+msgid "Meine vhs"
+msgstr "Мій освітній центр"
+
+#: Components/Layout/PortalLayout.razor:10
+#, maschinell
+msgid "Dozierendenportal"
+msgstr "Портал викладачів"
+
+#: Components/Layout/PortalLayout.razor:11
+#: Components/Zugang/AnmeldeKopf.razor:5
+#, maschinell
+msgid "Volkshochschule"
+msgstr "Центр освіти дорослих"
+
+#: Components/Layout/PortalLayout.razor:24
+#, maschinell
+msgid "Zum Dozierendenportal"
+msgstr "До порталу викладачів"
+
+#: Components/Layout/PortalLayout.razor:24
+#, maschinell
+msgid "Zu „Meine vhs“"
+msgstr "До «Мій освітній центр»"
+
+#: Components/Layout/PortalLayout.razor:36
+#, maschinell
+msgid "Portal"
+msgstr "Портал"
+
+#: Components/Layout/PortalLayout.razor:72
+#: Components/Layout/PortalLayout.razor:81
+#, maschinell
+msgid "Termine"
+msgstr "Заняття"
+
+#: Components/Layout/PortalLayout.razor:73
+#, maschinell
+msgid "Kurse & Unterlagen"
+msgstr "Курси й матеріали"
+
+#: Components/Layout/PortalLayout.razor:74
+#, maschinell
+msgid "Honorar"
+msgstr "Гонорар"
+
+#: Components/Layout/PortalLayout.razor:75
+#, maschinell
+msgid "Nächstes Semester"
+msgstr "Наступний семестр"
+
+#: Components/Layout/PortalLayout.razor:76
+#: Components/Layout/PortalLayout.razor:84
+#, maschinell
+msgid "Meine Daten"
+msgstr "Мої дані"
+
+#: Components/Layout/PortalLayout.razor:82
+#, maschinell
+msgid "Buchungen"
+msgstr "Бронювання"
+
+#: Components/Layout/PortalLayout.razor:83
+#, maschinell
+msgid "Unterlagen & Rechnungen"
+msgstr "Документи й рахунки"
+
+#: Components/Layout/PortalLayout.razor:85
+#, maschinell
+msgid "Hilfe / Sprache"
+msgstr "Довідка / мова"
+
+#: VhsPerfektBefehle.cs:40
+#, maschinell
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen; darin 1 … 9 wählen"
+msgstr "Швидкий вибір для дзвінків і звернень на стійці; оберіть там 1 … 9"
+
+#: VhsPerfektBefehle.cs:72
+#, maschinell
+msgid "Persönlich"
+msgstr "Особисте"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:73
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr "пароль другий фактор ключ доступу"
+
+#: VhsPerfektBefehle.cs:74
+#, maschinell
+msgid "Zugänge verwalten"
+msgstr "Керувати доступами"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:74
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr "посилання доступ блокувати другий фактор"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:76
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anbieter kontakt"
+msgstr "постачальник контакт"
+
+#: VhsPerfektBefehle.cs:77
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "Показати сполучення клавіш"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:77
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "довідка клавіатура скорочення"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:28
+#, maschinell
+msgid "Startseite"
+msgstr "Головна сторінка"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "start übersicht was steht an"
+msgstr "головна огляд що треба"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wiedervorlage korb erledigen"
+msgstr "нагадування кошик виконати"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kennzahlen übersicht"
+msgstr "показники огляд"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "bedienung anleitung tour tastenkürzel"
+msgstr "користування інструкція тур скорочення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "programm kursliste veranstaltung"
+msgstr "програма список курсів захід"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:33
+#, maschinell
+msgid "Kurs anlegen"
+msgstr "Створити курс"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:33
+#, maschinell
+msgctxt "Stichwörter"
+msgid "neuer kurs"
+msgstr "новий курс"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:34
+#, maschinell
+msgctxt "Stichwörter"
+msgid "belegung räume woche"
+msgstr "зайнятість приміщення тиждень"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:35
+#, maschinell
+msgid "Orte und Räume"
+msgstr "Місця та приміщення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum gebäude außenstelle"
+msgstr "приміщення будівля філія"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "transponder schließanlage ausgabe rückgabe"
+msgstr "транспондер замки видача повернення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "bildschirm foyer heute im haus aushang"
+msgstr "екран фоє сьогодні в будівлі оголошення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "nachweis zulassung kursleitung"
+msgstr "підтвердження допуск викладач"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schulferien feiertag"
+msgstr "шкільні канікули свято"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "buchen tresen anmelden warteliste"
+msgstr "бронювати стійка записати список очікування"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "teilnehmende kursleitung kunden adresse"
+msgstr "учасники викладач клієнти адреса"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:42
+#, maschinell
+msgid "Person anlegen"
+msgstr "Створити особу"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "neue person"
+msgstr "нова особа"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:43
+#, maschinell
+msgid "Dubletten"
+msgstr "Дублікати"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:43
+#, maschinell
+msgctxt "Stichwörter"
+msgid "doppelt zusammenführen"
+msgstr "дубль об’єднати"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:44
+#, maschinell
+msgctxt "Stichwörter"
+msgid "check-in liste anwesend"
+msgstr "реєстрація список присутні"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:45
+#, maschinell
+msgctxt "Stichwörter"
+msgid "podium quiz abstimmung lern-app h5p werkzeug"
+msgstr "подіум вікторина голосування навчальний застосунок h5p інструмент"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:46
+#, maschinell
+msgctxt "Stichwörter"
+msgid "bamf integration lichtbild fahrtkosten"
+msgstr "bamf інтеграція фото витрати на проїзд"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:47
+#, maschinell
+msgid "Anliegen der Kursleitungen"
+msgstr "Запити викладачів"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:47
+#, maschinell
+msgctxt "Stichwörter"
+msgid "portal verfügbarkeit kursvorschlag"
+msgstr "портал доступність пропозиція курсу"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:48
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rechnung beleg buchhaltung"
+msgstr "рахунок документ бухгалтерія"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:49
+#, maschinell
+msgid "GoBD-Prüfung"
+msgstr "Перевірка GoBD"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:49
+#, maschinell
+msgctxt "Stichwörter"
+msgid "gobd export prüfer kette"
+msgstr "gobd експорт аудитор ланцюг"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:50
+#, maschinell
+msgid "Belege"
+msgstr "Документи"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:50
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rechnung gutschrift storno"
+msgstr "рахунок кредит-нота сторно"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:51
+#, maschinell
+msgid "Mahnwesen"
+msgstr "Нагадування про оплату"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:51
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mahnung mahnlauf zahlungserinnerung"
+msgstr "нагадування цикл нагадувань оплата"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:52
+#, maschinell
+msgid "Zahlungsläufe"
+msgstr "Платіжні цикли"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:52
+#, maschinell
+msgctxt "Stichwörter"
+msgid "lastschrift sepa einzug"
+msgstr "прямий дебет sepa стягнення"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:53
+#, maschinell
+msgid "Kontoauszüge"
+msgstr "Банківські виписки"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:53
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zahlungseingang camt bank"
+msgstr "надходження camt банк"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:54
+#, maschinell
+msgid "Honorare"
+msgstr "Гонорари"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:54
+#, maschinell
+msgctxt "Stichwörter"
+msgid "honorar abrechnung kursleitung"
+msgstr "гонорар розрахунок викладач"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:55
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mail brief versand"
+msgstr "лист пошта надсилання"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:56
+#, maschinell
+msgid "Rundschreiben"
+msgstr "Розсилки"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:56
+#, maschinell
+msgctxt "Stichwörter"
+msgid "serienmail newsletter rundmail"
+msgstr "масова розсилка новини розсилка"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:57
+#, maschinell
+msgctxt "Stichwörter"
+msgid "textvorlage mail brief"
+msgstr "шаблон тексту лист пошта"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:58
+#, maschinell
+msgctxt "Stichwörter"
+msgid "audit änderungen wer"
+msgstr "аудит зміни хто"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:59
+#, maschinell
+msgctxt "Stichwörter"
+msgid "löschen auskunft sperre aufbewahrung"
+msgstr "видалити запит інформації блокування зберігання"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:60
+#, maschinell
+msgctxt "Stichwörter"
+msgid "statistik export excel"
+msgstr "статистика експорт excel"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:61
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kufer altdaten csv"
+msgstr "kufer старі дані csv"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:62
+#, maschinell
+msgid "Betrieb und Sicherung"
+msgstr "Експлуатація та резервне копіювання"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:62
+#, maschinell
+msgctxt "Stichwörter"
+msgid "sicherung backup wiederherstellung"
+msgstr "резервна копія відновлення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:63
+#, maschinell
+msgctxt "Stichwörter"
+msgid "logo website benutzer konto"
+msgstr "логотип сайт користувач обліковий запис"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:64
+#, maschinell
+msgctxt "Stichwörter"
+msgid "ansprache du sie"
+msgstr "звертання ти ви"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:65
+#, maschinell
+msgctxt "Stichwörter"
+msgid "spezifikation kommentare"
+msgstr "специфікація коментарі"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:33
+#, maschinell
+msgid "Leitung"
+msgstr "Керівництво"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:34
+#, maschinell
+msgid "Verwaltungsleitung"
+msgstr "Керівник адміністрації"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:35
+#, maschinell
+msgid "Fachbereichsleitung"
+msgstr "Керівник напряму"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:36
+#, maschinell
+msgid "Teilnehmerservice"
+msgstr "Служба учасників"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:37
+#, maschinell
+msgid "Buchhaltung"
+msgstr "Бухгалтерія"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:38
+#, maschinell
+msgid "Integrationskurs-Team"
+msgstr "Команда інтеграційних курсів"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:39
+#, maschinell
+msgid "Systemverwaltung"
+msgstr "Системне адміністрування"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:40
+#, maschinell
+msgid "Dozierende"
+msgstr "Викладачі"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:41
+#, maschinell
+msgid "Teilnehmende"
+msgstr "Учасники"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:42
+#, maschinell
+msgid "Prüfung (nur lesen)"
+msgstr "Перевірка (лише читання)"

@@ -41,6 +41,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Sprachpakete der Oberfläche (webkern, WK-701 ff.): Sprachen/<sprache>.po, gepflegt mit dem Werkzeug „texte“ -->
+    <EmbeddedResource Include="Sprachen\*.po" LogicalName="Sprachen.%(Filename).po" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\VhsPerfekt.Application\VhsPerfekt.Application.csproj" />
     <ProjectReference Include="..\VhsPerfekt.Infrastructure\VhsPerfekt.Infrastructure.csproj" />
     <ProjectReference Include="..\VhsPerfekt.Adapters.Mocks\VhsPerfekt.Adapters.Mocks.csproj" />

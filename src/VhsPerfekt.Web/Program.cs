@@ -71,6 +71,8 @@ builder.Services.AddAnmeldung<VhsPerfektDbContext, VhsPerfektBruecke>(builder.Co
             return Task.CompletedTask;
         };
     });
+// Mehrsprachige Oberfläche (webkern, WK-701 ff.): Sprachpakete dieses Systems vor denen von webkern.
+Webkern.Oberflaeche.Sprache.SprachenErweiterungen.AddWebkernSprachen(builder.Services, builder.Configuration, typeof(App).Assembly);
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddHttpContextAccessor();
@@ -265,9 +267,9 @@ VhsPerfekt.Web.Betrieb.SchulungApi.UseSchulungWartung(app);
 
 app.UseSerilogRequestLogging();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseRequestLocalization("de-DE");
 app.UseAnmeldung();
 app.UseAuthentication();
+Webkern.Oberflaeche.Sprache.SprachenErweiterungen.UseWebkernSprachen(app);   // Sprache je Anfrage (Konto, Cookie, Browser); Formate bleiben deutsch
 app.UseAuthorization();
 VhsPerfekt.Web.Sicherheit.DozierendenBereich.UseDozierendenBereich(app);
 app.UseAntiforgery();
@@ -278,6 +280,7 @@ app.MapGet("/gesund", async (VhsPerfektDbContext db) => await db.Database.CanCon
     ? Results.Text("ok")
     : Results.Text("Datenbank nicht erreichbar", statusCode: StatusCodes.Status503ServiceUnavailable)).DisableRateLimiting();
 app.MapAnmeldung();
+Webkern.Oberflaeche.Sprache.SprachenErweiterungen.MapWebkernSprachen(app);
 app.MapPost("/rolle-wechseln", async (HttpContext http, [FromForm] string rolle, [FromForm] string? zurueck,
     IAuditProtokoll protokoll, VhsPerfektDbContext db) =>
 {

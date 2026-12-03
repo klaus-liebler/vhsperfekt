@@ -476,7 +476,7 @@ Das System läuft als ein Docker-Image im kommunalen Rechenzentrum und hält all
 | NFA-08 | Datensicherung | Tägliche konsistente Sicherung der Datenbank (pg_dump), Wiederherstellung bei jeder Sicherung in eine Wegwerf-Datenbank getestet |
 | NFA-09 | Nachvollziehbarkeit | Audit-Log manipulationsgeschützt (verkettete Hashes), Aufbewahrung nach Fristen (Buchungsbelege 10 Jahre, § 147 AO) |
 | NFA-10 | Schnittstellen | Alle Schnittstellen hinter Adaptern; Mock und echte Implementierung austauschbar per Konfiguration |
-| NFA-11 | Sprache | Oberfläche Deutsch, Teilnehmerportal mehrsprachig vorbereitet |
+| NFA-11 | Sprache | Oberfläche Deutsch, wählbar auch Englisch, Spanisch, Arabisch (rechts nach links) und Ukrainisch (Sprachpakete nach webkern WK-701 ff., Wahl je Konto, Cookie oder Browser). Umgestellt sind Kopf, Menü, Befehlssuche, Portalrahmen und Anmeldung; Seiteninhalte folgen schrittweise. Formate, Briefe, PDFs und Protokoll bleiben deutsch. |
 | NFA-12 | Wartbarkeit | Automatisierte Tests, Datenbankmigrationen versioniert, Open-Source-Bibliotheken mit kompatibler Lizenz |
 | NFA-13 | Bundesland | Landesspezifisches (Ferien, Feiertage, Landesstatistik, Förderregeln, Formulare) liegt hinter einer austauschbaren Länderkonfiguration. Stufe 1: NRW fest hinterlegt. |
 

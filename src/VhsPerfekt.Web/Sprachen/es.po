@@ -1,0 +1,871 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/Hauptmenue.cs:18
+#: Components/Layout/Hauptmenue.cs:19
+#: Components/Layout/Hauptmenue.cs:20
+#: Components/Layout/Hauptmenue.cs:21
+#, maschinell
+msgid "Übersicht"
+msgstr "Resumen"
+
+#: Components/Layout/Hauptmenue.cs:18
+#, maschinell
+msgid "Start"
+msgstr "Inicio"
+
+#: Components/Layout/Hauptmenue.cs:19
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:29
+#, maschinell
+msgid "Aufgaben"
+msgstr "Tareas"
+
+#: Components/Layout/Hauptmenue.cs:20
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:30
+#, maschinell
+msgid "Dashboard"
+msgstr "Panel"
+
+#: Components/Layout/Hauptmenue.cs:21
+#: Components/Layout/MainLayout.razor:71
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:31
+#, maschinell
+msgid "Hilfe"
+msgstr "Ayuda"
+
+#: Components/Layout/Hauptmenue.cs:22
+#: Components/Layout/Hauptmenue.cs:23
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:27
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Programm"
+msgstr "Programa"
+
+#: Components/Layout/Hauptmenue.cs:22
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:32
+#, maschinell
+msgid "Kurse"
+msgstr "Cursos"
+
+#: Components/Layout/Hauptmenue.cs:23
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:34
+#, maschinell
+msgid "Raumplan"
+msgstr "Plan de aulas"
+
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgid "Orte"
+msgstr "Lugares"
+
+#: Components/Layout/Hauptmenue.cs:25
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:37
+#, maschinell
+msgid "Info-Monitore"
+msgstr "Pantallas informativas"
+
+#: Components/Layout/Hauptmenue.cs:26
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:36
+#, maschinell
+msgid "Schlüssel"
+msgstr "Llaves"
+
+#: Components/Layout/Hauptmenue.cs:27
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:38
+#, maschinell
+msgid "Qualifikationen"
+msgstr "Cualificaciones"
+
+#: Components/Layout/Hauptmenue.cs:28
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:39
+#, maschinell
+msgid "Ferien und Feiertage"
+msgstr "Vacaciones y festivos"
+
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:32
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Teilnahme"
+msgstr "Participación"
+
+#: Components/Layout/Hauptmenue.cs:29
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:40
+#, maschinell
+msgid "Anmeldung"
+msgstr "Inscripción"
+
+#: Components/Layout/Hauptmenue.cs:30
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:41
+#, maschinell
+msgid "Personen"
+msgstr "Personas"
+
+#: Components/Layout/Hauptmenue.cs:31
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:44
+#, maschinell
+msgid "Anwesenheit"
+msgstr "Asistencia"
+
+#: Components/Layout/Hauptmenue.cs:32
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:45
+#, maschinell
+msgid "Unterrichts-Apps"
+msgstr "Apps de clase"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:46
+#, maschinell
+msgid "Integrationskurse"
+msgstr "Cursos de integración"
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Anliegen Kursleitungen"
+msgstr "Solicitudes de docentes"
+
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+#, maschinell
+msgid "Verwaltung"
+msgstr "Administración"
+
+#: Components/Layout/Hauptmenue.cs:35
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:48
+#, maschinell
+msgid "Finanzen"
+msgstr "Finanzas"
+
+#: Components/Layout/Hauptmenue.cs:36
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:55
+#, maschinell
+msgid "Postausgang"
+msgstr "Bandeja de salida"
+
+#: Components/Layout/Hauptmenue.cs:37
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:57
+#, maschinell
+msgid "Vorlagen"
+msgstr "Plantillas"
+
+#: Components/Layout/Hauptmenue.cs:38
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:58
+#, maschinell
+msgid "Protokoll"
+msgstr "Registro"
+
+#: Components/Layout/Hauptmenue.cs:39
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:59
+#, maschinell
+msgid "Datenschutz"
+msgstr "Protección de datos"
+
+#: Components/Layout/Hauptmenue.cs:40
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:60
+#, maschinell
+msgid "Auswertungen"
+msgstr "Informes"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "SmartStatistics"
+msgstr "SmartStatistics"
+
+#: Components/Layout/Hauptmenue.cs:42
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:61
+#, maschinell
+msgid "Import"
+msgstr "Importación"
+
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Betrieb"
+msgstr "Operación"
+
+#: Components/Layout/Hauptmenue.cs:44
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:63
+#, maschinell
+msgid "Einstellungen"
+msgstr "Ajustes"
+
+#: Components/Layout/Hauptmenue.cs:45
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:65
+#, maschinell
+msgid "Dokumentation"
+msgstr "Documentación"
+
+#: Components/Layout/LeeresLayout.razor:6
+#: Components/Layout/MainLayout.razor:36
+#: Components/Layout/PortalLayout.razor:47
+#: VhsPerfektBefehle.cs:76
+#, maschinell
+msgid "Impressum"
+msgstr "Aviso legal"
+
+#: Components/Layout/MainLayout.razor:19
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "Navegación principal"
+
+#: Components/Layout/MainLayout.razor:36
+#, maschinell
+msgid "Phase B · bis Iteration 9"
+msgstr "Fase B · hasta la iteración 9"
+
+#: Components/Layout/MainLayout.razor:36
+#, maschinell
+msgid "Entwicklungsstand, Mock-Anbindungen"
+msgstr "Versión de desarrollo, conexiones simuladas"
+
+#: Components/Layout/MainLayout.razor:42
+#, maschinell
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen (auch mit F8)"
+msgstr "Selección rápida para llamadas y consultas en el mostrador (también con F8)"
+
+#: Components/Layout/MainLayout.razor:42
+#, maschinell
+msgid "Schnell"
+msgstr "Rápido"
+
+#: Components/Layout/MainLayout.razor:50
+#, maschinell
+msgid "Angemeldet als"
+msgstr "Sesión iniciada como"
+
+#: Components/Layout/MainLayout.razor:56
+#: Components/Layout/MainLayout.razor:69
+#, maschinell
+msgid "Rolle"
+msgstr "Rol"
+
+#: Components/Layout/MainLayout.razor:58
+#, maschinell
+msgid "Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr."
+msgstr "Cambiar el rol activo: las tareas y los permisos dependen de él."
+
+#: Components/Layout/MainLayout.razor:64
+#, maschinell
+msgid "wechseln"
+msgstr "cambiar"
+
+#: Components/Layout/MainLayout.razor:69
+#, maschinell
+msgid "Ihrem Konto ist nur diese eine Rolle zugeordnet."
+msgstr "Su cuenta solo tiene asignado este rol."
+
+#: Components/Layout/MainLayout.razor:71
+#, maschinell
+msgid "Bedienung, Abläufe Schritt für Schritt, geführte Touren"
+msgstr "Manejo, procesos paso a paso, recorridos guiados"
+
+#: Components/Layout/MainLayout.razor:72
+#, maschinell
+msgid "Wie Sie angesprochen werden (Du/Sie, förmlich/freundlich)"
+msgstr "Cómo se le trata (tú/usted)"
+
+#: Components/Layout/MainLayout.razor:72
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:64
+#, maschinell
+msgid "Meine Einstellungen"
+msgstr "Mis ajustes"
+
+#: Components/Layout/MainLayout.razor:75
+#, maschinell
+msgid "Mit einem anderen Demokonto anmelden (nur Übungsbetrieb)"
+msgstr "Iniciar sesión con otra cuenta de demostración (solo en modo de práctica)"
+
+#: Components/Layout/MainLayout.razor:75
+#, maschinell
+msgid "Konto wechseln"
+msgstr "Cambiar de cuenta"
+
+#: Components/Layout/MainLayout.razor:77
+#, maschinell
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Konten"
+msgstr "Contraseña, segundo factor, claves de acceso, cuentas vinculadas"
+
+#: Components/Layout/MainLayout.razor:77
+#: VhsPerfektBefehle.cs:73
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "Inicio de sesión y seguridad"
+
+#: Components/Layout/MainLayout.razor:80
+#, maschinell
+msgid "Zugänge aller Konten: Zugangslinks, Sperren, zweiten Faktor zurücksetzen"
+msgstr "Accesos de todas las cuentas: enlaces de acceso, bloqueos, restablecer el segundo factor"
+
+#: Components/Layout/MainLayout.razor:80
+#, maschinell
+msgid "Zugänge"
+msgstr "Accesos"
+
+#: Components/Layout/MainLayout.razor:84
+#: Components/Layout/PortalLayout.razor:29
+#, maschinell
+msgid "Abmelden"
+msgstr "Cerrar sesión"
+
+#: Components/Layout/MainLayout.razor:89
+#, maschinell
+msgid "Alle Mails und Schnittstellen werden nur simuliert; nichts verlässt das System."
+msgstr "Todos los correos e interfaces solo se simulan; nada sale del sistema."
+
+#: Components/Layout/MainLayout.razor:89
+#, maschinell
+msgid "Testsystem"
+msgstr "Sistema de prueba"
+
+#: Components/Layout/MainLayout.razor:89
+#, maschinell
+msgid "Entwicklung"
+msgstr "Desarrollo"
+
+#: Components/Layout/MainLayout.razor:89
+#, maschinell
+msgid "Mock-Anbindungen"
+msgstr "conexiones simuladas"
+
+#: Components/Layout/MainLayout.razor:98
+#, maschinell
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr "Se ha producido un error inesperado."
+
+#: Components/Layout/MainLayout.razor:99
+#, maschinell
+msgid "Neu laden"
+msgstr "Recargar"
+
+#: Components/Layout/MainLayout.razor:114
+#, maschinell
+msgid "Schnellauswahl"
+msgstr "Selección rápida"
+
+#: Components/Layout/PortalLayout.razor:10
+#, maschinell
+msgid "Meine vhs"
+msgstr "Mi centro de formación"
+
+#: Components/Layout/PortalLayout.razor:10
+#, maschinell
+msgid "Dozierendenportal"
+msgstr "Portal docente"
+
+#: Components/Layout/PortalLayout.razor:11
+#: Components/Zugang/AnmeldeKopf.razor:5
+#, maschinell
+msgid "Volkshochschule"
+msgstr "Centro de formación de adultos"
+
+#: Components/Layout/PortalLayout.razor:24
+#, maschinell
+msgid "Zum Dozierendenportal"
+msgstr "Al portal docente"
+
+#: Components/Layout/PortalLayout.razor:24
+#, maschinell
+msgid "Zu „Meine vhs“"
+msgstr "A «Mi centro de formación»"
+
+#: Components/Layout/PortalLayout.razor:36
+#, maschinell
+msgid "Portal"
+msgstr "Portal"
+
+#: Components/Layout/PortalLayout.razor:72
+#: Components/Layout/PortalLayout.razor:81
+#, maschinell
+msgid "Termine"
+msgstr "Citas"
+
+#: Components/Layout/PortalLayout.razor:73
+#, maschinell
+msgid "Kurse & Unterlagen"
+msgstr "Cursos y materiales"
+
+#: Components/Layout/PortalLayout.razor:74
+#, maschinell
+msgid "Honorar"
+msgstr "Honorarios"
+
+#: Components/Layout/PortalLayout.razor:75
+#, maschinell
+msgid "Nächstes Semester"
+msgstr "Próximo semestre"
+
+#: Components/Layout/PortalLayout.razor:76
+#: Components/Layout/PortalLayout.razor:84
+#, maschinell
+msgid "Meine Daten"
+msgstr "Mis datos"
+
+#: Components/Layout/PortalLayout.razor:82
+#, maschinell
+msgid "Buchungen"
+msgstr "Reservas"
+
+#: Components/Layout/PortalLayout.razor:83
+#, maschinell
+msgid "Unterlagen & Rechnungen"
+msgstr "Documentos y facturas"
+
+#: Components/Layout/PortalLayout.razor:85
+#, maschinell
+msgid "Hilfe / Sprache"
+msgstr "Ayuda / idioma"
+
+#: VhsPerfektBefehle.cs:40
+#, maschinell
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen; darin 1 … 9 wählen"
+msgstr "Selección rápida para llamadas y consultas en el mostrador; elija 1 … 9"
+
+#: VhsPerfektBefehle.cs:72
+#, maschinell
+msgid "Persönlich"
+msgstr "Personal"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:73
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr "contraseña segundo factor clave acceso"
+
+#: VhsPerfektBefehle.cs:74
+#, maschinell
+msgid "Zugänge verwalten"
+msgstr "Gestionar accesos"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:74
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr "enlace acceso bloquear segundo factor"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:76
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anbieter kontakt"
+msgstr "proveedor contacto"
+
+#: VhsPerfektBefehle.cs:77
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "Mostrar atajos de teclado"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: VhsPerfektBefehle.cs:77
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "ayuda teclado atajos"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:28
+#, maschinell
+msgid "Startseite"
+msgstr "Página de inicio"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "start übersicht was steht an"
+msgstr "inicio resumen pendiente"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wiedervorlage korb erledigen"
+msgstr "seguimiento bandeja pendiente"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kennzahlen übersicht"
+msgstr "indicadores resumen"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "bedienung anleitung tour tastenkürzel"
+msgstr "manejo guía recorrido atajos"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "programm kursliste veranstaltung"
+msgstr "programa lista cursos evento"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:33
+#, maschinell
+msgid "Kurs anlegen"
+msgstr "Crear curso"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:33
+#, maschinell
+msgctxt "Stichwörter"
+msgid "neuer kurs"
+msgstr "nuevo curso"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:34
+#, maschinell
+msgctxt "Stichwörter"
+msgid "belegung räume woche"
+msgstr "ocupación aulas semana"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:35
+#, maschinell
+msgid "Orte und Räume"
+msgstr "Lugares y aulas"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum gebäude außenstelle"
+msgstr "aula edificio sede"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "transponder schließanlage ausgabe rückgabe"
+msgstr "transpondedor cerradura entrega devolución"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "bildschirm foyer heute im haus aushang"
+msgstr "pantalla vestíbulo hoy en el edificio aviso"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "nachweis zulassung kursleitung"
+msgstr "certificado autorización docente"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schulferien feiertag"
+msgstr "vacaciones escolares festivo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "buchen tresen anmelden warteliste"
+msgstr "reservar mostrador inscribir lista espera"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "teilnehmende kursleitung kunden adresse"
+msgstr "participantes docente clientes dirección"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:42
+#, maschinell
+msgid "Person anlegen"
+msgstr "Crear persona"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "neue person"
+msgstr "nueva persona"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:43
+#, maschinell
+msgid "Dubletten"
+msgstr "Duplicados"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:43
+#, maschinell
+msgctxt "Stichwörter"
+msgid "doppelt zusammenführen"
+msgstr "duplicado fusionar"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:44
+#, maschinell
+msgctxt "Stichwörter"
+msgid "check-in liste anwesend"
+msgstr "registro lista presente"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:45
+#, maschinell
+msgctxt "Stichwörter"
+msgid "podium quiz abstimmung lern-app h5p werkzeug"
+msgstr "podio cuestionario votación app aprendizaje h5p herramienta"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:46
+#, maschinell
+msgctxt "Stichwörter"
+msgid "bamf integration lichtbild fahrtkosten"
+msgstr "bamf integración foto gastos viaje"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:47
+#, maschinell
+msgid "Anliegen der Kursleitungen"
+msgstr "Solicitudes de los docentes"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:47
+#, maschinell
+msgctxt "Stichwörter"
+msgid "portal verfügbarkeit kursvorschlag"
+msgstr "portal disponibilidad propuesta curso"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:48
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rechnung beleg buchhaltung"
+msgstr "factura comprobante contabilidad"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:49
+#, maschinell
+msgid "GoBD-Prüfung"
+msgstr "Auditoría GoBD"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:49
+#, maschinell
+msgctxt "Stichwörter"
+msgid "gobd export prüfer kette"
+msgstr "gobd exportación auditor cadena"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:50
+#, maschinell
+msgid "Belege"
+msgstr "Comprobantes"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:50
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rechnung gutschrift storno"
+msgstr "factura abono anulación"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:51
+#, maschinell
+msgid "Mahnwesen"
+msgstr "Reclamaciones de pago"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:51
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mahnung mahnlauf zahlungserinnerung"
+msgstr "reclamación ciclo recordatorio pago"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:52
+#, maschinell
+msgid "Zahlungsläufe"
+msgstr "Ciclos de pago"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:52
+#, maschinell
+msgctxt "Stichwörter"
+msgid "lastschrift sepa einzug"
+msgstr "domiciliación sepa cobro"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:53
+#, maschinell
+msgid "Kontoauszüge"
+msgstr "Extractos bancarios"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:53
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zahlungseingang camt bank"
+msgstr "cobro camt banco"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:54
+#, maschinell
+msgid "Honorare"
+msgstr "Honorarios"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:54
+#, maschinell
+msgctxt "Stichwörter"
+msgid "honorar abrechnung kursleitung"
+msgstr "honorario liquidación docente"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:55
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mail brief versand"
+msgstr "correo carta envío"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:56
+#, maschinell
+msgid "Rundschreiben"
+msgstr "Circulares"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:56
+#, maschinell
+msgctxt "Stichwörter"
+msgid "serienmail newsletter rundmail"
+msgstr "correo masivo boletín circular"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:57
+#, maschinell
+msgctxt "Stichwörter"
+msgid "textvorlage mail brief"
+msgstr "plantilla texto correo carta"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:58
+#, maschinell
+msgctxt "Stichwörter"
+msgid "audit änderungen wer"
+msgstr "auditoría cambios quién"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:59
+#, maschinell
+msgctxt "Stichwörter"
+msgid "löschen auskunft sperre aufbewahrung"
+msgstr "borrar información bloqueo conservación"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:60
+#, maschinell
+msgctxt "Stichwörter"
+msgid "statistik export excel"
+msgstr "estadística exportación excel"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:61
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kufer altdaten csv"
+msgstr "kufer datos antiguos csv"
+
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:62
+#, maschinell
+msgid "Betrieb und Sicherung"
+msgstr "Operación y copia de seguridad"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:62
+#, maschinell
+msgctxt "Stichwörter"
+msgid "sicherung backup wiederherstellung"
+msgstr "copia de seguridad restauración"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:63
+#, maschinell
+msgctxt "Stichwörter"
+msgid "logo website benutzer konto"
+msgstr "logotipo sitio web usuario cuenta"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:64
+#, maschinell
+msgctxt "Stichwörter"
+msgid "ansprache du sie"
+msgstr "tratamiento tú usted"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../VhsPerfekt.Application/Oberflaeche/Funktionskatalog.cs:65
+#, maschinell
+msgctxt "Stichwörter"
+msgid "spezifikation kommentare"
+msgstr "especificación comentarios"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:33
+#, maschinell
+msgid "Leitung"
+msgstr "Dirección"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:34
+#, maschinell
+msgid "Verwaltungsleitung"
+msgstr "Jefatura de administración"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:35
+#, maschinell
+msgid "Fachbereichsleitung"
+msgstr "Jefatura de departamento"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:36
+#, maschinell
+msgid "Teilnehmerservice"
+msgstr "Atención a participantes"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:37
+#, maschinell
+msgid "Buchhaltung"
+msgstr "Contabilidad"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:38
+#, maschinell
+msgid "Integrationskurs-Team"
+msgstr "Equipo de cursos de integración"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:39
+#, maschinell
+msgid "Systemverwaltung"
+msgstr "Administración del sistema"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:40
+#, maschinell
+msgid "Dozierende"
+msgstr "Docentes"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:41
+#, maschinell
+msgid "Teilnehmende"
+msgstr "Participantes"
+
+#: ../VhsPerfekt.Application/Sicherheit/Rolle.cs:42
+#, maschinell
+msgid "Prüfung (nur lesen)"
+msgstr "Auditoría (solo lectura)"

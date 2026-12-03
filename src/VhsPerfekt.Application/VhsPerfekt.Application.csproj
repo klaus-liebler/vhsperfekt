@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VhsPerfekt.Domain\VhsPerfekt.Domain.csproj" />
+    <!-- Texte.N: Menü- und Befehlstexte für die Sprachpakete markieren (ohne ASP.NET) -->
+    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sprache\Webkern.Sprache.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,7 +2,7 @@
 @using VhsPerfekt.Application.Stammdaten
 @inject IServiceScopeFactory Bereiche
 
-<div class="vhs-brand"><b>VhsPerfekt</b><span>@(einrichtung?.Name ?? "Volkshochschule")</span></div>
+<div class="vhs-brand"><b>VhsPerfekt</b><span>@(einrichtung?.Name ?? T["Volkshochschule"])</span></div>
 <h1>@Titel</h1>
 
 @code {

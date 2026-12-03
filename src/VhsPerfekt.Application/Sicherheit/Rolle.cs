@@ -1,3 +1,5 @@
+using Webkern.Sprache;
+
 namespace VhsPerfekt.Application.Sicherheit;
 
 /// <summary>
@@ -25,18 +27,19 @@ public enum Rolle
 
 public static class RollenExtensions
 {
+    /// <summary>Deutscher Anzeigename (Schlüssel der Sprachpakete; in der Oberfläche über <c>T[…]</c> anzeigen).</summary>
     public static string Anzeigename(this Rolle rolle) => rolle switch
     {
-        Rolle.Leitung => "Leitung",
-        Rolle.Verwaltungsleitung => "Verwaltungsleitung",
-        Rolle.Fachbereichsleitung => "Fachbereichsleitung",
-        Rolle.Teilnehmerservice => "Teilnehmerservice",
-        Rolle.Buchhaltung => "Buchhaltung",
-        Rolle.IntegrationskursTeam => "Integrationskurs-Team",
-        Rolle.Systemverwaltung => "Systemverwaltung",
-        Rolle.Dozierende => "Dozierende",
-        Rolle.Teilnehmende => "Teilnehmende",
-        Rolle.Pruefung => "Prüfung (nur lesen)",
+        Rolle.Leitung => Texte.N("Leitung"),
+        Rolle.Verwaltungsleitung => Texte.N("Verwaltungsleitung"),
+        Rolle.Fachbereichsleitung => Texte.N("Fachbereichsleitung"),
+        Rolle.Teilnehmerservice => Texte.N("Teilnehmerservice"),
+        Rolle.Buchhaltung => Texte.N("Buchhaltung"),
+        Rolle.IntegrationskursTeam => Texte.N("Integrationskurs-Team"),
+        Rolle.Systemverwaltung => Texte.N("Systemverwaltung"),
+        Rolle.Dozierende => Texte.N("Dozierende"),
+        Rolle.Teilnehmende => Texte.N("Teilnehmende"),
+        Rolle.Pruefung => Texte.N("Prüfung (nur lesen)"),
         _ => rolle.ToString(),
     };
 

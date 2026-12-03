@@ -41,11 +41,11 @@ else if (t is { } tab)
         <p class="vhs-small vhs-muted" style="margin:0">@tab.Beschreibung</p>
         <div class="vhs-tbl">
             <table>
-                <thead><tr>@foreach (var s in tab.Spalten) { <th style="@(s.Typ == Spaltentyp.Text ? "" : "text-align:right")">@s.Titel</th> }</tr></thead>
+                <thead><tr>@foreach (var s in tab.Spalten) { <th style="@(s.Typ == Spaltentyp.Text ? "" : "text-align:end")">@s.Titel</th> }</tr></thead>
                 <tbody>
                     @foreach (var z in tab.Zeilen.Take(300))
                     {
-                        <tr>@for (var i = 0; i < tab.Spalten.Count; i++) { <td style="@(tab.Spalten[i].Typ == Spaltentyp.Text ? "" : "text-align:right")">@Tabelle.Text(z[i], tab.Spalten[i].Typ)</td> }</tr>
+                        <tr>@for (var i = 0; i < tab.Spalten.Count; i++) { <td style="@(tab.Spalten[i].Typ == Spaltentyp.Text ? "" : "text-align:end")">@Tabelle.Text(z[i], tab.Spalten[i].Typ)</td> }</tr>
                     }
                 </tbody>
             </table>

@@ -69,12 +69,14 @@ enthalten), Docker Desktop (nur für `-Tests`).
 
 ## 3 · Installieren und aktualisieren (ein Aufruf)
 
-**Wo: 💻 Entwicklungsrechner.** Erstinstallation und Update sind derselbe Befehl:
+**Wo: 💻 Entwicklungsrechner.** Einmalig das Ziel in `deploy\server\konfiguration.lokal.env` eintragen (nicht im Repository,
+Vorlage `extern\webkern\deploy\server\konfiguration.lokal.env.beispiel`): `SERVER="admin@vhs.example.org"`. Erstinstallation und Update sind derselbe Befehl:
 
 ```powershell
-.\deploy\server\deploy.ps1 -Server admin@vhs.example.org -NurPruefen        # erst nur prüfen und den Plan zeigen
-.\deploy\server\deploy.ps1 -Server admin@vhs.example.org -HttpPasswort neu -ErsterZugang admin   # Erstinstallation
-.\deploy\server\deploy.ps1 -Server admin@vhs.example.org                    # jedes spätere Update
+.\deploy\server\deploy.ps1 -NurPruefen        # erst nur prüfen und den Plan zeigen
+.\deploy\server\deploy.ps1 -HttpPasswort neu -ErsterZugang admin   # Erstinstallation
+.\deploy\server\deploy.ps1                    # jedes spätere Update
+.\deploy\server\deploy.ps1 -Server admin@test.example.org -NurPruefen   # einmalig ein anderes Ziel
 ```
 
 Was dabei passiert:
@@ -93,7 +95,7 @@ Was dabei passiert:
 
 | Option | Standard | Wirkung |
 |---|---|---|
-| `-Server admin@host` | **Pflicht** | wohin ausgerollt wird (auch ein Name aus `.ssh\config`) |
+| `-Server admin@host` | `SERVER` aus `konfiguration.lokal.env` (eins von beiden ist nötig) | wohin ausgerollt wird (auch ein Name aus `.ssh\config`) |
 | `-Hostname name` | aus der Konfiguration bzw. aus `-Server` | öffentlicher Hostname (Links, nginx, Zertifikat) |
 | `-NurPruefen` | aus | nur Vorabprüfung und Plan, nichts ändern |
 | `-DbNeu` | aus | Datenbank beiseitelegen und neu aufbauen (rote Warnung, „ja“ eintippen) |

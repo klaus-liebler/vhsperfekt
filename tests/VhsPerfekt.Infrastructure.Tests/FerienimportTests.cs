@@ -202,4 +202,21 @@ public class FerienimportTests
             : []);
         vorschau.Termine.Count(x => x.Findet).ShouldBe(3);
     }
+
+    [Fact]
+    public async Task Ferien_mit_KMK_Titel_erscheinen_gekuerzt_und_mit_Land_in_Vorschau_und_Serie()
+    {
+        await using var t = await TestDatenbank.ErzeugenAsync();
+        var datei = Datei(("kmk@test", "Herbst - Nordrhein-Westfalen - Ferien im Schuljahr 2026/2027", new(2026, 10, 17), new(2026, 10, 31)));
+
+        var ergebnis = await MitDienstAsync(t, d => d.FerienUebernehmenAsync("nrw.ics", datei, Ct));
+        ergebnis.Zeilen.ShouldHaveSingleItem().Name.ShouldBe("Ferien Herbst (Nordrhein-Westfalen)");
+
+        await using var db = t.NeuerKontext();
+        var kalender = await new ProgrammSpeicher(db, Landesregeln.Nrw).KalenderAsync(Ct);
+        Seriengenerator.Erzeugen(new Serienregel
+        {
+            Start = new DateOnly(2026, 10, 21), Anzahl = 1, Wochentage = [DayOfWeek.Wednesday], Beginn = new TimeOnly(18, 0), DauerMinuten = 90, FerienAuslassen = true,
+        }, kalender)[0].AusgelassenWeil.ShouldBe("Ferien: Ferien Herbst (Nordrhein-Westfalen)");
+    }
 }

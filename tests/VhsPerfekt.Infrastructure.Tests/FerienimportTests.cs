@@ -217,6 +217,6 @@ public class FerienimportTests
         Seriengenerator.Erzeugen(new Serienregel
         {
             Start = new DateOnly(2026, 10, 21), Anzahl = 1, Wochentage = [DayOfWeek.Wednesday], Beginn = new TimeOnly(18, 0), DauerMinuten = 90, FerienAuslassen = true,
-        }, kalender)[0].AusgelassenWeil.ShouldBe("Ferien: Ferien Herbst (Nordrhein-Westfalen)");
+        }, kalender)[0].AusgelassenWeil.ShouldBe("Ferien Herbst (Nordrhein-Westfalen)");
     }
 }

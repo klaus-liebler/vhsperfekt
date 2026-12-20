@@ -141,7 +141,7 @@ public static class Seriengenerator
                 var beginn = datum.ToDateTime(regel.Beginn);
                 // Gesetzliche Feiertage werden immer ausgelassen.
                 var grund = kalender.Feiertag(datum) is { } f ? $"Feiertag: {f}"
-                    : regel.FerienAuslassen && kalender.Ferien(datum) is { } fe ? $"Ferien: {fe}"
+                    : regel.FerienAuslassen && kalender.Ferien(datum) is { } fe ? (fe.StartsWith("Ferien", StringComparison.OrdinalIgnoreCase) ? fe : $"Ferien: {fe}")
                     : null;
                 ergebnis.Add(new Serientermin(datum, beginn, beginn.AddMinutes(regel.DauerMinuten), grund));
                 if (grund is null)

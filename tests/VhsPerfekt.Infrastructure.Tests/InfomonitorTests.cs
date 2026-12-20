@@ -20,7 +20,7 @@ public sealed class InfomonitorTests
     }
 
     private static InfomonitorDienst Dienst(TestDatenbank t, VhsPerfektDbContext db, Benutzer wer)
-        => new(new InfomonitorSpeicher(db), new ProgrammSpeicher(db), new AuditProtokoll(db, new TestBenutzer(wer), t.Uhr), new TestBenutzer(wer), t.Uhr);
+        => new(new InfomonitorSpeicher(db), new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new AuditProtokoll(db, new TestBenutzer(wer), t.Uhr), new TestBenutzer(wer), t.Uhr);
 
     [Fact]
     public async Task Zeigt_die_Kurse_des_Standorts_mit_Ausfall_und_schuetzt_die_Adresse()

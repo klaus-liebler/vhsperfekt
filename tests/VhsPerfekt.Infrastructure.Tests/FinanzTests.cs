@@ -51,17 +51,17 @@ public class FinanzTests
         var anmeldungSpeicher = new AnmeldungSpeicher(db);
         var zugang = new VhsPerfekt.Application.Durchfuehrung.CheckinZugang(new ZugangstokenSpeicher(db), new VhsPerfekt.Application.Durchfuehrung.OeffentlicheAdresse(new Uri("https://vhs.example/")),
             protokoll, benutzer, t.Uhr);
-        var anmeldung = new AnmeldungDienst(anmeldungSpeicher, new ProgrammSpeicher(db), new PersonenSpeicher(db), anmeldungSpeicher, new StammdatenSpeicher(db), post, protokoll,
+        var anmeldung = new AnmeldungDienst(anmeldungSpeicher, new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), anmeldungSpeicher, new StammdatenSpeicher(db), post, protokoll,
             benutzer, t.Uhr, zugang, new QrCodeErzeuger());
-        var dokumente = new DokumentDienst(new DokumentSpeicher(db), anmeldungSpeicher, new ProgrammSpeicher(db), new PersonenSpeicher(db), new DurchfuehrungSpeicher(db),
+        var dokumente = new DokumentDienst(new DokumentSpeicher(db), anmeldungSpeicher, new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), new DurchfuehrungSpeicher(db),
             new StammdatenSpeicher(db), briefPdf ?? new BriefPdf(new QrCodeErzeuger()), links, zugang, protokoll, benutzer, t.Uhr);
         var speicher = new FinanzSpeicher(db);
         var fp = new Finanzprotokoll(db, benutzer, t.Uhr);
-        var finanzen = new FinanzDienst(speicher, fp, new PersonenSpeicher(db), new ProgrammSpeicher(db), new StammdatenSpeicher(db), dokumente, post, protokoll, benutzer, t.Uhr);
+        var finanzen = new FinanzDienst(speicher, fp, new PersonenSpeicher(db), new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new StammdatenSpeicher(db), dokumente, post, protokoll, benutzer, t.Uhr);
         var zahlungen = new ZahlungsDienst(speicher, fp, finanzen, new PersonenSpeicher(db), new StammdatenSpeicher(db), post, protokoll, benutzer, t.Uhr);
         var mahnungen = new MahnDienst(speicher, fp, finanzen, protokoll, benutzer, t.Uhr);
         var honorare = new HonorarDienst(speicher, fp, finanzen, new HonorarModelle([new HonorarProUe(), new HonorarBasisUeTeilnehmende()]), new PersonenSpeicher(db),
-            new VhsPerfekt.Application.Programm.Entfernungen(new ProgrammSpeicher(db), new VhsPerfekt.Adapters.Mocks.MockGeokodierer(), t.Uhr), protokoll, t.Uhr);
+            new VhsPerfekt.Application.Programm.Entfernungen(new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new VhsPerfekt.Adapters.Mocks.MockGeokodierer(), t.Uhr), protokoll, t.Uhr);
         var gobd = new GobdDienst(speicher, fp, finanzen, new DatenschutzSpeicher(db), new StammdatenSpeicher(db), post, protokoll, t.Uhr);
         var aufgaben = new AufgabenDienst(new AufgabenSpeicher(db), new StammdatenSpeicher(db), protokoll, benutzer, t.Uhr);
         var routinen = new FinanzRoutinen(finanzen, zahlungen, mahnungen, honorare, speicher, aufgaben, t.Uhr);
@@ -84,7 +84,7 @@ public class FinanzTests
         kurs.SerieFestlegen(new Serienregel
         {
             Start = new DateOnly(2026, 11, 2), Anzahl = 8, Wochentage = [DayOfWeek.Monday], Beginn = new TimeOnly(18, 0), DauerMinuten = 90, OrtIds = [raum.Id],
-        }, Kalender.OhneFerien, new DateOnly(2027, 6, 30));
+        }, Testkalender.OhneFerien, new DateOnly(2027, 6, 30));
         if (auftraggeber is { } a)
         {
             kurs.MitSichtbarkeit(Sichtbarkeit.Intern, a);

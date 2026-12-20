@@ -9,7 +9,7 @@ using VhsPerfekt.Infrastructure.Personen;
 
 namespace VhsPerfekt.Infrastructure.Programm;
 
-internal sealed class ProgrammSpeicher(VhsPerfektDbContext db) : IProgrammSpeicher
+internal sealed class ProgrammSpeicher(VhsPerfektDbContext db, ILandesregeln regeln) : IProgrammSpeicher
 {
     public Task<Namen> LadenAsync(IEnumerable<Guid> personen, IEnumerable<Guid> orte, IEnumerable<Guid> organisationen, CancellationToken abbruch = default)
         => new Personen.Namensquelle(db).LadenAsync(personen, orte, organisationen, abbruch);
@@ -149,10 +149,13 @@ internal sealed class ProgrammSpeicher(VhsPerfektDbContext db) : IProgrammSpeich
     public Task<Ort?> OrtLadenAsync(Guid id, CancellationToken abbruch = default)
         => db.Orte.FirstOrDefaultAsync(o => o.Id == id, abbruch);
 
-    public async Task<Kalender> KalenderAsync(CancellationToken abbruch = default) => new(await FerienAsync(abbruch));
+    public async Task<Kalender> KalenderAsync(CancellationToken abbruch = default) => new(await FerienAsync(abbruch), regeln);
 
     public async Task<IReadOnlyList<Ferienzeitraum>> FerienAsync(CancellationToken abbruch = default)
         => await db.Ferien.AsNoTracking().OrderBy(f => f.Von).ToListAsync(abbruch);
+
+    public async Task<IReadOnlyList<Ferienzeitraum>> FerienLadenAsync(CancellationToken abbruch = default)
+        => await db.Ferien.OrderBy(f => f.Von).ThenBy(f => f.Id).ToListAsync(abbruch);
 
     public async Task<IReadOnlyList<PlanTermin>> TermineAsync(DateTime von, DateTime bis, CancellationToken abbruch = default)
     {

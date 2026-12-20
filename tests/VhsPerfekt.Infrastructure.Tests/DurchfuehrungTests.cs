@@ -42,14 +42,14 @@ public class DurchfuehrungTests
     private static AnwesenheitDienst Anwesenheit(TestDatenbank t, VhsPerfektDbContext db, Benutzer? wer = null)
     {
         var benutzer = new TestBenutzer(wer ?? Tresen);
-        return new AnwesenheitDienst(new DurchfuehrungSpeicher(db), new AnmeldungSpeicher(db), new ProgrammSpeicher(db), new PersonenSpeicher(db), new LeereKonten(),
+        return new AnwesenheitDienst(new DurchfuehrungSpeicher(db), new AnmeldungSpeicher(db), new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), new LeereKonten(),
             new Termincodes(new ZugangstokenSpeicher(db), t.Uhr), Zugang(t, db), new AuditProtokoll(db, benutzer, t.Uhr), benutzer, t.Uhr);
     }
 
     private static DokumentDienst Dokumente(TestDatenbank t, VhsPerfektDbContext db)
     {
         var benutzer = new TestBenutzer(Tresen);
-        return new DokumentDienst(new DokumentSpeicher(db), new AnmeldungSpeicher(db), new ProgrammSpeicher(db), new PersonenSpeicher(db), new DurchfuehrungSpeicher(db),
+        return new DokumentDienst(new DokumentSpeicher(db), new AnmeldungSpeicher(db), new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), new DurchfuehrungSpeicher(db),
             new StammdatenSpeicher(db), new BriefPdf(new QrCodeErzeuger()), new Uebersetzungslinks(new Uri("https://vhs.example/")), Zugang(t, db),
             new AuditProtokoll(db, benutzer, t.Uhr), benutzer, t.Uhr);
     }
@@ -74,7 +74,7 @@ public class DurchfuehrungTests
         kurs.SerieFestlegen(new Serienregel
         {
             Start = start, Anzahl = termine, Wochentage = [DayOfWeek.Tuesday], Beginn = new TimeOnly(18, 0), DauerMinuten = 90, OrtIds = [raum.Id, online.Id],
-        }, Kalender.OhneFerien, start.AddDays(365));
+        }, Testkalender.OhneFerien, start.AddDays(365));
         kurs.StatusSetzen(Kursstatus.Veroeffentlicht);
         var personen = person is not null
             ? [person]

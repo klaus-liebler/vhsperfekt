@@ -18,6 +18,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\VhsPerfekt.Domain\VhsPerfekt.Domain.csproj" />
+    <!-- Nur für Testkalender: Feiertage kommen über Landesregeln aus der Anwendungsschicht -->
+    <ProjectReference Include="..\..\src\VhsPerfekt.Application\VhsPerfekt.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Gemeinsam\Testkalender.cs" Link="Gemeinsam\Testkalender.cs" />
+    <Using Include="VhsPerfekt.Tests.Gemeinsam" />
   </ItemGroup>
 
 </Project>

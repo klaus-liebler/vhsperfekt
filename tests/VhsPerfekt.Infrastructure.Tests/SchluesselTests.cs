@@ -28,7 +28,7 @@ public sealed class SchluesselTests
         var b = new TestBenutzer(wer);
         var protokoll = new AuditProtokoll(db, b, t.Uhr);
         var aufgaben = new AufgabenDienst(new AufgabenSpeicher(db), new StammdatenSpeicher(db), protokoll, b, t.Uhr);
-        return new SchluesselDienst(new SchluesselSpeicher(db), new ProgrammSpeicher(db), new PersonenSpeicher(db), aufgaben, protokoll, b, t.Uhr);
+        return new SchluesselDienst(new SchluesselSpeicher(db), new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), aufgaben, protokoll, b, t.Uhr);
     }
 
     [Fact]

@@ -70,7 +70,7 @@ public sealed class MessungTests
                 kurs.EntgeltSetzenAb(Geld.Euro(60 + (i % 40)), null, semester.Beginn, Erfassung.Erst(jetzt.AddMonths(-3)));
                 var start = heute.AddDays(-40 + (i % 60));
                 kurs.SerieFestlegen(new Serienregel { Start = start, Anzahl = 10, Wochentage = [start.DayOfWeek], Beginn = new TimeOnly(8 + (i % 12), 0), DauerMinuten = 90,
-                    OrtIds = [orte[i % orte.Count].Id], DozentId = dozent.Id }, Kalender.OhneFerien, heute.AddDays(120));
+                    OrtIds = [orte[i % orte.Count].Id], DozentId = dozent.Id }, Testkalender.OhneFerien, heute.AddDays(120));
                 kurs.StatusSetzen(Kursstatus.Veroeffentlicht);
                 db.Kurse.Add(kurs);
                 for (var j = 0; j < 12; j++)
@@ -134,16 +134,16 @@ public sealed class MessungTests
         await Messen("Probe: Orte allein (Projektion)", async db => _ = await db.Veranstaltungen.AsNoTracking().SelectMany(v => v.Orte).Select(o => o.OrtId).ToListAsync(ct));
         await Messen("davon: alle Termine ohne Orte (Projektion)", async db => _ = await db.Veranstaltungen.AsNoTracking().Select(v => new { v.Id, v.KursId, v.Beginn, v.Ende, v.DozentId }).ToListAsync(ct));
         await Messen("Kursliste der Oberfläche (alle Kurse des Semesters, Kennzahlen)", async db =>
-            _ = await new ProgrammSpeicher(db).KurseAsync(new VhsPerfekt.Application.Programm.KursFilter(), ct));
+            _ = await new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw).KurseAsync(new VhsPerfekt.Application.Programm.KursFilter(), ct));
         await Messen("Kursliste der Oberfläche: erster Block (50, Keyset) + Zähler der Filter-Chips", async db =>
         {
-            var sp = new ProgrammSpeicher(db);
+            var sp = new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw);
             _ = await sp.KurszahlenAsync(new VhsPerfekt.Application.Programm.KursFilter(), ct);
             _ = await sp.KurseAsync(new VhsPerfekt.Application.Programm.KursFilter(Anzahl: 50), ct);
         });
         await Messen("Kursliste: Folgeblock (Keyset)", async db =>
-            _ = await new ProgrammSpeicher(db).KurseAsync(new VhsPerfekt.Application.Programm.KursFilter(NachKursnummer: "26H-0500", Anzahl: 50), ct));
-        await Messen("Raumplan einer Woche", async db => _ = await new ProgrammSpeicher(db).TermineAsync(jetzt.Date, jetzt.Date.AddDays(7), ct));
+            _ = await new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw).KurseAsync(new VhsPerfekt.Application.Programm.KursFilter(NachKursnummer: "26H-0500", Anzahl: 50), ct));
+        await Messen("Raumplan einer Woche", async db => _ = await new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw).TermineAsync(jetzt.Date, jetzt.Date.AddDays(7), ct));
         await Messen("Rundschreiben-Empfänger (alle Teilnehmenden)", async db =>
         {
             var b = new Automatik();

@@ -18,6 +18,7 @@ public static class Registrierung
         dienste.AddScoped<Personen.PersonenrollenDienst>();
         dienste.AddScoped<Personen.Stammdatenaenderung>();
         dienste.AddScoped<Rundschreiben>();
+        dienste.AddSingleton(Programm.Landesregeln.Nrw); // Bundesland der Einrichtung: Stufe 1 fest NRW (NFA-13)
         dienste.AddScoped<Programm.ProgrammDienst>();
         dienste.AddScoped<Programm.InfomonitorDienst>();
         dienste.AddScoped<Statistik.SmartStatistikDienst>();

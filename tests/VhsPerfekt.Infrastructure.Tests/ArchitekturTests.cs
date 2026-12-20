@@ -139,7 +139,7 @@ public sealed class ArchitekturTests
             var k = new Kurs($"26H-{600 + i}", $"Kurs {i}", semester, 5, art, 1, 10).MitTeam([new KursDozent(p.Id, true)]);
             var start = heute.AddDays(-70 + (i * 7));
             k.SerieFestlegen(new Serienregel { Start = start, Anzahl = 12, Wochentage = [start.DayOfWeek], Beginn = new TimeOnly(18, 0), DauerMinuten = 90, OrtIds = [Guid.NewGuid()], DozentId = p.Id },
-                Kalender.OhneFerien, heute.AddDays(120));
+                Testkalender.OhneFerien, heute.AddDays(120));
             return k;
         }).ToList();
         await using (var db = t.NeuerKontext())

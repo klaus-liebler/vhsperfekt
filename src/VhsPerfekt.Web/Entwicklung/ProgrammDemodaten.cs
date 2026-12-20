@@ -55,22 +55,12 @@ internal static class ProgrammDemodaten
         db.Merkmale.AddRange(katalog);
         var m = katalog.ToDictionary(x => x.Schluessel);
 
-        // Schulferien NRW nach der amtlichen Ferienordnung (erster und letzter Ferientag)
+        // Schulferien NRW aus der beiliegenden Kalenderdatei, gelesen wie beim Import auf der Seite „Ferien und Feiertage“
         const string Ferienordnung = "https://www.schulministerium.nrw/service/ferienordnung-nrw-bis-2029-30";
-        var ferien = new List<Ferienzeitraum>
-        {
-            new("Sommerferien 2026", new DateOnly(2026, 7, 20), new DateOnly(2026, 9, 1), quelle: Ferienordnung),
-            new("Herbstferien 2026", new DateOnly(2026, 10, 17), new DateOnly(2026, 10, 31), quelle: Ferienordnung),
-            new("Weihnachtsferien 2026/27", new DateOnly(2026, 12, 23), new DateOnly(2027, 1, 6), quelle: Ferienordnung),
-            new("Osterferien 2027", new DateOnly(2027, 3, 22), new DateOnly(2027, 4, 3), quelle: Ferienordnung),
-            new("Pfingstferien 2027", new DateOnly(2027, 5, 18), new DateOnly(2027, 5, 18), quelle: Ferienordnung),
-            new("Sommerferien 2027", new DateOnly(2027, 7, 19), new DateOnly(2027, 8, 31), quelle: Ferienordnung),
-            new("Herbstferien 2027", new DateOnly(2027, 10, 23), new DateOnly(2027, 11, 6), quelle: Ferienordnung),
-            new("Weihnachtsferien 2027/28", new DateOnly(2027, 12, 24), new DateOnly(2028, 1, 8), quelle: Ferienordnung),
-            new("Osterferien 2028", new DateOnly(2028, 4, 10), new DateOnly(2028, 4, 22), quelle: Ferienordnung),
-        };
+        var ferien = Webkern.Kalender.Ferienkalender.Lesen(await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Startdaten", "schulferien-nrw.ics")))
+            .Zeiten.Select(f => new Ferienzeitraum(f.Name, f.Von, f.Bis, quelle: Ferienordnung, herkunftskennung: f.Kennung)).ToList();
         db.Ferien.AddRange(ferien);
-        var kalender = new Kalender(ferien);
+        var kalender = new Kalender(ferien, VhsPerfekt.Application.Programm.Landesregeln.Nrw);
 
         var herbst = new Semester(Demozeit.Semestername(z.Kuerzel("26H")), z.Kuerzel("26H"), z.D(2026, 8, 24), z.D(2027, 1, 31));
         var fruehjahr = new Semester(Demozeit.Semestername(z.Kuerzel("27F")), z.Kuerzel("27F"), z.D(2027, 2, 1), z.D(2027, 7, 31));

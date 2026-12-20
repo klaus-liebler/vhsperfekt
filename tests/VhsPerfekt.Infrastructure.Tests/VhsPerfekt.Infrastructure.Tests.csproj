@@ -30,6 +30,8 @@
 
   <ItemGroup>
     <Compile Include="..\Gemeinsam\Wegwerfdatenbanken.cs" Link="Gemeinsam\Wegwerfdatenbanken.cs" />
+    <Compile Include="..\Gemeinsam\Testkalender.cs" Link="Gemeinsam\Testkalender.cs" />
+    <Using Include="VhsPerfekt.Tests.Gemeinsam" />
   </ItemGroup>
 
 </Project>

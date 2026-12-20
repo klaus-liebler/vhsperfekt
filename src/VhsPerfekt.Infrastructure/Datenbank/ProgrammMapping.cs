@@ -208,6 +208,7 @@ internal static class ProgrammMapping
             b.Property(f => f.Id).ValueGeneratedNever();
             b.Property(f => f.Name).HasMaxLength(100);
             b.Property(f => f.Bundesland).HasMaxLength(10);
+            b.Property(f => f.Herkunftskennung).HasMaxLength(255);
         });
 
         mb.Entity<Abwesenheit>(b =>

@@ -413,7 +413,7 @@ Jede der 28 Schnittstellen aus der Anforderungsanalyse (S-01 bis S-28) ist ein P
 - **Inbox für Eingangsdateien:** Kontoauszüge (camt) und Rückmeldungen werden eingelesen, gegen doppelte Verarbeitung gesichert und zugeordnet; nicht zuordenbare Posten landen in einer Klärungsliste.
 - **Protokoll am Vorgang:** Jeder Versand und Empfang erscheint am Kurs, an der Person oder an der Rechnung, mit Inhalt, Zeitpunkt und Ergebnis.
 - **Vertragstests:** Mock und echte Implementierung bestehen dieselbe Testreihe, damit der Wechsel später keine Überraschungen bringt.
-- **Länderkonfiguration:** Ferien, Feiertage, Landesstatistik und Förderregeln liegen hinter `ILandesregeln`; Stufe 1 enthält nur NRW.
+- **Länderkonfiguration:** Was vom Bundesland abhängt, liegt hinter `ILandesregeln` (Schnittstelle im Fachkern, Umsetzung `Landesregeln` in der Anwendungsschicht, Stufe 1 fest NRW). Umgesetzt sind Kürzel, Name und Feiertage; Landesstatistik und Förderregeln folgen. Die Feiertage berechnet der gemeinsame Baustein `Webkern.Kalender`, der auch die Kalenderdateien mit den Schulferien liest. Er ruft nichts aus dem Internet ab. Vorschau, Abgleich (über die Kennung des Kalendereintrags, sonst über gleiche Tage) und Speicherung liegen in VhsPerfekt (`ProgrammDienst`, `Ferienimport`).
 
 ### Mocks in Stufe 1
 
@@ -505,5 +505,5 @@ Alle vorgeschlagenen Bibliotheken sind frei für eine Kommune nutzbar (MIT, Apac
 **Bewusst nicht verwendet:**
 
 - **QuestPDF:** Die kostenlose Community-Lizenz schließt öffentliche Stellen ausdrücklich aus ([Lizenz](https://www.questpdf.com/license/community.html)). Daher PDFsharp/MigraDoc.
-- **Nager.Date:** Aktuelle Versionen verlangen einen Lizenzschlüssel ([NuGet](https://www.nuget.org/packages/nager.date)). Die NRW-Feiertage werden selbst berechnet (Osterformel), die Schulferien als Datei je Jahr gepflegt.
+- **Nager.Date:** Aktuelle Versionen verlangen einen Lizenzschlüssel ([NuGet](https://www.nuget.org/packages/nager.date)). Die Feiertage berechnet der eigene Baustein `Webkern.Kalender` (Osterformel), die Schulferien kommen aus der Kalenderdatei der Kultusministerkonferenz.
 - **MediatR, AutoMapper, FluentAssertions:** In neueren Versionen kommerziell lizenziert. Sie sind für dieses Projekt ohnehin entbehrlich.

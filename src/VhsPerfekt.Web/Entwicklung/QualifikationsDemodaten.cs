@@ -92,7 +92,7 @@ internal static class QualifikationsDemodaten
         var semester = (await db.Semester.ToListAsync()).Where(s => s.Beginn <= heute && heute <= s.Ende).FirstOrDefault();
         if (ablaufend is not null && art is not null && raum is not null && semester is not null && !await db.Kurse.AnyAsync(k => k.Kursnummer == semester.Kuerzel + "-405"))
         {
-            var kalender = new VhsPerfekt.Domain.Programm.Kalender(await db.Ferien.AsNoTracking().ToListAsync());
+            var kalender = new VhsPerfekt.Domain.Programm.Kalender(await db.Ferien.AsNoTracking().ToListAsync(), VhsPerfekt.Application.Programm.Landesregeln.Nrw);
             var start = heute.AddDays(28);
             while (start.DayOfWeek != DayOfWeek.Monday)
             {

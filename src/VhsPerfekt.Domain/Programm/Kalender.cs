@@ -11,7 +11,7 @@ public sealed class Ferienzeitraum
         Bundesland = "NRW";
     }
 
-    public Ferienzeitraum(string name, DateOnly von, DateOnly bisEinschliesslich, string bundesland = "NRW", string? quelle = null)
+    public Ferienzeitraum(string name, DateOnly von, DateOnly bisEinschliesslich, string bundesland = "NRW", string? quelle = null, string? herkunftskennung = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (bisEinschliesslich < von)
@@ -25,6 +25,7 @@ public sealed class Ferienzeitraum
         Bis = bisEinschliesslich;
         Bundesland = bundesland;
         Quelle = string.IsNullOrWhiteSpace(quelle) ? null : quelle.Trim();
+        Herkunftskennung = string.IsNullOrWhiteSpace(herkunftskennung) ? null : herkunftskennung.Trim();
     }
 
     public Guid Id { get; private set; }
@@ -41,62 +42,63 @@ public sealed class Ferienzeitraum
     /// <summary>Woher die Angabe stammt, z. B. die amtliche Ferienordnung.</summary>
     public string? Quelle { get; private set; }
 
+    /// <summary>Kennung des Eintrags in der Kalenderdatei (UID), damit ein erneuter Import ihn wiedererkennt; leer bei Eingabe von Hand.</summary>
+    public string? Herkunftskennung { get; private set; }
+
+    /// <summary>Verknüpft einen schon vorhandenen Zeitraum mit seinem Eintrag in der Kalenderdatei.</summary>
+    public void KennungSetzen(string herkunftskennung)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(herkunftskennung);
+        Herkunftskennung = herkunftskennung.Trim();
+    }
+
+    /// <summary>Übernimmt geänderte Tage aus einer neueren Kalenderdatei; der Name bleibt.</summary>
+    public void ZeitraumAendern(DateOnly von, DateOnly bisEinschliesslich, string quelle)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(quelle);
+        if (bisEinschliesslich < von)
+        {
+            throw new ArgumentException("Das Ende der Ferien liegt vor dem Beginn.", nameof(bisEinschliesslich));
+        }
+
+        Von = von;
+        Bis = bisEinschliesslich;
+        Quelle = quelle.Trim();
+    }
+
     public bool Enthaelt(DateOnly tag) => Von <= tag && tag <= Bis;
 }
 
-/// <summary>Gesetzliche Feiertage in Nordrhein-Westfalen, eigene Berechnung (Osterformel nach Gauß/Lichtenberg).</summary>
-public static class FeiertageNrw
+/// <summary>
+/// Länderkonfiguration (NFA-13): was vom Bundesland abhängt. Die Feiertagsberechnung selbst kommt aus webkern und wird in der
+/// Anwendungsschicht angebunden, damit der Fachkern ohne Abhängigkeiten bleibt.
+/// </summary>
+public interface ILandesregeln
 {
-    /// <summary>Ostersonntag im gregorianischen Kalender.</summary>
-    public static DateOnly Ostersonntag(int jahr)
-    {
-        var a = jahr % 19;
-        var b = jahr / 100;
-        var c = jahr % 100;
-        var d = b / 4;
-        var e = b % 4;
-        var f = (b + 8) / 25;
-        var g = (b - f + 1) / 3;
-        var h = ((19 * a) + b - d - g + 15) % 30;
-        var i = c / 4;
-        var k = c % 4;
-        var l = (32 + (2 * e) + (2 * i) - h - k) % 7;
-        var m = (a + (11 * h) + (22 * l)) / 451;
-        var monat = (h + l - (7 * m) + 114) / 31;
-        var tag = ((h + l - (7 * m) + 114) % 31) + 1;
-        return new DateOnly(jahr, monat, tag);
-    }
+    /// <summary>Kürzel, wie es am Ferienzeitraum gespeichert wird, z. B. „NRW“.</summary>
+    string Kuerzel { get; }
 
-    public static IReadOnlyList<(DateOnly Datum, string Name)> Fuer(int jahr)
-    {
-        var ostern = Ostersonntag(jahr);
-        return
-        [
-            (new DateOnly(jahr, 1, 1), "Neujahr"),
-            (ostern.AddDays(-2), "Karfreitag"),
-            (ostern.AddDays(1), "Ostermontag"),
-            (new DateOnly(jahr, 5, 1), "Tag der Arbeit"),
-            (ostern.AddDays(39), "Christi Himmelfahrt"),
-            (ostern.AddDays(50), "Pfingstmontag"),
-            (ostern.AddDays(60), "Fronleichnam"),
-            (new DateOnly(jahr, 10, 3), "Tag der Deutschen Einheit"),
-            (new DateOnly(jahr, 11, 1), "Allerheiligen"),
-            (new DateOnly(jahr, 12, 25), "1. Weihnachtstag"),
-            (new DateOnly(jahr, 12, 26), "2. Weihnachtstag"),
-        ];
-    }
+    /// <summary>Amtlicher Name für die Oberfläche, z. B. „Nordrhein-Westfalen“.</summary>
+    string Land { get; }
 
-    public static string? Name(DateOnly tag) => Fuer(tag.Year).Where(f => f.Datum == tag).Select(f => f.Name).FirstOrDefault();
+    /// <summary>Erstes und letztes Jahr, für das Feiertage berechnet werden.</summary>
+    (int Von, int Bis) Feiertagsjahre { get; }
+
+    /// <summary>Landesweite gesetzliche Feiertage des Jahres, nach Datum.</summary>
+    IReadOnlyList<(DateOnly Datum, string Name)> Feiertage(int jahr);
+
+    /// <summary>Name des Feiertags an diesem Tag; <c>null</c>, wenn keiner ist.</summary>
+    string? Feiertag(DateOnly tag);
+
+    DateOnly Ostersonntag(int jahr);
 }
 
-/// <summary>Kalender für die Planung: Feiertage NRW und Schulferien.</summary>
-public sealed class Kalender(IEnumerable<Ferienzeitraum> ferien)
+/// <summary>Kalender für die Planung: Feiertage des Bundeslands und Schulferien.</summary>
+public sealed class Kalender(IEnumerable<Ferienzeitraum> ferien, ILandesregeln regeln)
 {
     private readonly IReadOnlyList<Ferienzeitraum> _ferien = ferien.ToList();
 
-    public static Kalender OhneFerien { get; } = new([]);
-
-    public string? Feiertag(DateOnly tag) => FeiertageNrw.Name(tag);
+    public string? Feiertag(DateOnly tag) => regeln.Feiertag(tag);
 
     public string? Ferien(DateOnly tag) => _ferien.FirstOrDefault(f => f.Enthaelt(tag))?.Name;
 }

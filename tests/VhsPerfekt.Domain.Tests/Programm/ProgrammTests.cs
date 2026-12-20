@@ -3,36 +3,9 @@ using VhsPerfekt.Domain.Programm;
 
 namespace VhsPerfekt.Domain.Tests.Programm;
 
-public class FeiertageTests
-{
-    [Theory]
-    [InlineData(2024, 3, 31)]
-    [InlineData(2025, 4, 20)]
-    [InlineData(2026, 4, 5)]
-    [InlineData(2027, 3, 28)]
-    [InlineData(2038, 4, 25)]
-    public void Ostersonntag_wird_richtig_berechnet(int jahr, int monat, int tag)
-    {
-        FeiertageNrw.Ostersonntag(jahr).ShouldBe(new DateOnly(jahr, monat, tag));
-    }
-
-    [Fact]
-    public void Ostern_abhaengige_Feiertage_2026_in_NRW()
-    {
-        FeiertageNrw.Name(new DateOnly(2026, 4, 3)).ShouldBe("Karfreitag");
-        FeiertageNrw.Name(new DateOnly(2026, 4, 6)).ShouldBe("Ostermontag");
-        FeiertageNrw.Name(new DateOnly(2026, 5, 14)).ShouldBe("Christi Himmelfahrt");
-        FeiertageNrw.Name(new DateOnly(2026, 5, 25)).ShouldBe("Pfingstmontag");
-        FeiertageNrw.Name(new DateOnly(2026, 6, 4)).ShouldBe("Fronleichnam");
-        FeiertageNrw.Name(new DateOnly(2026, 11, 1)).ShouldBe("Allerheiligen");
-        FeiertageNrw.Name(new DateOnly(2026, 11, 2)).ShouldBeNull();
-        FeiertageNrw.Fuer(2026).Count.ShouldBe(11);
-    }
-}
-
 public class SeriengeneratorTests
 {
-    private static readonly Kalender Nrw = new([new Ferienzeitraum("Herbstferien", new DateOnly(2026, 10, 17), new DateOnly(2026, 10, 31))]);
+    private static readonly Kalender Nrw = Testkalender.Mit(new Ferienzeitraum("Herbstferien", new DateOnly(2026, 10, 17), new DateOnly(2026, 10, 31)));
 
     private static Serienregel Mittwochs(int? anzahl = null, DateOnly? ende = null) => new()
     {
@@ -69,7 +42,7 @@ public class SeriengeneratorTests
             Wochentage = [DayOfWeek.Thursday], Beginn = new TimeOnly(19, 0), DauerMinuten = 60,
         };
 
-        var ausgelassen = Seriengenerator.Erzeugen(regel, Kalender.OhneFerien).Where(t => !t.Findet).ToList();
+        var ausgelassen = Seriengenerator.Erzeugen(regel, Testkalender.OhneFerien).Where(t => !t.Findet).ToList();
 
         ausgelassen.Select(t => (t.Datum, t.AusgelassenWeil)).ShouldBe(
         [
@@ -90,7 +63,7 @@ public class SeriengeneratorTests
     [Fact]
     public void Feiertage_werden_immer_ausgelassen_auch_wenn_die_Serie_in_den_Ferien_weiterlaeuft()
     {
-        var kalender = new Kalender([new Ferienzeitraum("Weihnachtsferien", new DateOnly(2026, 12, 23), new DateOnly(2027, 1, 6))]);
+        var kalender = Testkalender.Mit(new Ferienzeitraum("Weihnachtsferien", new DateOnly(2026, 12, 23), new DateOnly(2027, 1, 6)));
         var regel = new Serienregel
         {
             Start = new DateOnly(2026, 12, 21), Ende = new DateOnly(2027, 1, 8), Wochentage = [DayOfWeek.Friday, DayOfWeek.Saturday],
@@ -121,7 +94,7 @@ public class SeriengeneratorTests
             Beginn = new TimeOnly(9, 0), DauerMinuten = 240, IntervallWochen = 2,
         };
 
-        Seriengenerator.Erzeugen(regel, Kalender.OhneFerien).Select(t => t.Datum).ShouldBe(
+        Seriengenerator.Erzeugen(regel, Testkalender.OhneFerien).Select(t => t.Datum).ShouldBe(
             [new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 5), new DateOnly(2026, 11, 16), new DateOnly(2026, 11, 19)]);
     }
 
@@ -268,7 +241,7 @@ public class KursUndPlanungTests
     public void Nur_diese_aendern_bleibt_bei_Serienaenderung_alle_folgenden_erhalten()
     {
         var (v, _, raum, online, _) = Orte();
-        var kalender = new Kalender([new Ferienzeitraum("Weihnachtsferien", new DateOnly(2026, 12, 23), new DateOnly(2027, 1, 6))]);
+        var kalender = Testkalender.Mit(new Ferienzeitraum("Weihnachtsferien", new DateOnly(2026, 12, 23), new DateOnly(2027, 1, 6)));
         var kurs = new Kurs("26H-301", "Englisch A2", Herbst, 5, Sprachkurs, 8, 14);
         kurs.SerieFestlegen(new Serienregel
         {
@@ -302,13 +275,13 @@ public class KursUndPlanungTests
         {
             Start = new DateOnly(2026, 11, 2), Wochentage = [DayOfWeek.Monday], Beginn = new TimeOnly(18, 0), DauerMinuten = 60, OrtIds = [raum.Id],
             FerienAuslassen = false,
-        }, Kalender.OhneFerien, new DateOnly(2026, 11, 30));
+        }, Testkalender.OhneFerien, new DateOnly(2026, 11, 30));
 
         pilates.Umfang.ShouldBe(Kursumfang.Unbefristet);
         pilates.Veranstaltungen.Count.ShouldBe(5);
-        pilates.Fortschreiben(Kalender.OhneFerien, new DateOnly(2026, 12, 28)).ShouldBe(4);
+        pilates.Fortschreiben(Testkalender.OhneFerien, new DateOnly(2026, 12, 28)).ShouldBe(4);
         pilates.Veranstaltungen.Count.ShouldBe(9);
-        pilates.Fortschreiben(Kalender.OhneFerien, new DateOnly(2026, 12, 28)).ShouldBe(0);
+        pilates.Fortschreiben(Testkalender.OhneFerien, new DateOnly(2026, 12, 28)).ShouldBe(0);
         pilates.Richtlinie.Belegung.ShouldBe(Belegungsart.Kontingent);
     }
 
@@ -322,10 +295,10 @@ public class KursUndPlanungTests
         {
             Start = new DateOnly(2026, 9, 1), Anzahl = 10, Wochentage = [DayOfWeek.Tuesday], Beginn = new TimeOnly(18, 0), DauerMinuten = 90,
             OrtIds = [raum.Id],
-        }, Kalender.OhneFerien, new DateOnly(2027, 1, 31));
+        }, Testkalender.OhneFerien, new DateOnly(2027, 1, 31));
 
         var tage = Kurs.Verschiebung(Herbst, Fruehjahr);
-        var kopie = kurs.KopieFuer(Fruehjahr, Kurs.NummerFuer(kurs.Kursnummer, Fruehjahr), tage, Kalender.OhneFerien,
+        var kopie = kurs.KopieFuer(Fruehjahr, Kurs.NummerFuer(kurs.Kursnummer, Fruehjahr), tage, Testkalender.OhneFerien,
             new DateOnly(2027, 7, 31), Erfassung.Erst(Jetzt));
 
         (tage % 7).ShouldBe(0);

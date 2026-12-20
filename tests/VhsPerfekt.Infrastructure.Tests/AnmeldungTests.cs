@@ -30,7 +30,7 @@ public class AnmeldungTests
         var speicher = new AnmeldungSpeicher(db);
         var zugang = new VhsPerfekt.Application.Durchfuehrung.CheckinZugang(new VhsPerfekt.Infrastructure.Durchfuehrung.ZugangstokenSpeicher(db),
             new VhsPerfekt.Application.Durchfuehrung.OeffentlicheAdresse(new Uri("https://vhs.example/")), protokoll, benutzer, t.Uhr);
-        return new AnmeldungDienst(speicher, new ProgrammSpeicher(db), new PersonenSpeicher(db), speicher, new StammdatenSpeicher(db), post, protokoll, benutzer, t.Uhr,
+        return new AnmeldungDienst(speicher, new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), speicher, new StammdatenSpeicher(db), post, protokoll, benutzer, t.Uhr,
             zugang, new VhsPerfekt.Infrastructure.Durchfuehrung.QrCodeErzeuger());
     }
 
@@ -46,7 +46,7 @@ public class AnmeldungTests
         {
             Start = new DateOnly(2026, 12, 3), Anzahl = richtlinie?.Belegung == Belegungsart.Kontingent ? 20 : 6, Wochentage = [DayOfWeek.Thursday],
             Beginn = new TimeOnly(19, 0), DauerMinuten = 90, OrtIds = [raum.Id],
-        }, Kalender.OhneFerien, new DateOnly(2027, 6, 30));
+        }, Testkalender.OhneFerien, new DateOnly(2027, 6, 30));
         kurs.StatusSetzen(Kursstatus.Veroeffentlicht);
 
         var liste = Enumerable.Range(1, personen).Select(i =>
@@ -257,7 +257,7 @@ public class AnmeldungTests
             {
                 Start = new DateOnly(2026, 12, 2), Anzahl = 5, Wochentage = [DayOfWeek.Wednesday], Beginn = new TimeOnly(9, 0), DauerMinuten = 60,
                 OrtIds = [kurs.Serie!.OrtIds[0]],
-            }, Kalender.OhneFerien, new DateOnly(2027, 6, 30));
+            }, Testkalender.OhneFerien, new DateOnly(2027, 6, 30));
             zweiter.StatusSetzen(Kursstatus.Veroeffentlicht);
             db.Kurse.Add(zweiter);
             await db.SaveChangesAsync(ct);

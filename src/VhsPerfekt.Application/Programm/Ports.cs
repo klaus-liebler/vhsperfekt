@@ -62,6 +62,9 @@ public interface IProgrammSpeicher : INamensquelle
 
     Task<IReadOnlyList<Ferienzeitraum>> FerienAsync(CancellationToken abbruch = default);
 
+    /// <summary>Ferien verfolgt (für den Abgleich mit einer Kalenderdatei).</summary>
+    Task<IReadOnlyList<Ferienzeitraum>> FerienLadenAsync(CancellationToken abbruch = default);
+
     Task<IReadOnlyList<PlanTermin>> TermineAsync(DateTime von, DateTime bis, CancellationToken abbruch = default);
 
     /// <summary>Nicht archivierte Kurse (jeder Status), deren erster stattfindender Termin im Zeitraum liegt; ohne Verfolgung.</summary>

@@ -31,6 +31,9 @@
     <!-- Drehbuch des Schulungsbetriebs (QA-72): Ereignisse von außen zu festen Spielzeiten. -->
     <Content Include="..\..\tools\Testdaten\schulungsdrehbuch.json" Link="Startdaten\schulungsdrehbuch.json"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Schulferien NRW als Kalenderdatei: Demodaten und Beispiel für den Ferienimport. -->
+    <Content Include="..\..\tools\Testdaten\schulferien-nrw.ics" Link="Startdaten\schulferien-nrw.ics"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\tools\Testdaten\logo-vhs-auental.png" Link="Startdaten\logo-vhs-auental.png"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

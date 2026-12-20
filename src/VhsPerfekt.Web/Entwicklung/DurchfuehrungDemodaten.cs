@@ -135,7 +135,7 @@ internal static class DurchfuehrungDemodaten
             kurs.SerieFestlegen(new Serienregel
             {
                 Start = z.D(2025, 3, 11), Anzahl = 10, Wochentage = [DayOfWeek.Tuesday], Beginn = new TimeOnly(18, 0), DauerMinuten = 90, OrtIds = [raum.Id],
-            }, new Kalender(await db.Ferien.AsNoTracking().ToListAsync()), z.D(2025, 12, 31));
+            }, new Kalender(await db.Ferien.AsNoTracking().ToListAsync(), VhsPerfekt.Application.Programm.Landesregeln.Nrw), z.D(2025, 12, 31));
             kurs.StatusSetzen(Kursstatus.Veroeffentlicht);
             db.Kurse.Add(kurs);
 

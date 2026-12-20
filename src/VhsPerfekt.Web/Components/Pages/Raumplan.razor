@@ -2,6 +2,7 @@
 @using VhsPerfekt.Application.Programm
 @using VhsPerfekt.Domain.Programm
 @inject Vorgang Vorgang
+@inject ILandesregeln Regeln
 
 <PageTitle>Raumplan · VhsPerfekt</PageTitle>
 
@@ -39,7 +40,7 @@
             @for (var i = 0; i < Tage; i++)
             {
                 var t = montag.AddDays(i);
-                <div class="vhs-ph">@t.ToString("ddd dd.MM.")@(FeiertageNrw.Name(t) is { } f ? $" · {f}" : "")</div>
+                <div class="vhs-ph">@t.ToString("ddd dd.MM.")@(Regeln.Feiertag(t) is { } f ? $" · {f}" : "")</div>
             }
             @foreach (var raum in raeume)
             {

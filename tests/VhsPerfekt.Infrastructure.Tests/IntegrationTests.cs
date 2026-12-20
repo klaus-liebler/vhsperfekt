@@ -59,21 +59,21 @@ public class IntegrationTests
         var post = new PostausgangDienst(new NachrichtenSpeicher(db), protokoll, benutzer, links, t.Uhr);
         var anm = new AnmeldungSpeicher(db);
         var zugang = new CheckinZugang(new ZugangstokenSpeicher(db), new OeffentlicheAdresse(new Uri("https://vhs.example/")), protokoll, benutzer, t.Uhr);
-        var anmeldung = new AnmeldungDienst(anm, new ProgrammSpeicher(db), new PersonenSpeicher(db), anm, new StammdatenSpeicher(db), post, protokoll, benutzer, t.Uhr, zugang,
+        var anmeldung = new AnmeldungDienst(anm, new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), anm, new StammdatenSpeicher(db), post, protokoll, benutzer, t.Uhr, zugang,
             new QrCodeErzeuger());
-        var anwesenheit = new AnwesenheitDienst(new DurchfuehrungSpeicher(db), anm, new ProgrammSpeicher(db), new PersonenSpeicher(db), new LeereKonten(),
+        var anwesenheit = new AnwesenheitDienst(new DurchfuehrungSpeicher(db), anm, new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), new LeereKonten(),
             new Termincodes(new ZugangstokenSpeicher(db), t.Uhr), zugang, protokoll, benutzer, t.Uhr);
-        var dokumente = new DokumentDienst(new DokumentSpeicher(db), anm, new ProgrammSpeicher(db), new PersonenSpeicher(db), new DurchfuehrungSpeicher(db),
+        var dokumente = new DokumentDienst(new DokumentSpeicher(db), anm, new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), new DurchfuehrungSpeicher(db),
             new StammdatenSpeicher(db), new BriefPdf(new QrCodeErzeuger()), links, zugang, protokoll, benutzer, t.Uhr);
         var fs = new FinanzSpeicher(db);
         var fp = new Finanzprotokoll(db, benutzer, t.Uhr);
-        var finanzen = new FinanzDienst(fs, fp, new PersonenSpeicher(db), new ProgrammSpeicher(db), new StammdatenSpeicher(db), dokumente, post, protokoll, benutzer, t.Uhr);
-        var entfernungen = new Entfernungen(new ProgrammSpeicher(db), new MockGeokodierer(), t.Uhr);
+        var finanzen = new FinanzDienst(fs, fp, new PersonenSpeicher(db), new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new StammdatenSpeicher(db), dokumente, post, protokoll, benutzer, t.Uhr);
+        var entfernungen = new Entfernungen(new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new MockGeokodierer(), t.Uhr);
         var bamf = new MockBamf(post, new NachrichtenSpeicher(db), t.Uhr);
-        var integration = new IntegrationDienst(new IntegrationSpeicher(db), anm, new ProgrammSpeicher(db), new PersonenSpeicher(db), anwesenheit, zugang, finanzen, fs, entfernungen,
+        var integration = new IntegrationDienst(new IntegrationSpeicher(db), anm, new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), anwesenheit, zugang, finanzen, fs, entfernungen,
             bamf, new IntegrationOptionen(14), protokoll, benutzer, t.Uhr);
         var aufgaben = new AufgabenDienst(new AufgabenSpeicher(db), new StammdatenSpeicher(db), protokoll, benutzer, t.Uhr);
-        var routinen = new IntegrationRoutinen(integration, new IntegrationSpeicher(db), new ProgrammSpeicher(db), new PersonenSpeicher(db), aufgaben, t.Uhr);
+        var routinen = new IntegrationRoutinen(integration, new IntegrationSpeicher(db), new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db), aufgaben, t.Uhr);
         var zahlungen = new ZahlungsDienst(fs, fp, finanzen, new PersonenSpeicher(db), new StammdatenSpeicher(db), post, protokoll, benutzer, t.Uhr);
         var honorare = new HonorarDienst(fs, fp, finanzen, new HonorarModelle([new HonorarProUe(), new HonorarBasisUeTeilnehmende()]), new PersonenSpeicher(db), entfernungen,
             protokoll, t.Uhr);
@@ -99,7 +99,7 @@ public class IntegrationTests
         kurs.SerieFestlegen(new Serienregel
         {
             Start = new DateOnly(2026, 11, 2), Anzahl = 6, Wochentage = [DayOfWeek.Monday], Beginn = new TimeOnly(8, 0), DauerMinuten = 240, OrtIds = [raum.Id],
-        }, Kalender.OhneFerien, new DateOnly(2027, 6, 30));
+        }, Testkalender.OhneFerien, new DateOnly(2027, 6, 30));
         kurs.StatusSetzen(Kursstatus.Veroeffentlicht);
         var orte = new[] { ("00120", "Brückenhain"), ("00110", "Wiesenau"), ("00140", "Kalkbrügge") };
         var liste = orte.Select((o, i) =>

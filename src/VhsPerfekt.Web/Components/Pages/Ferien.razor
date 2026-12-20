@@ -2,14 +2,15 @@
 @using VhsPerfekt.Application.Programm
 @using VhsPerfekt.Domain.Programm
 @inject Vorgang Vorgang
+@inject ILandesregeln Regeln
 @inject NotificationService Hinweise
 
 <PageTitle>Ferien und Feiertage · VhsPerfekt</PageTitle>
 
 <div class="vhs-head">
     <div>
-        <h1>Ferien und Feiertage (NRW)</h1>
-        <p class="vhs-sub">Feiertage berechnet das System selbst (auch Ostern-abhängige). Schulferien werden hier gepflegt; die Vorgaben stammen aus der amtlichen Ferienordnung NRW. Ob ein Kurs in den Ferien pausiert, legt die Kursart bzw. der Kurs fest.</p>
+        <h1>Ferien und Feiertage (@Regeln.Land)</h1>
+        <p class="vhs-sub">Feiertage berechnet das System selbst (auch Ostern-abhängige). Schulferien kommen aus der Kalenderdatei der Kultusministerkonferenz oder werden von Hand eingetragen. Ob ein Kurs in den Ferien pausiert, legt die Kursart bzw. der Kurs fest.</p>
     </div>
 </div>
 
@@ -22,7 +23,7 @@
                 <tbody>
                     @foreach (var f in ferien)
                     {
-                        <tr><td>@f.Name</td><td class="vhs-mono">@f.Von.ToString("ddd dd.MM.yyyy")</td><td class="vhs-mono">@f.Bis.ToString("ddd dd.MM.yyyy")</td><td>@(f.Bis.DayNumber - f.Von.DayNumber + 1)</td><td class="vhs-small">@if (f.Quelle?.StartsWith("http", StringComparison.Ordinal) == true) { <a href="@f.Quelle" target="_blank" rel="noopener">Ferienordnung NRW</a> } else { @(f.Quelle ?? "–") }</td></tr>
+                        <tr><td>@f.Name</td><td class="vhs-mono">@f.Von.ToString("ddd dd.MM.yyyy")</td><td class="vhs-mono">@f.Bis.ToString("ddd dd.MM.yyyy")</td><td>@(f.Bis.DayNumber - f.Von.DayNumber + 1)</td><td class="vhs-small">@if (f.Quelle?.StartsWith("http", StringComparison.Ordinal) == true) { <a href="@f.Quelle" target="_blank" rel="noopener">Ferienordnung</a> } else { @(f.Quelle ?? "–") }</td></tr>
                     }
                 </tbody>
             </table>
@@ -35,19 +36,67 @@
                 <RadzenFormField Text="letzter Ferientag" Variant="Variant.Outlined"><RadzenDatePicker TValue="DateOnly?" @bind-Value="bis" DateFormat="dd.MM.yyyy" /></RadzenFormField>
             </div>
         </Hinzufuegen>
+
+        <h3>Aus Kalenderdatei übernehmen</h3>
+        <p class="vhs-small vhs-muted">Die Datei (.ics) für @Regeln.Land gibt es im <a href="@KmkSeite" target="_blank" rel="noopener">Ferienkalender der Kultusministerkonferenz</a>.
+            Sie sehen zuerst eine Vorschau. Dieselben Ferien werden beim nächsten Import wiedererkannt und nicht doppelt eingetragen.</p>
+        @if (RechtFreigabe.Erlaubt)
+        {
+            <InputFile OnChange="DateiLesenAsync" accept=".ics,text/calendar" aria-label="Kalenderdatei auswählen" />
+        }
+        else
+        {
+            <span class="vhs-why vhs-small" tabindex="0" data-why="@RechtFreigabe.Begruendung">Import nicht möglich</span>
+        }
+        @if (dateifehler is not null)
+        {
+            <div class="vhs-alert vhs-crit" role="alert">@dateifehler</div>
+        }
+        @if (vorschau is { } v)
+        {
+            <h3>Vorschau: @dateiname</h3>
+            <p class="vhs-small">@v.Neu neu, @v.Geaendert geändert, @v.Vorhanden schon vorhanden</p>
+            <div class="vhs-tbl">
+                <table>
+                    <thead><tr><th>Ferien</th><th>von</th><th>bis</th><th>Übernahme</th></tr></thead>
+                    <tbody>
+                        @foreach (var z in v.Zeilen)
+                        {
+                            <tr>
+                                <td>@z.Name</td><td class="vhs-mono">@z.Von.ToString("ddd dd.MM.yyyy")</td><td class="vhs-mono">@z.Bis.ToString("ddd dd.MM.yyyy")</td>
+                                <td><StatusPille Stil="@(z.Art switch { Ferienimportart.Neu => "gut", Ferienimportart.Geaendert => "warn", _ => "" })">@(z.Art switch { Ferienimportart.Neu => "neu", Ferienimportart.Geaendert => "geändert", _ => "vorhanden" })</StatusPille>
+                                    @if (z.Hinweis is not null) { <span class="vhs-small vhs-muted">@z.Hinweis</span> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (v.Uebersprungen.Count > 0)
+            {
+                <div class="vhs-alert vhs-info">
+                    <b>Nicht übernommen:</b>
+                    <ul class="vhs-kompakt">@foreach (var u in v.Uebersprungen) { <li>@u</li> }</ul>
+                </div>
+            }
+            <div class="vhs-row">
+                <BegruendeterButton Text="Ferien übernehmen" Icon="check" Freigabe="@UebernehmenFreigabe" IsBusy="@laeuft" Click="UebernehmenAsync" />
+                <RadzenButton Text="Abbrechen" ButtonStyle="ButtonStyle.Light" Click="@(() => vorschau = null)" />
+            </div>
+        }
+        <NaechsteSchritte Schritte="@folgeschritte" />
     </section>
 
     <section class="vhs-card">
         <div class="vhs-head">
             <h2>Feiertage @jahr</h2>
             <div class="vhs-row">
-                <RadzenButton Icon="chevron_left" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="@(() => jahr--)" />
-                <RadzenButton Icon="chevron_right" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="@(() => jahr++)" />
+                <RadzenButton Icon="chevron_left" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="@(() => jahr--)" Disabled="@(jahr <= Regeln.Feiertagsjahre.Von)" title="Voriges Jahr" />
+                <RadzenButton Icon="chevron_right" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="@(() => jahr++)" Disabled="@(jahr >= Regeln.Feiertagsjahre.Bis)" title="Nächstes Jahr" />
             </div>
         </div>
-        <p class="vhs-small vhs-muted" style="margin-top:-6px">Ostersonntag: @FeiertageNrw.Ostersonntag(jahr).ToString("dd.MM.yyyy")</p>
+        <p class="vhs-small vhs-muted" style="margin-top:-6px">Ostersonntag: @Regeln.Ostersonntag(jahr).ToString("dd.MM.yyyy")</p>
         <div class="vhs-list">
-            @foreach (var (datum, n) in FeiertageNrw.Fuer(jahr))
+            @foreach (var (datum, n) in Regeln.Feiertage(jahr))
             {
                 <div><span class="vhs-mono vhs-small vhs-zeit">@datum.ToString("ddd dd.MM.yyyy")</span><span class="vhs-grow">@n</span></div>
             }
@@ -62,7 +111,15 @@
     private DateOnly? von, bis;
     private Rolle? rolle;
 
-    private Freigabe Freigabe => VhsPerfekt.Application.Oberflaeche.Freigabe.NurFuer(rolle, Rolle.Verwaltungsleitung, Rolle.Leitung, Rolle.Systemverwaltung)
+    private const string KmkSeite = "https://www.kmk.org/service/ferienregelung/ferienkalender.html";
+    private Ferienimportvorschau? vorschau;
+    private byte[] datei = [];
+    private string dateiname = "";
+    private string? dateifehler;
+    private bool laeuft;
+    private IReadOnlyList<NaechsterSchritt> folgeschritte = [];
+
+    private Freigabe Freigabe => RechtFreigabe
         .Und(() => string.IsNullOrWhiteSpace(name) || von is null || bis is null ? VhsPerfekt.Application.Oberflaeche.Freigabe.Nein("Bitte Name, ersten und letzten Ferientag angeben.")
             : bis < von ? VhsPerfekt.Application.Oberflaeche.Freigabe.Nein("Der letzte Ferientag liegt vor dem ersten.") : VhsPerfekt.Application.Oberflaeche.Freigabe.Ja);
 
@@ -74,11 +131,56 @@
 
     private async Task LadenAsync() => ferien = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<IProgrammSpeicher>().FerienAsync());
 
-    private Freigabe RechtFreigabe => VhsPerfekt.Application.Oberflaeche.Freigabe.NurFuer(rolle, Rolle.Verwaltungsleitung, Rolle.Leitung, Rolle.Systemverwaltung);
+    private Freigabe RechtFreigabe => VhsPerfekt.Application.Oberflaeche.Freigabe.NurFuer(rolle, ProgrammDienst.FerienRollen);
+
+    private Freigabe UebernehmenFreigabe => RechtFreigabe.Und(() => vorschau is { Neu: 0, Geaendert: 0 }
+        ? VhsPerfekt.Application.Oberflaeche.Freigabe.Nein("Alle Ferien aus der Datei sind schon eingetragen.") : VhsPerfekt.Application.Oberflaeche.Freigabe.Ja);
+
+    private async Task DateiLesenAsync(InputFileChangeEventArgs e)
+    {
+        (vorschau, dateifehler, folgeschritte) = (null, null, []);
+        try
+        {
+            using var ms = new MemoryStream();
+            await e.File.OpenReadStream(Webkern.Kalender.Ferienkalender.HoechstensBytes).CopyToAsync(ms);
+            (datei, dateiname) = (ms.ToArray(), e.File.Name);
+            vorschau = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<ProgrammDienst>().FerienVorschauAsync(datei));
+        }
+        catch (IOException)
+        {
+            dateifehler = $"Die Datei ist zu groß (höchstens {Webkern.Kalender.Ferienkalender.HoechstensBytes / 1024} KB) oder nicht lesbar.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            dateifehler = ex.Message;
+        }
+    }
+
+    private async Task UebernehmenAsync()
+    {
+        laeuft = true;
+        try
+        {
+            var r = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<ProgrammDienst>().FerienUebernehmenAsync(dateiname, datei));
+            vorschau = null;
+            Hinweise.Notify(NotificationSeverity.Success, "Ferien übernommen", $"{r.Neu} neu, {r.Geaendert} geändert, {r.Vorhanden} schon vorhanden.");
+            folgeschritte = [new("Kurse prüfen", "kurse", "Bestehende Termine bleiben; ändern Sie sie am Kurs über „Alle folgenden ändern“.", Hauptschritt: true),
+                new("Raumplan ansehen", "raumplan")];
+            await LadenAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            dateifehler = ex.Message;
+        }
+        finally
+        {
+            laeuft = false;
+        }
+    }
 
     private async Task<bool> SpeichernAsync()
     {
-        await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<ProgrammDienst>().FerienHinzufuegenAsync(new Ferienzeitraum(name!, von!.Value, bis!.Value, quelle: "manuell eingetragen")));
+        await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<ProgrammDienst>().FerienHinzufuegenAsync(name!, von!.Value, bis!.Value));
         Hinweise.Notify(NotificationSeverity.Success, "Eingetragen", $"{name} eingetragen.");
         name = null;
         von = bis = null;

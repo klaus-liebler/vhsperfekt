@@ -73,7 +73,7 @@ public class DatenschutzTests
         {
             Start = new DateOnly(kursjahr, 3, 2), Anzahl = 4, Wochentage = [DayOfWeek.Tuesday], Beginn = new TimeOnly(18, 0), DauerMinuten = 90,
             OrtIds = [Guid.NewGuid()],
-        }, Kalender.OhneFerien, new DateOnly(kursjahr, 12, 31));
+        }, Testkalender.OhneFerien, new DateOnly(kursjahr, 12, 31));
 
         await using var db = t.NeuerKontext();
         db.Personen.Add(anna);

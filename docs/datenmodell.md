@@ -1201,6 +1201,7 @@ Klasse: `VhsPerfekt.Domain.Programm.Ferienzeitraum`
 | Id | uuid | ja | PK |  |
 | Bis | date | ja |  |  |
 | Bundesland | character varying(10) | ja |  |  |
+| Herkunftskennung | character varying(255) |  |  |  |
 | Name | character varying(100) | ja |  |  |
 | Quelle | text |  |  |  |
 | Von | date | ja |  |  |

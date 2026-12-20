@@ -124,6 +124,16 @@ Raumkonflikte. Ungeeignete Orte und Kursleitungen sind gesperrt – der Hinweis 
 Barrierefreiheit oder Lehrfreigabe). Nach **Veröffentlichen** ist der Kurs am Tresen und im Webshop buchbar und erscheint
 im **Raumplan**.
 
+### Schulferien übernehmen
+
+*Verwaltungsleitung, Leitung oder Systemverwaltung.* Auf der Seite **Ferien und Feiertage** den Link zum Ferienkalender der
+Kultusministerkonferenz öffnen und dort die Datei (.ics) für Ihr Bundesland herunterladen. Dann die Datei auswählen: Die
+**Vorschau** zeigt, welche Ferien neu sind, welche sich geändert haben und welche schon eingetragen sind. Erst **Ferien
+übernehmen** speichert. Sie können die Datei jederzeit erneut einlesen, es entstehen keine doppelten Einträge. Bewegliche
+Ferientage tragen Sie mit **+ Ferien hinzufügen** von Hand ein. Feiertage berechnet VhsPerfekt selbst.
+
+Neue Ferien wirken auf neu erzeugte Termine. Bestehende Kurse ändern Sie am Kurs über „Alle folgenden ändern“.
+
 ### Anmeldung am Tresen mit Lastschrift
 
 *Teilnehmerservice.* Zuerst auf der Personenseite im Bereich **SEPA-Lastschriftmandat** IBAN, Kontoinhaber und

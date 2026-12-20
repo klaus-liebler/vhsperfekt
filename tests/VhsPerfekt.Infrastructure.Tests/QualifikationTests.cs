@@ -23,7 +23,7 @@ public class QualifikationTests
     {
         var benutzer = new TestBenutzer(wer ?? Fbl);
         var protokoll = new AuditProtokoll(db, benutzer, t.Uhr);
-        return new QualifikationsDienst(new QualifikationsSpeicher(db), new ProgrammSpeicher(db), new PersonenSpeicher(db),
+        return new QualifikationsDienst(new QualifikationsSpeicher(db), new ProgrammSpeicher(db, VhsPerfekt.Application.Programm.Landesregeln.Nrw), new PersonenSpeicher(db),
             new PersonenAbfrage(db, new DublettenSuche(db)), protokoll, benutzer, t.Uhr,
             new Application.Aufgaben.AufgabenDienst(new Aufgaben.AufgabenSpeicher(db), new StammdatenSpeicher(db), protokoll, benutzer, t.Uhr));
     }
@@ -52,7 +52,7 @@ public class QualifikationTests
         kurs.SerieFestlegen(new Serienregel
         {
             Start = new DateOnly(2026, 11, 17), Anzahl = 12, Wochentage = [DayOfWeek.Tuesday], Beginn = new TimeOnly(8, 30), DauerMinuten = 240, OrtIds = [Guid.NewGuid()],
-        }, Kalender.OhneFerien, new DateOnly(2027, 6, 30));
+        }, Testkalender.OhneFerien, new DateOnly(2027, 6, 30));
         kurs.StatusSetzen(Kursstatus.Veroeffentlicht);
         db2.Personen.AddRange(mit, ohne);
         db2.Semester.Add(semester);

@@ -1,3 +1,4 @@
+using VhsPerfekt.Application.Oberflaeche;
 using VhsPerfekt.Application.Protokoll;
 using VhsPerfekt.Application.Sicherheit;
 using VhsPerfekt.Domain.Aufgaben;
@@ -37,8 +38,11 @@ public sealed record KursVorschau(
 
 /// <summary>Anwendungsfälle der Programmplanung. Jede Änderung wird protokolliert.</summary>
 public sealed class ProgrammDienst(IProgrammSpeicher speicher, IAuditProtokoll protokoll, IAktuellerBenutzer benutzer, TimeProvider uhr,
-    IDozenteneinsatz einsatz, Aufgaben.AufgabenDienst aufgaben)
+    IDozenteneinsatz einsatz, Aufgaben.AufgabenDienst aufgaben, ILandesregeln regeln)
 {
+    /// <summary>Wer Schulferien einträgt und importiert.</summary>
+    public static readonly Rolle[] FerienRollen = [Rolle.Verwaltungsleitung, Rolle.Leitung, Rolle.Systemverwaltung];
+
     public const int HorizontWochen = 12;
 
     private DateOnly Horizont => DateOnly.FromDateTime(uhr.GetLocalNow().Date).AddDays(HorizontWochen * 7);
@@ -321,8 +325,79 @@ public sealed class ProgrammDienst(IProgrammSpeicher speicher, IAuditProtokoll p
         await speicher.SpeichernAsync(abbruch);
     }
 
-    public async Task FerienHinzufuegenAsync(Ferienzeitraum ferien, CancellationToken abbruch = default)
+    private async Task FerienrechtPruefenAsync(CancellationToken abbruch)
     {
+        var recht = Freigabe.NurFuer((await benutzer.ErmittelnAsync(abbruch)).Rolle, FerienRollen);
+        if (!recht.Erlaubt)
+        {
+            throw new InvalidOperationException(recht.Begruendung);
+        }
+    }
+
+    /// <summary>Liest eine Kalenderdatei (.ics) und zeigt, was „Übernehmen“ täte. Schreibt nichts.</summary>
+    public async Task<Ferienimportvorschau> FerienVorschauAsync(byte[] datei, CancellationToken abbruch = default)
+    {
+        await FerienrechtPruefenAsync(abbruch);
+        var inhalt = KalenderdateiLesen(datei);
+        return new(Ferienimport.Planen(inhalt.Zeiten, await speicher.FerienAsync(abbruch)).Select(s => s.Zeile).ToList(), inhalt.Uebersprungen);
+    }
+
+    /// <summary>
+    /// Übernimmt die Ferien aus einer Kalenderdatei: neue eintragen, verschobene ändern, vorhandene lassen. Dieselbe Datei ein zweites Mal
+    /// ändert nichts. Gelöscht wird nie, auch wenn ein Zeitraum in der Datei fehlt.
+    /// </summary>
+    public async Task<Ferienimportvorschau> FerienUebernehmenAsync(string dateiname, byte[] datei, CancellationToken abbruch = default)
+    {
+        await FerienrechtPruefenAsync(abbruch);
+        var inhalt = KalenderdateiLesen(datei);
+        var schritte = Ferienimport.Planen(inhalt.Zeiten, await speicher.FerienLadenAsync(abbruch));
+        dateiname = dateiname.Trim() is { Length: > 100 } lang ? lang[..100] : dateiname.Trim();
+        var quelle = $"Kalenderdatei „{dateiname}“";
+        foreach (var (e, vorhanden, zeile) in schritte)
+        {
+            if (vorhanden is null)
+            {
+                speicher.Hinzufuegen(new Ferienzeitraum(e.Name, e.Von, e.Bis, regeln.Kuerzel, quelle, e.Kennung));
+                continue;
+            }
+
+            if (zeile.Art == Ferienimportart.Geaendert)
+            {
+                vorhanden.ZeitraumAendern(e.Von, e.Bis, quelle);
+            }
+
+            if (e.Kennung is not null && e.Kennung != vorhanden.Herkunftskennung)
+            {
+                vorhanden.KennungSetzen(e.Kennung);
+            }
+        }
+
+        var ergebnis = new Ferienimportvorschau(schritte.Select(s => s.Zeile).ToList(), inhalt.Uebersprungen);
+        var einzelheiten = string.Join(", ", ergebnis.Zeilen.Where(z => z.Art != Ferienimportart.Vorhanden).Select(z => $"{z.Name} {z.Von:dd.MM.yyyy}–{z.Bis:dd.MM.yyyy}"));
+        await protokoll.ProtokollierenAsync("Programm.Ferienimport",
+            $"Schulferien aus {quelle}: {ergebnis.Neu} neu, {ergebnis.Geaendert} geändert, {ergebnis.Vorhanden} schon vorhanden, {ergebnis.Uebersprungen.Count} übersprungen"
+            + (einzelheiten.Length == 0 ? "" : $" ({(einzelheiten.Length > 1000 ? einzelheiten[..1000] + " …" : einzelheiten)})"), abbruch: abbruch);
+        await speicher.SpeichernAsync(abbruch);
+        return ergebnis;
+    }
+
+    private static Webkern.Kalender.Ferienkalenderinhalt KalenderdateiLesen(byte[] datei)
+    {
+        try
+        {
+            return Webkern.Kalender.Ferienkalender.Lesen(datei);
+        }
+        catch (Webkern.Kalender.KalenderdateiException ex)
+        {
+            throw new InvalidOperationException(ex.Message, ex);
+        }
+    }
+
+    /// <summary>Einzelnen Zeitraum von Hand eintragen, z. B. bewegliche Ferientage.</summary>
+    public async Task FerienHinzufuegenAsync(string name, DateOnly von, DateOnly bisEinschliesslich, CancellationToken abbruch = default)
+    {
+        await FerienrechtPruefenAsync(abbruch);
+        var ferien = new Ferienzeitraum(name, von, bisEinschliesslich, regeln.Kuerzel, "manuell eingetragen");
         speicher.Hinzufuegen(ferien);
         await protokoll.ProtokollierenAsync("Programm.Ferien", $"Ferien „{ferien.Name}“ {ferien.Von:dd.MM.yyyy}–{ferien.Bis:dd.MM.yyyy} eingetragen", abbruch: abbruch);
         await speicher.SpeichernAsync(abbruch);

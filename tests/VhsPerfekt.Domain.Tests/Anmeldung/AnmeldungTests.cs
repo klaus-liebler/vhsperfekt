@@ -24,7 +24,7 @@ internal static class Testkurse
         {
             Start = start ?? new DateOnly(2026, 12, 1), Anzahl = termine, Wochentage = [DayOfWeek.Tuesday], Beginn = new TimeOnly(18, 0), DauerMinuten = 90,
             OrtIds = [Raum],
-        }, Kalender.OhneFerien, new DateOnly(2027, 6, 30));
+        }, Testkalender.OhneFerien, new DateOnly(2027, 6, 30));
         kurs.StatusSetzen(status);
         return kurs;
     }

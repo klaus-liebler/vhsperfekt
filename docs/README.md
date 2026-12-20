@@ -145,8 +145,9 @@ Einwilligung, bevorzugt) und E-Mail-Adressen (Art, bevorzugt). Die Kennzeichen �
   die Nutzungsart, fehlendes oder abgelaufenes Merkmal, nicht buchbare Ebene).
 - **Kursumfang** begrenzt (Anzahl oder Enddatum) oder **unbefristet**: rollierend per Quartz-Job, Horizont 12 Wochen.
 - **Änderungen** an Terminen: nur diese / alle folgenden (einzeln geänderte bleiben) / Einzelveranstaltung / Ausfall.
-- **Feiertage NRW** werden selbst berechnet (Osterformel), **Schulferien** sind eine pflegbare Tabelle (`/ferien`;
-  Demodaten bitte mit dem Ferienkalender des Schulministeriums NRW abgleichen).
+- **Feiertage** berechnet der Baustein `Webkern.Kalender` für das Bundesland aus `ILandesregeln` (Stufe 1: NRW), ab 2018.
+  **Schulferien** stehen unter `/ferien`: Kalenderdatei (.ics) der Kultusministerkonferenz mit Vorschau übernehmen oder von Hand
+  eintragen. Die Demodaten lesen `tools/Testdaten/schulferien-nrw.ics` (nachgestellt, Zeiträume nach der Ferienordnung NRW).
 - **Orte** `/orte`: Liegenschaft › Gebäude › Raum, Treffpunkte, virtuelle Räume; Kapazität je Nutzungsart; pflegbarer
   Merkmalskatalog mit Vererbung, Ausschlussgruppen (barrierefrei/nicht barrierefrei), Nachweis und Gültigkeit;
   automatische Wegbeschreibung mit Kartenlink. Läuft eine befristete Zulassung in 60 Tagen ab, legt ein täglicher Job

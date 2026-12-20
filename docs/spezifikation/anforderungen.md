@@ -137,7 +137,7 @@ Der Katalog umfasst 58 Anforderungen. Muss-Anforderungen bilden das MVP, Soll fo
 | --- | --- | --- | --- |
 | FA-01 | Kurse mit Nummer, Titel, Fachbereich, Programmbereich (DVV-Systematik), Beschreibung, Entgelt, Min./Max. Teilnehmende | Muss | KuferSQL |
 | FA-02 | Kursvorlagen und Kopie ganzer Semester mit Datumsverschiebung und Feiertagsprüfung | Muss | KuferSQL |
-| FA-03 | Terminplanung als Serie mit Ausnahmen, Ferien- und Feiertagskalender je Bundesland (Details FA-93 bis FA-97) | Muss | Praxis |
+| FA-03 | Terminplanung als Serie mit Ausnahmen, Ferien- und Feiertagskalender je Bundesland (Details FA-93 bis FA-97). Schulferien kommen aus der Kalenderdatei (.ics) der Kultusministerkonferenz: hochladen, Vorschau prüfen, übernehmen. Ein erneuter Import erzeugt keine Dubletten und übernimmt verschobene Tage; einzelne Zeiträume lassen sich von Hand eintragen. Das dürfen Verwaltungsleitung, Leitung und Systemverwaltung; jeder Import wird protokolliert. | Muss | Praxis |
 | FA-04 | Raum- und Medienbuchung mit Konfliktprüfung, Rüstzeiten und Sperrzeiten | Muss | KuferSQL |
 | FA-05 | Planungsansicht (Tag/Woche/Semester) mit Drag and Drop | Soll | KuferSQL |
 | FA-06 | Kursstatus-Workflow: Entwurf, freigegeben, veröffentlicht, läuft, abgeschlossen, abgesagt | Muss | Praxis |
@@ -217,7 +217,7 @@ Ein Kurs ist die logische Klammer über seine Veranstaltungen (Einzeltermine). V
 | FA-91 | Genau eine Postadresse ist „üblicher Aufenthaltsort“, genau eine ist „Standard-Korrespondenzadresse“; im Normalfall dieselbe. Briefe gehen an die Korrespondenzadresse, Fahrtkosten und Statistik nutzen den Aufenthaltsort. | Muss |
 | FA-92 | Je Kanal ist eine Nummer bzw. Adresse Standard; Messaging-Nummern tragen den Dienst (z. B. SMS, Signal) und die Einwilligung. | Muss |
 | FA-93 | Ein Kurs hat ein Dozierendenteam und eine Laufart: „bestimmte Anzahl Veranstaltungen“ oder „regelmäßig auf unbestimmte Zeit“. | Muss |
-| FA-94 | Schnellweg „Regelmäßige Veranstaltungen erzeugen“: Wochentag, Uhrzeit, Rhythmus, Anzahl oder Enddatum, gleicher Ort, gleiche Dozierende; Feiertage und Ferien NRW werden ausgelassen und angezeigt. | Muss |
+| FA-94 | Schnellweg „Regelmäßige Veranstaltungen erzeugen“: Wochentag, Uhrzeit, Rhythmus, Anzahl oder Enddatum, gleicher Ort, gleiche Dozierende; Feiertage des Bundeslands werden immer ausgelassen, eingetragene oder importierte Schulferien, wenn Kursart oder Kurs es vorsehen; beides wird mit Grund angezeigt. | Muss |
 | FA-95 | Bei Kursen auf unbestimmte Zeit erzeugt das System die Veranstaltungen rollierend für einen einstellbaren Zeitraum im Voraus (z. B. 12 Wochen). | Muss |
 | FA-96 | Einzelveranstaltungen lassen sich frei anlegen, mit abweichendem Datum, Ort und Dozierenden (vorgeschlagen aus dem Kursteam, andere mit Hinweis möglich). | Muss |
 | FA-97 | Einzelne Veranstaltungen einer Serie lassen sich ändern oder absagen, ohne die Serie zu zerstören; Änderungen an der Serie fragen „nur diese / alle folgenden“. | Muss |
@@ -478,7 +478,7 @@ Das System läuft als ein Docker-Image im kommunalen Rechenzentrum und hält all
 | NFA-10 | Schnittstellen | Alle Schnittstellen hinter Adaptern; Mock und echte Implementierung austauschbar per Konfiguration |
 | NFA-11 | Sprache | Oberfläche Deutsch, wählbar auch Englisch, Spanisch, Arabisch (rechts nach links) und Ukrainisch (Sprachpakete nach webkern WK-701 ff., Wahl je Konto, Cookie oder Browser). Umgestellt sind Kopf, Menü, Befehlssuche, Portalrahmen und Anmeldung; Seiteninhalte folgen schrittweise. Formate, Briefe, PDFs und Protokoll bleiben deutsch. |
 | NFA-12 | Wartbarkeit | Automatisierte Tests, Datenbankmigrationen versioniert, Open-Source-Bibliotheken mit kompatibler Lizenz |
-| NFA-13 | Bundesland | Landesspezifisches (Ferien, Feiertage, Landesstatistik, Förderregeln, Formulare) liegt hinter einer austauschbaren Länderkonfiguration. Stufe 1: NRW fest hinterlegt. |
+| NFA-13 | Bundesland | Landesspezifisches (Ferien, Feiertage, Landesstatistik, Förderregeln, Formulare) liegt hinter einer austauschbaren Länderkonfiguration. Stufe 1: NRW fest hinterlegt. Die Feiertagsberechnung kann alle 16 Länder; umgeschaltet wird erst mit der Länderkonfiguration. |
 
 ### Zeitangaben: Speicherung und Darstellung
 

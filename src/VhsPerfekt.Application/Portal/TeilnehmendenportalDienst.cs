@@ -524,7 +524,7 @@ public sealed class TeilnehmendenportalDienst(
         var jetzt = uhr.GetLocalNow();
         var stand = p.StandAm(Heute, jetzt);
         var mandate = (await finanzSpeicher.MandateAsync(ich, abbruch)).OrderByDescending(m => m.UnterschriebenAm)
-            .Select(m => (m.Id, m.Referenz, Iban.Maskiert(m.Iban), m.UnterschriebenAm, m.Status == Mandatsstatus.Aktiv)).ToList();
+            .Select(m => (m.Id, m.Referenz, Iban.Verdeckt(m.Iban), m.UnterschriebenAm, m.Status == Mandatsstatus.Aktiv)).ToList();
         var fuerMich = p.Vollmachten.AlleAmStichtag(Heute, jetzt).Select(v => new TnPerson(v.BevollmaechtigterId, v.BevollmaechtigterName, v.Nachweis)).ToList();
         var ichFuer = (await VollmachtgeberAsync(ich, abbruch)).Select(x => new TnPerson(x.Id, x.Anzeigename, null)).ToList();
         return new TnDaten(stand.NameMitTitel, p.EMail, stand.Aufenthaltsort?.Strasse, stand.Aufenthaltsort?.Postleitzahl, stand.Aufenthaltsort?.Ort,

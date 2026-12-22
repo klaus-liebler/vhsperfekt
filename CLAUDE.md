@@ -22,7 +22,7 @@ PDFsharp/MigraDoc, QRCoder, html5-qrcode. **Nicht verwenden:** QuestPDF, Nager.D
 (neue Pakete nur nach Rückfrage; Microsoft.AspNetCore.OpenApi steht nicht auf der Liste).
 
 ```
-src/VhsPerfekt.Domain          Fachmodell (bitemporal: BitemporaleVersion, ZeitlicheHistorie), keine Abhängigkeiten
+src/VhsPerfekt.Domain          Fachmodell (bitemporal: BitemporaleVersion, ZeitlicheHistorie), keine Abhängigkeiten außer reinen Regelbausteinen aus webkern
 src/VhsPerfekt.Application     Dienste/Anwendungsfälle, Ports (I…Speicher), Rechteprüfung, Protokoll
 src/VhsPerfekt.Infrastructure  EF Core (VhsPerfektDbContext, Schema per EnsureCreated – derzeit keine Migrationen), Quartz-Jobs, PDF, Startdaten
 src/VhsPerfekt.Adapters.Mocks  Sitzungs-Claims (MockAnmeldung), Mail/Schnittstellen, Übersetzer, Virenprüfung, Geokodierer, BAMF (Mocks)

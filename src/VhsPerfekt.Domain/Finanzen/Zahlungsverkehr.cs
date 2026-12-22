@@ -23,7 +23,7 @@ public sealed class Finanzeinstellungen
         Id = 1;
         Kontoinhaber = kontoinhaber;
         Anschrift = anschrift;
-        Iban = Finanzen.Iban.Normalisieren(iban);
+        Iban = Webkern.Zahlungen.Iban.Normalisieren(iban);
         Bic = bic;
         GlaeubigerId = glaeubigerId;
         Steuernummer = steuernummer;
@@ -66,7 +66,7 @@ public sealed class Finanzeinstellungen
     public void Aendern(string kontoinhaber, string anschrift, string iban, string? bic, string glaeubigerId, string? steuernummer, string? ustId,
         string steuerhinweis, int zahlungszielTage, int vorabankuendigungTage, long ruecklastschriftGebuehrCent, IEnumerable<Mahnstufe> mahnstufen)
     {
-        if (Finanzen.Iban.Fehler(iban) is { } fehler)
+        if (Webkern.Zahlungen.Iban.Fehler(iban) is { } fehler)
         {
             throw new ArgumentException(fehler);
         }
@@ -84,7 +84,7 @@ public sealed class Finanzeinstellungen
 
         Kontoinhaber = kontoinhaber.Trim();
         Anschrift = anschrift.Trim();
-        Iban = Finanzen.Iban.Normalisieren(iban);
+        Iban = Webkern.Zahlungen.Iban.Normalisieren(iban);
         Bic = string.IsNullOrWhiteSpace(bic) ? null : bic.Trim().ToUpperInvariant();
         GlaeubigerId = glaeubigerId.Trim().ToUpperInvariant();
         Steuernummer = string.IsNullOrWhiteSpace(steuernummer) ? null : steuernummer.Trim();
@@ -117,7 +117,7 @@ public sealed class SepaMandat
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(referenz);
         ArgumentException.ThrowIfNullOrWhiteSpace(kontoinhaber);
-        if (Finanzen.Iban.Fehler(iban) is { } fehler)
+        if (Webkern.Zahlungen.Iban.Fehler(iban) is { } fehler)
         {
             throw new ArgumentException(fehler);
         }
@@ -126,7 +126,7 @@ public sealed class SepaMandat
         PersonId = personId;
         Referenz = referenz;
         Kontoinhaber = kontoinhaber.Trim();
-        Iban = Finanzen.Iban.Normalisieren(iban);
+        Iban = Webkern.Zahlungen.Iban.Normalisieren(iban);
         Bic = string.IsNullOrWhiteSpace(bic) ? null : bic.Trim().ToUpperInvariant();
         UnterschriebenAm = unterschriebenAm;
         ErfasstAm = jetzt;
@@ -216,13 +216,13 @@ public sealed class Bankverbindung
     public void Aendern(string kontoinhaber, string iban, string? bic)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(kontoinhaber);
-        if (Finanzen.Iban.Fehler(iban) is { } fehler)
+        if (Webkern.Zahlungen.Iban.Fehler(iban) is { } fehler)
         {
             throw new ArgumentException(fehler);
         }
 
         Kontoinhaber = kontoinhaber.Trim();
-        Iban = Finanzen.Iban.Normalisieren(iban);
+        Iban = Webkern.Zahlungen.Iban.Normalisieren(iban);
         Bic = string.IsNullOrWhiteSpace(bic) ? null : bic.Trim().ToUpperInvariant();
     }
 

@@ -28,4 +28,10 @@
     <Using Include="VhsPerfekt.Tests.Gemeinsam" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Regelbausteine aus webkern unter kurzem Namen -->
+    <Using Include="Webkern.Personen.Pseudonym" Alias="Pseudonym" />
+    <Using Include="Webkern.Zahlungen.Iban" Alias="Iban" />
+  </ItemGroup>
+
 </Project>

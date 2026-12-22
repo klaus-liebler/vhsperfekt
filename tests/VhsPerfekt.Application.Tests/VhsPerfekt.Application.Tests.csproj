@@ -22,4 +22,10 @@
     <ProjectReference Include="..\..\src\VhsPerfekt.Adapters.Mocks\VhsPerfekt.Adapters.Mocks.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Regelbausteine aus webkern unter kurzem Namen -->
+    <Using Include="Webkern.Personen.Pseudonym" Alias="Pseudonym" />
+    <Using Include="Webkern.Zahlungen.Iban" Alias="Iban" />
+  </ItemGroup>
+
 </Project>

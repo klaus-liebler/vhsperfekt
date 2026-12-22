@@ -62,7 +62,7 @@ public static class Belegdruck
 
     private static string Hinweis(Beleg b, Finanzeinstellungen einst)
     {
-        var bank = $"Bankverbindung: {einst.Kontoinhaber} · IBAN {Iban.Anzeige(einst.Iban)}{(einst.Bic is null ? "" : $" · BIC {einst.Bic}")}";
+        var bank = $"Bankverbindung: {einst.Kontoinhaber} · IBAN {Iban.Lesbar(einst.Iban)}{(einst.Bic is null ? "" : $" · BIC {einst.Bic}")}";
         return b.Art switch
         {
             Belegart.Rechnung or Belegart.Mahnung => $"{einst.Steuerhinweis} {bank}{(einst.Steuernummer is null ? "" : $" · Steuernummer {einst.Steuernummer}")}",
@@ -80,7 +80,7 @@ public static class Belegdruck
         {
             Belegart.Rechnung => b.Text?.Contains("Lastschrift", StringComparison.Ordinal) == true
                 ? $"anbei erhalten Sie Ihre Rechnung {b.Nummer} über {betrag}. Den Betrag ziehen wir per SEPA-Lastschrift ein; vorher kündigen wir den Einzug an."
-                : $"anbei erhalten Sie Ihre Rechnung {b.Nummer} über {betrag}, zahlbar bis {b.Faellig:dd.MM.yyyy} auf das Konto {einst.Kontoinhaber}, IBAN {Iban.Anzeige(einst.Iban)}. Bitte geben Sie als Verwendungszweck {b.Nummer} an.",
+                : $"anbei erhalten Sie Ihre Rechnung {b.Nummer} über {betrag}, zahlbar bis {b.Faellig:dd.MM.yyyy} auf das Konto {einst.Kontoinhaber}, IBAN {Iban.Lesbar(einst.Iban)}. Bitte geben Sie als Verwendungszweck {b.Nummer} an.",
             Belegart.Storno => $"der Beleg {bezugNummer} ist aufgehoben (Stornobeleg {b.Nummer} im Anhang). Grund: {b.Text}",
             Belegart.Mahnung => $"zu Ihrer Rechnung {bezugNummer} ist noch ein Betrag offen. Details finden Sie im Anhang ({b.Nummer}).",
             Belegart.Honorarabrechnung => $"anbei erhalten Sie Ihre Honorarabrechnung {b.Nummer} über {betrag}.",

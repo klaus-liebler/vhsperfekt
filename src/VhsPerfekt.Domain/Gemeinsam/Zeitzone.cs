@@ -8,30 +8,19 @@ namespace VhsPerfekt.Domain.Gemeinsam;
 /// </summary>
 public static class Zeitzone
 {
-    private static TimeZoneInfo _aktuell = TimeZoneInfo.Local;
+    private static Webkern.Kalender.Ortszeit _ort = new(TimeZoneInfo.Local);
 
-    public static TimeZoneInfo Aktuell => _aktuell;
+    public static TimeZoneInfo Aktuell => _ort.Zone;
 
     /// <summary>Beim Start aus der Einstellung setzen (IANA- oder Windows-Kennung); leer = Systemzeitzone.</summary>
-    public static void Festlegen(string? kennung)
-        => _aktuell = string.IsNullOrWhiteSpace(kennung) ? TimeZoneInfo.Local : TimeZoneInfo.FindSystemTimeZoneById(kennung.Trim());
+    public static void Festlegen(string? kennung) => _ort = Webkern.Kalender.Ortszeit.Finden(kennung);
 
     /// <summary>Ortszeit (Wanduhr) → UTC. In der Lücke der Sommerzeitumstellung (02:00–03:00) zählt die Zeit nach der Umstellung.</summary>
-    public static DateTime NachUtc(DateTime ortszeit)
-    {
-        var w = DateTime.SpecifyKind(ortszeit, DateTimeKind.Unspecified);
-        if (_aktuell.IsInvalidTime(w))
-        {
-            w = w.AddHours(1);
-        }
-
-        return TimeZoneInfo.ConvertTimeToUtc(w, _aktuell);
-    }
+    public static DateTime NachUtc(DateTime ortszeit) => _ort.Zeitpunkt(ortszeit).UtcDateTime;
 
     /// <summary>UTC → Ortszeit (Wanduhr, ohne Kennzeichen).</summary>
-    public static DateTime AusUtc(DateTime utc)
-        => DateTime.SpecifyKind(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), _aktuell), DateTimeKind.Unspecified);
+    public static DateTime AusUtc(DateTime utc) => _ort.Lokal(new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)));
 
     /// <summary>Zeitpunkt in der Anzeigezeitzone (für Datum, Uhrzeit, „heute“).</summary>
-    public static DateTimeOffset Ortszeit(DateTimeOffset zeitpunkt) => TimeZoneInfo.ConvertTime(zeitpunkt, _aktuell);
+    public static DateTimeOffset Ortszeit(DateTimeOffset zeitpunkt) => TimeZoneInfo.ConvertTime(zeitpunkt, _ort.Zone);
 }

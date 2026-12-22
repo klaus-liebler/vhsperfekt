@@ -9,6 +9,7 @@ using VhsPerfekt.Application.Stammdaten;
 using VhsPerfekt.Domain.Datenschutz;
 using VhsPerfekt.Domain.Finanzen;
 using VhsPerfekt.Domain.Gemeinsam;
+using Webkern.Zahlungen;
 
 namespace VhsPerfekt.Application.Finanzen;
 
@@ -53,7 +54,8 @@ public sealed partial class ZahlungsDienst(
             .Select(x => x.p.BelegId).ToHashSet();
         var mandate = (await speicher.MandateAsync(abbruch: abbruch)).Where(m => m.NutzbarAm(Heute)).GroupBy(m => m.PersonId)
             .ToDictionary(g => g.Key, g => g.OrderByDescending(m => m.UnterschriebenAm).First());
-        var ausfuehrung = Heute.AddDays(einst.VorabankuendigungTage + 1);
+        // Banken ziehen nur an Bankarbeitstagen ein; der angekündigte Tag muss stimmen
+        var ausfuehrung = Bankkalender.Ab(Heute.AddDays(einst.VorabankuendigungTage + 1));
         var neu = new List<Zahlungsposten>();
         foreach (var r in belege.Where(b => b.Art == Belegart.Rechnung && b.Festgeschrieben && !b.Storniert && b.PersonId is not null
                                           && b.Text?.Contains("Lastschrift", StringComparison.Ordinal) == true && offen.GetValueOrDefault(b.Id) > 0 && !inLauf.Contains(b.Id)))
@@ -128,7 +130,7 @@ public sealed partial class ZahlungsDienst(
         }
 
         var wer = await benutzer.ErmittelnAsync(abbruch);
-        var lauf = new Zahlungslauf(Zahlungslaufart.Ueberweisung, Heute.AddDays(1), posten, uhr.GetLocalNow(), wer.Anzeige);
+        var lauf = new Zahlungslauf(Zahlungslaufart.Ueberweisung, Bankkalender.Ab(Heute.AddDays(1)), posten, uhr.GetLocalNow(), wer.Anzeige);
         speicher.Hinzufuegen(lauf);
         await finanzprotokoll.SchreibenAsync("Zahlungslauf.Vorschlag", "Ueberweisung", lauf.Id, null, $"{lauf.NachrichtId}; {posten.Count} Posten; {new Geld(lauf.SummeCent)}", abbruch);
         await speicher.SpeichernAsync(abbruch);
@@ -153,9 +155,8 @@ public sealed partial class ZahlungsDienst(
         var wer = await finanzen.PruefenAsync(Finanzrollen.Buchen, abbruch);
         var lauf = await speicher.ZahlungslaufAsync(laufId, abbruch) ?? throw new InvalidOperationException("Zahlungslauf nicht gefunden.");
         var einst = await finanzen.EinstellungenAsync(abbruch);
-        var ausfuehrung = lauf.Art == Zahlungslaufart.Lastschrift
-            ? new[] { lauf.Ausfuehrung, Heute.AddDays(einst.VorabankuendigungTage) }.Max()
-            : new[] { lauf.Ausfuehrung, Heute.AddDays(1) }.Max();
+        var fruehestens = Heute.AddDays(lauf.Art == Zahlungslaufart.Lastschrift ? einst.VorabankuendigungTage : 1);
+        var ausfuehrung = Bankkalender.Ab(lauf.Ausfuehrung > fruehestens ? lauf.Ausfuehrung : fruehestens);
         lauf.Freigeben(ausfuehrung, uhr.GetLocalNow(), wer.Anzeige);
         if (lauf.Art == Zahlungslaufart.Lastschrift)
         {
@@ -165,7 +166,7 @@ public sealed partial class ZahlungsDienst(
                 if (await personen.LadenAsync(p.PersonId, abbruch) is { IstAnonymisiert: false, EMail: { Length: > 0 } mail } person && mail != "–")
                 {
                     await post.KundenmailEinreihenAsync(mail, person.Anzeigename, $"Ankündigung SEPA-Lastschrift zu {p.BelegNummer}",
-                        $"{person.Briefanrede(uhr.GetLocalNow())},\n\nwir ziehen am {ausfuehrung:dd.MM.yyyy} den Betrag von {new Geld(p.BetragCent)} für {p.BelegNummer} von Ihrem Konto {Iban.Maskiert(p.Iban)} ein.\n\n"
+                        $"{person.Briefanrede(uhr.GetLocalNow())},\n\nwir ziehen am {ausfuehrung:dd.MM.yyyy} den Betrag von {new Geld(p.BetragCent)} für {p.BelegNummer} von Ihrem Konto {Iban.Verdeckt(p.Iban)} ein.\n\n"
                         + $"Mandatsreferenz: {p.MandatReferenz}\nGläubiger-Identifikationsnummer: {einst.GlaeubigerId}\n\nBitte sorgen Sie für ausreichende Deckung. Bei Fragen erreichen Sie uns gern.\n\nMit freundlichen Grüßen\n{einrichtung}",
                         person.Sprache, person.Id, abbruch);
                 }
@@ -224,22 +225,22 @@ public sealed partial class ZahlungsDienst(
         var wer = await finanzen.PruefenAsync(Finanzrollen.Buchen, abbruch);
         ArgumentNullException.ThrowIfNull(inhalt);
         var sha = Convert.ToHexStringLower(SHA256.HashData(inhalt));
-        var auszug = Camt053.Lesen(Encoding.UTF8.GetString(inhalt));
-        if (await speicher.KontoauszugVorhandenAsync(sha, auszug.AuszugId, abbruch))
+        var auszug = Auszug(inhalt);
+        if (await speicher.KontoauszugVorhandenAsync(sha, auszug.Kennung, abbruch))
         {
-            throw new InvalidOperationException($"Dieser Kontoauszug ({auszug.AuszugId}) wurde bereits eingelesen. Doppelte Buchungen werden so verhindert.");
+            throw new InvalidOperationException($"Dieser Kontoauszug ({auszug.Kennung}) wurde bereits eingelesen. Doppelte Buchungen werden so verhindert.");
         }
 
         var einst = await finanzen.EinstellungenAsync(abbruch);
-        if (auszug.Iban is { } kontoIban && Iban.Normalisieren(kontoIban) != einst.Iban)
+        if (Iban.Normalisieren(auszug.Iban) != einst.Iban)
         {
-            throw new InvalidOperationException($"Der Auszug gehört zum Konto {Iban.Maskiert(kontoIban)}, eingestellt ist {Iban.Maskiert(einst.Iban)}.");
+            throw new InvalidOperationException($"Der Auszug gehört zum Konto {Iban.Verdeckt(auszug.Iban)}, eingestellt ist {Iban.Verdeckt(einst.Iban)}.");
         }
 
-        var k = new Kontoauszug(datei, sha, auszug.AuszugId, auszug.Iban, auszug.Von, auszug.Bis, auszug.EndsaldoCent, uhr.GetLocalNow(), wer.Anzeige);
+        var k = new Kontoauszug(datei, sha, auszug.Kennung, auszug.Iban, auszug.Von, auszug.Bis, auszug.EndsaldoCent, uhr.GetLocalNow(), wer.Anzeige);
         speicher.Hinzufuegen(k);
-        var umsaetze = auszug.Umsaetze.Select((u, i) => new Umsatz(k.Id, i + 1, u.Buchungstag, u.Valuta, u.BetragCent, u.GegenName, u.GegenIban, u.Verwendungszweck,
-            u.EndToEndId, u.Rueckgabegrund)).ToList();
+        var umsaetze = auszug.Umsaetze.Select((u, i) => new Umsatz(k.Id, i + 1, u.Buchungstag, u.Wertstellung, u.BetragCent, u.Gegenname, u.GegenIban, u.Verwendungszweck,
+            u.EndToEndId, u.Rueckgabecode)).ToList();
         foreach (var u in umsaetze)
         {
             speicher.Hinzufuegen(u);
@@ -247,11 +248,25 @@ public sealed partial class ZahlungsDienst(
 
         await VorschlagenAsync(umsaetze, abbruch);
         await finanzprotokoll.SchreibenAsync("Kontoauszug.Eingelesen", "Kontoauszug", k.Id, null,
-            $"{auszug.AuszugId}; {umsaetze.Count} Umsätze; Summe {new Geld(umsaetze.Sum(u => u.BetragCent))}; SHA-256 {sha}", abbruch);
-        await protokoll.ProtokollierenAsync("Finanzen.Kontoauszug", $"Kontoauszug {auszug.AuszugId} eingelesen: {umsaetze.Count} Umsätze, {umsaetze.Count(u => u.Sicherheit == Zuordnungssicherheit.Sicher)} sicher zuordenbar",
+            $"{auszug.Kennung}; {umsaetze.Count} Umsätze; Summe {new Geld(umsaetze.Sum(u => u.BetragCent))}; SHA-256 {sha}", abbruch);
+        await protokoll.ProtokollierenAsync("Finanzen.Kontoauszug", $"Kontoauszug {auszug.Kennung} eingelesen: {umsaetze.Count} Umsätze, {umsaetze.Count(u => u.Sicherheit == Zuordnungssicherheit.Sicher)} sicher zuordenbar",
             abbruch: abbruch);
         await speicher.SpeichernAsync(abbruch);
         return new(k, umsaetze.Count, umsaetze.Count(u => u.Sicherheit == Zuordnungssicherheit.Sicher), umsaetze.Count(u => u.VorschlagBelegId is not null));
+    }
+
+    private static Auszug Auszug(byte[] inhalt)
+    {
+        try
+        {
+            var auszuege = Kontoauszugsdatei.Lesen(inhalt);
+            return auszuege.Count == 1 ? auszuege[0]
+                : throw new InvalidOperationException($"Die Datei enthält {auszuege.Count} Kontoauszüge. Bitte jeden Auszug als eigene Datei abrufen und einlesen.");
+        }
+        catch (KontoauszugException ex)
+        {
+            throw new InvalidOperationException(ex.Message, ex);
+        }
     }
 
     private async Task VorschlagenAsync(IReadOnlyList<Umsatz> umsaetze, CancellationToken abbruch)
@@ -480,13 +495,13 @@ public sealed partial class ZahlungsDienst(
         var offen = Offenposten.Berechnen(belege);
         var rechnungen = belege.Where(b => b.Art == Belegart.Rechnung && offen.GetValueOrDefault(b.Id) > 0 && b.Text?.Contains("Lastschrift", StringComparison.Ordinal) != true)
             .OrderBy(b => b.Nummer).Take(6).ToList();
-        var umsaetze = new List<CamtUmsatz>();
+        var umsaetze = new List<Auszugsumsatz>();
         for (var i = 0; i < rechnungen.Count; i++)
         {
             var r = rechnungen[i];
             var betrag = i == 2 ? offen[r.Id] - 500 : offen[r.Id];
             var zweck = i == 3 ? "Kursgebuehr" : $"{r.Nummer} {r.EmpfaengerName}";
-            umsaetze.Add(new(Heute, Heute, betrag, r.EmpfaengerName, Iban.AusBlzUndKonto("40050150", (1000000 + i).ToString(System.Globalization.CultureInfo.InvariantCulture)), zweck, null, null));
+            umsaetze.Add(new(Heute, Heute, betrag, r.EmpfaengerName, Iban.AusBlzUndKonto("40050150", (1000000 + i).ToString(System.Globalization.CultureInfo.InvariantCulture)), zweck, null, null, null));
         }
 
         foreach (var lauf in (await speicher.ZahlungslaeufeAsync(abbruch)).Where(l => l.Status == Zahlungslaufstatus.Exportiert))
@@ -497,17 +512,17 @@ public sealed partial class ZahlungsDienst(
                 var p = liste[i];
                 // Simulation: Buchungstag heute (auch wenn der Einzug für später angekündigt war), damit keine Belege in der Zukunft entstehen.
                 umsaetze.Add(new(Heute, lauf.Ausfuehrung, lauf.Art == Zahlungslaufart.Lastschrift ? p.BetragCent : -p.BetragCent, p.Name, p.Iban, p.Verwendungszweck,
-                    p.EndToEndId, null));
+                    p.EndToEndId, null, null));
                 if (lauf.Art == Zahlungslaufart.Lastschrift && i == 0)
                 {
-                    umsaetze.Add(new(Heute, lauf.Ausfuehrung, -p.BetragCent, p.Name, p.Iban, $"RUECKLASTSCHRIFT {p.Verwendungszweck}", p.EndToEndId, "AM04"));
+                    umsaetze.Add(new(Heute, lauf.Ausfuehrung, -p.BetragCent, p.Name, p.Iban, $"RUECKLASTSCHRIFT {p.Verwendungszweck}", p.EndToEndId, null, "AM04"));
                 }
             }
         }
 
-        umsaetze.Add(new(Heute, Heute, -1250, "Sparkasse", null, "Kontofuehrung Monat", null, null));
+        umsaetze.Add(new(Heute, Heute, -1250, "Sparkasse", null, "Kontofuehrung Monat", null, null, null));
         var id = $"DEMO-{uhr.GetLocalNow():yyyyMMddHHmmss}";
-        return ($"{id}.camt.053.xml", Encoding.UTF8.GetBytes(Camt053.Erzeugen(id, einst.Iban, Heute, umsaetze)));
+        return ($"{id}.camt.053.xml", Kontoauszugsdatei.Erzeugen(id, einst.Iban, Heute, umsaetze));
     }
 
     private static string Ausschnitt(string text, int max) => text.Length > max ? text[..max] : text;

@@ -92,7 +92,7 @@
         await LesenAsync(async d =>
         {
             var e = await d.GetRequiredService<FinanzDienst>().EinstellungenAsync();
-            (inhaber, anschrift, iban, bic, glaeubiger, steuernummer, ustId, steuerhinweis) = (e.Kontoinhaber, e.Anschrift, Iban.Anzeige(e.Iban), e.Bic, e.GlaeubigerId, e.Steuernummer, e.UstId, e.Steuerhinweis);
+            (inhaber, anschrift, iban, bic, glaeubiger, steuernummer, ustId, steuerhinweis) = (e.Kontoinhaber, e.Anschrift, Iban.Lesbar(e.Iban), e.Bic, e.GlaeubigerId, e.Steuernummer, e.UstId, e.Steuerhinweis);
             (ziel, vorab, rueckgebuehr) = (e.ZahlungszielTage, e.VorabankuendigungTage, e.RuecklastschriftGebuehrCent / 100m);
             stufen = e.Mahnstufen.Select(s => new Mahnzeile { Stufe = s.Stufe, Bezeichnung = s.Bezeichnung, Tage = s.TageNachVorstufe, Gebuehr = s.GebuehrCent / 100m }).ToList();
             firmen = (await d.GetRequiredService<IFinanzSpeicher>().AuftraggeberAsync()).Select(o => new Firma(o)).ToList();

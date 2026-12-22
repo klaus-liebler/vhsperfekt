@@ -308,7 +308,7 @@ app.MapGet("/personen/{id:guid}/auskunft.{format}", async (Guid id, string forma
     }
 
     var auskunft = await datenschutz.AuskunftAsync(id);
-    var datei = $"auskunft-{VhsPerfekt.Domain.Datenschutz.Pseudonym.Kurz(id)}-{DateTime.Today:yyyy-MM-dd}";
+    var datei = $"auskunft-{Pseudonym.Kurz(id)}-{DateTime.Today:yyyy-MM-dd}";
     return format switch
     {
         // Als Brief archiviert (PDF, Datenstand, SHA-256) und mit QR-Code „Translate this letter in your language“.

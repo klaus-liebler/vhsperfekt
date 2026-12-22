@@ -186,7 +186,7 @@ public sealed class AufgabenDienst(
             personId is { } p ? $"personen/{p}" : null, jetzt, Dringlichkeit.Hoch);
         speicher.Hinzufuegen(aufgabe);
         await protokoll.ProtokollierenAsync("Aufgabe.Rueckruf",
-            $"Rückrufbitte aufgenommen ({Korb(aufgabe)}){(personId is { } id ? $" für {Domain.Datenschutz.Pseudonym.Person(id)}" : "")}", Objekt, aufgabe.Id, abbruch: abbruch);
+            $"Rückrufbitte aufgenommen ({Korb(aufgabe)}){(personId is { } id ? $" für {Pseudonym.Person(id)}" : "")}", Objekt, aufgabe.Id, abbruch: abbruch);
         await speicher.SpeichernAsync(abbruch);
         return aufgabe;
     }
@@ -216,7 +216,7 @@ public sealed class AufgabenDienst(
             zustaendig is { } z ? new Zustaendigkeit(z.ToString()) : typ.Fuer(null), personId is { } p ? $"personen/{p}" : null, jetzt);
         speicher.Hinzufuegen(aufgabe);
         await protokoll.ProtokollierenAsync("Aufgabe.Eingang",
-            $"Eingang ({kanal.Trim()}) aufgenommen ({Korb(aufgabe)}){(personId is { } id ? $" von {Domain.Datenschutz.Pseudonym.Person(id)}" : "")}", Objekt, aufgabe.Id,
+            $"Eingang ({kanal.Trim()}) aufgenommen ({Korb(aufgabe)}){(personId is { } id ? $" von {Pseudonym.Person(id)}" : "")}", Objekt, aufgabe.Id,
             abbruch: abbruch);
         await speicher.SpeichernAsync(abbruch);
         return aufgabe;

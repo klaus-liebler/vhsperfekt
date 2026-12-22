@@ -98,7 +98,7 @@ public sealed class Person
 
     /// <summary>„Titel Vorname Vorsatz Nachname Zusatz“ nach heutigem Stand (keine Spalte).</summary>
     public string Anzeigename => IstAnonymisiert
-        ? $"Gelöschte Person {Datenschutz_.Pseudonym.Kurz(Id)} · anonymisiert am {AnonymisiertAm?.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture)}"
+        ? $"Gelöschte Person {Pseudonym.Kurz(Id)} · anonymisiert am {AnonymisiertAm?.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture)}"
         : HeutigerName is { } n ? (string.IsNullOrEmpty(Titel) ? n.Anzeige : $"{Titel} {n.Anzeige}") : "(ohne Namen)";
 
     /// <summary>Sortierform des heutigen Namens (DIN 5007-2, normalisiert).</summary>
@@ -688,7 +688,7 @@ public sealed class Person
         var stand = StandAm(heute, jetzt);
         AnonymisiertGeburtskohorte = stand.Geburtsdatum is { } geb ? Datenschutz_.Statistik.Geburtskohorte(geb) : null;
         AnonymisiertGebiet = Datenschutz_.Statistik.Gebiet(stand.Aufenthaltsort?.Postleitzahl ?? _adressen.LastOrDefault()?.Postleitzahl);
-        var kurz = Datenschutz_.Pseudonym.Kurz(Id);
+        var kurz = Pseudonym.Kurz(Id);
 
         foreach (var n in _namen)
         {

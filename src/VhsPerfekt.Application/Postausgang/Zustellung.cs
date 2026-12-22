@@ -54,7 +54,7 @@ public sealed class Zustellung(
 
     /// <summary>Protokolltext ohne Klarnamen: Mails mit Pseudonym, Schnittstellen mit Name und Betreff.</summary>
     private static string Bezeichnung(AusgehendeNachricht n) => n.Kanal == Kanal.EMail
-        ? $"Mail an {(n.PersonId is { } p ? Domain.Datenschutz.Pseudonym.Person(p) : "externe Adresse")}"
+        ? $"Mail an {(n.PersonId is { } p ? Pseudonym.Person(p) : "externe Adresse")}"
         : $"„{n.Betreff}“ an {n.Empfaenger}";
 }
 

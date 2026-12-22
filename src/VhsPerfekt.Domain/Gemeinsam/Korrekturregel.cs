@@ -1,3 +1,5 @@
+using Korrekturfrist = Webkern.Ablauf.Korrekturfrist;
+
 namespace VhsPerfekt.Domain.Gemeinsam;
 
 /// <summary>
@@ -8,13 +10,13 @@ namespace VhsPerfekt.Domain.Gemeinsam;
 /// </summary>
 public static class Korrekturregel
 {
-    public static readonly TimeSpan Fenster = TimeSpan.FromMinutes(30);
+    public static readonly TimeSpan Fenster = Korrekturfrist.Vorgabe;
 
     /// <summary>Ob die Person noch ohne Begründung berichtigen darf.</summary>
-    public static bool OhneGrund(bool eigener, DateTimeOffset eingetragen, DateTimeOffset jetzt) => eigener && jetzt <= eingetragen + Fenster;
+    public static bool OhneGrund(bool eigener, DateTimeOffset eingetragen, DateTimeOffset jetzt) => Korrekturfrist.OhneGrund(eigener, eingetragen, jetzt);
 
     /// <summary>Bis wann eine Berichtigung ohne Begründung möglich ist (für die Anzeige).</summary>
-    public static DateTimeOffset OhneGrundBis(DateTimeOffset eingetragen) => eingetragen + Fenster;
+    public static DateTimeOffset OhneGrundBis(DateTimeOffset eingetragen) => Korrekturfrist.Ende(eingetragen);
 
     /// <summary>Fehlertext, wenn die Berichtigung so nicht zulässig ist; sonst <c>null</c>.</summary>
     public static string? Pruefen(bool eigener, DateTimeOffset eingetragen, DateTimeOffset jetzt, string? grund)

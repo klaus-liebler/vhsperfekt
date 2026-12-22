@@ -159,7 +159,7 @@ Der Katalog umfasst 58 Anforderungen. Muss-Anforderungen bilden das MVP, Soll fo
 | FA-23 | Elektronisches Klassenbuch (Inhalte, Hausaufgaben) | Kann | KuferSQL |
 | FA-24 | Kursfeedback per Online-Fragebogen | Kann | KuferSQL |
 | FA-30 | Teilnehmerkonto (Soll/Haben) mit Rechnungen, Gutschriften, Zahlungen | Muss | KuferSQL |
-| FA-31 | SEPA-Lastschrift (pain.008) mit Mandatsverwaltung, Rückläufer-Verarbeitung | Muss | KuferSQL |
+| FA-31 | SEPA-Lastschrift (pain.008) mit Mandatsverwaltung, Rückläufer-Verarbeitung; Einzug und Überweisung nur an Bankarbeitstagen, damit der angekündigte Tag stimmt | Muss | KuferSQL |
 | FA-32 | Mahnwesen mit Stufen, Fristen und Gebühren | Muss | KuferSQL |
 | FA-33 | Honorarverträge und Honorarabrechnung aus tatsächlich gehaltenen Terminen | Muss | KuferSQL |
 | FA-34 | Übergabe an kommunale Finanzsoftware (Mock, CSV/XML) | Soll | KuferSQL |
@@ -503,7 +503,7 @@ Das System läuft als ein Docker-Image im kommunalen Rechenzentrum und hält all
 | NFA-25 | Je Mandant (vhs) gibt es eine eigene Datenbank. | Muss |
 | NFA-26 | Kommentare zur Spezifikation liegen in einer eigenen Datenbank mit eigener Schemaversion; sie überstehen den Neuaufbau der Hauptdatenbank und werden mit ihr gesichert. | Muss |
 | NFA-27 | Solange es keine Migrationen gibt (Entwicklungsphase), legt das Ausrollen bei einer Schemaänderung die alte Datenbank beiseite, statt sie zu löschen; scheitert der Start, kommen vorige Version und vorige Datenbank automatisch zurück. Vor dem Anhalten der laufenden Version prüft die neue Version den Datenbankstand (aktuell, neu, migrierbar, veraltet, keine Verbindung); bei veraltetem Schema ohne Migration endet das Ausrollen ohne Änderung und bietet den Neuaufbau an. Beim Warten auf den Start wird der Prozess beobachtet und das Log auf bekannte Ursachen gedeutet. Vor dem ersten Produktivbetrieb werden Migrationen eingeführt. | Muss |
-| NFA-28 | Kurzformen einer Id (Pseudonym „Person #…“ im Protokoll, Platzhalter nach Anonymisierung) stammen aus dem zufälligen Teil der UUIDv7, nicht aus dem Zeitstempel – sonst sehen alle Personen eines Imports gleich aus. Eindeutige Schlüssel wie Logins der Portal-Konten werden aus der vollen Id gebildet. | Muss |
+| NFA-28 | Kurzformen einer Id (Pseudonym „Person …“ im Protokoll, Platzhalter nach Anonymisierung) und die Personenkonten der Übergabe an die Finanzsoftware stammen aus einem Hash der ganzen Id (WK-1205), nicht aus dem Zeitstempel am Anfang der UUIDv7 – sonst sehen alle Personen eines Imports gleich aus. Schon geschriebene Protokolleinträge und übergebene Buchungen behalten ihre alte Kurzform (Klaus, 22.12.2026). Eindeutige Schlüssel wie Logins der Portal-Konten werden aus der vollen Id gebildet. | Muss |
 | NFA-29 | Die Suche nach Personen bleibt auch bei vielen Personen schnell, ohne eigene Suchtabelle und ohne Kopien: Trigramm-Indizes auf den normalisierten Suchausdrücken der Versionstabellen (PostgreSQL pg_trgm). | Muss |
 | NFA-30 | Tests laufen gegen dieselbe Datenbank wie der Betrieb (PostgreSQL); je Test eine Wegwerf-Datenbank als Kopie einer Vorlage, damit Tests unabhängig und schnell bleiben. | Muss |
 

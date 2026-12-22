@@ -10,12 +10,12 @@ public class PseudonymTests
     {
         // UUIDv7: Der Anfang ist der Zeitstempel. Früher bestand das Pseudonym nur daraus – alle Personen eines Imports hießen gleich.
         var ids = Enumerable.Range(0, 200).Select(_ => Ids.Neu()).ToList();
-        ids.Select(id => id.ToString("N")[..8]).Distinct().Count().ShouldBeLessThanOrEqualTo(2); // das alte Pseudonym: fast immer nur eins
+        ids.Select(id => id.ToString("N")[..8]).Distinct().Count().ShouldBeLessThanOrEqualTo(2); // der Anfang der Id: fast immer nur einer
 
         var pseudonyme = ids.Select(Pseudonym.Kurz).ToList();
 
         pseudonyme.Distinct().Count().ShouldBe(200);
-        pseudonyme.ShouldAllBe(p => p.Length == 8 && p.All(c => char.IsAsciiHexDigitUpper(c) || char.IsAsciiDigit(c)));
-        Pseudonym.Person(ids[0]).ShouldBe($"Person #{pseudonyme[0]}");
+        pseudonyme.ShouldAllBe(p => p.Length == 10 && p.All(char.IsAsciiHexDigitLower));
+        Pseudonym.Person(ids[0]).ShouldBe($"Person {pseudonyme[0]}");
     }
 }

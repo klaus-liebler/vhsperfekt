@@ -90,7 +90,7 @@ Der Code entsteht in `c:\repos\vhsperfekt` auf deinem Rechner als lokales Git-Re
 c:\repos\vhsperfekt\
   VhsPerfekt.slnx
   src\
-    VhsPerfekt.Domain\            Entitäten, Versionen, Regeln (keine Abhängigkeiten)
+    VhsPerfekt.Domain\            Entitäten, Versionen, Regeln (keine Abhängigkeiten außer Regelbausteinen aus webkern)
     VhsPerfekt.Application\       Use Cases, Buchungsprüfung, Aufgabenregeln, Ports
     VhsPerfekt.Infrastructure\    EF Core + PostgreSQL (Npgsql), Outbox, Zeitplaner, PDF, QR
     VhsPerfekt.Adapters.Mocks\    Mocks für alle 24 Schnittstellen

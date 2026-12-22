@@ -82,7 +82,8 @@ public sealed class GobdDienst(
         return uebergabe;
     }
 
-    private static string Konto(Beleg b) => b.PersonId is { } p ? $"P-{p.ToString("N")[..8].ToUpperInvariant()}" : b.OrganisationId is { } o ? $"O-{o.ToString("N")[..8].ToUpperInvariant()}" : "";
+    /// <summary>Kontonummer aus der ganzen Id: Deren Anfang ist nur die Uhrzeit und bei gleichzeitig angelegten Personen gleich.</summary>
+    private static string Konto(Beleg b) => b.PersonId is { } p ? $"P-{Pseudonym.Kurz(p).ToUpperInvariant()}" : b.OrganisationId is { } o ? $"O-{Pseudonym.Kurz(o).ToUpperInvariant()}" : "";
 
     /// <summary>Platzhalter-Sachkonten des Mock-Exports (mit der Kämmerei abzustimmen).</summary>
     public static string Sachkonto(Beleg b, Belegposition p)

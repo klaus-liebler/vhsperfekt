@@ -476,7 +476,7 @@ public sealed class DozentenportalDienst(
         var stand = p.StandAm(Heute, uhr.GetLocalNow());
         var bank = await finanzen.BankverbindungAsync(ich, abbruch);
         return new PortalDaten(stand.NameMitTitel, p.EMail, stand.BriefAn?.Anzeige, stand.BriefAn?.Strasse, stand.BriefAn?.Postleitzahl, stand.BriefAn?.Ort,
-            bank is null ? null : $"{bank.Kontoinhaber}, {Iban.Maskiert(bank.Iban)}",
+            bank is null ? null : $"{bank.Kontoinhaber}, {Iban.Verdeckt(bank.Iban)}",
             stand.Beschaeftigung is { } ba ? BeschaeftigungAnzeige.Text(ba) : "nicht erfasst",
             (stand.Qualifikationen ?? []).Select(q => (q.Bezeichnung, q.WertText, q.GueltigVon, q.GueltigBisEinschliesslich)).ToList(),
             (await speicher.AntraegeAsync(ich, false, abbruch)).OrderByDescending(a => a.EingereichtAm).Take(20).ToList());
@@ -529,7 +529,7 @@ public sealed class DozentenportalDienst(
             throw new PortalFehler("Eine Änderung der Bankverbindung ist bereits beantragt und wartet auf die Buchhaltung.");
         }
 
-        await verwaltung.EinreichenAsync(new Portalantrag(ich, Antragsart.Bankverbindung, $"Neue Bankverbindung {Iban.Maskiert(iban)}", "Änderung im Dozierendenportal beantragt",
+        await verwaltung.EinreichenAsync(new Portalantrag(ich, Antragsart.Bankverbindung, $"Neue Bankverbindung {Iban.Verdeckt(iban)}", "Änderung im Dozierendenportal beantragt",
             new Dictionary<string, string> { ["kontoinhaber"] = kontoinhaber.Trim(), ["iban"] = Iban.Normalisieren(iban), ["bic"] = bic?.Trim() ?? "" }, null, null, null,
             uhr.GetUtcNow()), abbruch);
     }

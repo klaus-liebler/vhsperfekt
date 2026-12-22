@@ -50,7 +50,7 @@ public sealed class PostausgangDienst(
 
         speicher.Hinzufuegen(nachricht);
         await protokoll.ProtokollierenAsync("Postausgang.MailEingereiht",
-            $"Mail an {(personId is { } p ? Domain.Datenschutz.Pseudonym.Person(p) : "externe Adresse")} in den Postausgang gelegt", nameof(AusgehendeNachricht), nachricht.Id,
+            $"Mail an {(personId is { } p ? Pseudonym.Person(p) : "externe Adresse")} in den Postausgang gelegt", nameof(AusgehendeNachricht), nachricht.Id,
             abbruch: abbruch);
         return nachricht;
     }

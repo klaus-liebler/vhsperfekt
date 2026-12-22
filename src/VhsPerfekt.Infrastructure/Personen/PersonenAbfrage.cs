@@ -85,7 +85,7 @@ internal sealed class PersonenAbfrage(VhsPerfektDbContext db, IDublettenSuche du
             var rollen = merkmale[(x.Id, MerkmalArt.Rollen)].FirstOrDefault() is { } r && int.TryParse(r, out var rz) ? (Personenrolle)rz : Personenrolle.Keine;
             if (p.Datenschutz == Domain.Datenschutz.Datenschutzstatus.Anonymisiert)
             {
-                var name = $"Gelöschte Person {Domain.Datenschutz.Pseudonym.Kurz(x.Id)} · anonymisiert am {p.AnonymisiertAm?.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture)}";
+                var name = $"Gelöschte Person {Pseudonym.Kurz(x.Id)} · anonymisiert am {p.AnonymisiertAm?.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture)}";
                 zeilen.Add(new PersonZeile(x.Id, name, schluessel, null, p.AnonymisiertGebiet, null, string.Empty, rollen, p.Status, p.Fachbereiche));
                 continue;
             }

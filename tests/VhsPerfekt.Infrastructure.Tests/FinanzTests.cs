@@ -23,6 +23,7 @@ using VhsPerfekt.Infrastructure.Durchfuehrung;
 using VhsPerfekt.Infrastructure.Finanzen;
 using VhsPerfekt.Infrastructure.Personen;
 using VhsPerfekt.Infrastructure.Programm;
+using Webkern.Zahlungen;
 
 namespace VhsPerfekt.Infrastructure.Tests;
 
@@ -285,18 +286,19 @@ public class FinanzTests
             (await db.Postausgang.CountAsync(n => n.Betreff.StartsWith("Ankündigung SEPA-Lastschrift"), ct)).ShouldBe(2);
             var vorab = await db.Postausgang.FirstAsync(n => n.Betreff.StartsWith("Ankündigung SEPA-Lastschrift"), ct);
             vorab.Inhalt.ShouldContain("DE98ZZZ09999999999");
-            vorab.Inhalt.ShouldContain("21.11.2026"); // heute + 6 Tage
+            vorab.Inhalt.ShouldContain("23.11.2026"); // heute + 6 Tage ist ein Samstag: nächster Bankarbeitstag
             (_, xml) = await Erzeugen(t, db, Buchhaltung).Zahlungen.ExportierenAsync(laufId, ct);
         }
 
-        xml.ShouldContain(SepaXml.Pain008);
+        xml.ShouldContain(SepaDatei.SchemaLastschrift);
         xml.ShouldContain("<NbOfTxs>2</NbOfTxs>");
         xml.ShouldContain("<CtrlSum>180.00</CtrlSum>");
         xml.ShouldContain("<SeqTp>FRST</SeqTp>");
+        xml.ShouldContain("<ReqdColltnDt>2026-11-23</ReqdColltnDt>");
         xml.ShouldContain("<MndtId>VHS-2026-000001</MndtId>");
         xml.ShouldContain("<BICFI>COBADEFFXXX</BICFI>");
         xml.ShouldContain("<Id>NOTPROVIDED</Id>");
-        System.Xml.Linq.XDocument.Parse(xml).Root!.Name.NamespaceName.ShouldBe(SepaXml.Pain008);
+        System.Xml.Linq.XDocument.Parse(xml).Root!.Name.NamespaceName.ShouldBe(SepaDatei.SchemaLastschrift);
 
         // Kontoauszug: beide Einzüge gebucht, einer kommt zurück (AM04).
         await using (var db = t.NeuerKontext())
@@ -304,17 +306,17 @@ public class FinanzTests
             var lauf = await db.Set<Zahlungslauf>().SingleAsync(ct);
             var einst = await db.Set<Finanzeinstellungen>().SingleAsync(ct);
             var p0 = lauf.Posten[0];
-            var camt = Camt053.Erzeugen("AUSZUG-1", einst.Iban, new DateOnly(2026, 11, 21),
+            var camt = Kontoauszugsdatei.Erzeugen("AUSZUG-1", einst.Iban, new DateOnly(2026, 11, 21),
             [
-                new(new DateOnly(2026, 11, 21), null, p0.BetragCent, p0.Name, p0.Iban, p0.Verwendungszweck, p0.EndToEndId, null),
-                new(new DateOnly(2026, 11, 21), null, lauf.Posten[1].BetragCent, lauf.Posten[1].Name, lauf.Posten[1].Iban, lauf.Posten[1].Verwendungszweck, lauf.Posten[1].EndToEndId, null),
-                new(new DateOnly(2026, 11, 21), null, -1250, "Sparkasse", null, "Kontofuehrung", null, null),
+                new(new DateOnly(2026, 11, 21), null, p0.BetragCent, p0.Name, p0.Iban, p0.Verwendungszweck, p0.EndToEndId, null, null),
+                new(new DateOnly(2026, 11, 21), null, lauf.Posten[1].BetragCent, lauf.Posten[1].Name, lauf.Posten[1].Iban, lauf.Posten[1].Verwendungszweck, lauf.Posten[1].EndToEndId, null, null),
+                new(new DateOnly(2026, 11, 21), null, -1250, "Sparkasse", null, "Kontofuehrung", null, null, null),
             ]);
             var w = Erzeugen(t, db, Buchhaltung);
-            var ergebnis = await w.Zahlungen.EinlesenAsync("auszug1.xml", Encoding.UTF8.GetBytes(camt), ct);
+            var ergebnis = await w.Zahlungen.EinlesenAsync("auszug1.xml", camt, ct);
             ergebnis.Umsaetze.ShouldBe(3);
             ergebnis.Sicher.ShouldBe(2);
-            await Should.ThrowAsync<InvalidOperationException>(() => w.Zahlungen.EinlesenAsync("nochmal.xml", Encoding.UTF8.GetBytes(camt), ct));
+            await Should.ThrowAsync<InvalidOperationException>(() => w.Zahlungen.EinlesenAsync("nochmal.xml", camt, ct));
             (await w.Zahlungen.SichereZuordnenAsync(abbruch: ct)).ShouldBe(2);
             (await w.Finanzen.KontoAsync(p[0].Id, ct)).SaldoCent.ShouldBe(0);
         }
@@ -324,10 +326,10 @@ public class FinanzTests
             var lauf = await db.Set<Zahlungslauf>().SingleAsync(ct);
             var einst = await db.Set<Finanzeinstellungen>().SingleAsync(ct);
             var p0 = lauf.Posten[0];
-            var rueck = Camt053.Erzeugen("AUSZUG-2", einst.Iban, new DateOnly(2026, 11, 24),
-                [new(new DateOnly(2026, 11, 24), null, -p0.BetragCent, p0.Name, p0.Iban, "RUECKLASTSCHRIFT", p0.EndToEndId, "AM04")]);
+            var rueck = Kontoauszugsdatei.Erzeugen("AUSZUG-2", einst.Iban, new DateOnly(2026, 11, 24),
+                [new(new DateOnly(2026, 11, 24), null, -p0.BetragCent, p0.Name, p0.Iban, "RUECKLASTSCHRIFT", p0.EndToEndId, null, "AM04")]);
             var w = Erzeugen(t, db, Buchhaltung);
-            var ergebnis = await w.Zahlungen.EinlesenAsync("auszug2.xml", Encoding.UTF8.GetBytes(rueck), ct);
+            var ergebnis = await w.Zahlungen.EinlesenAsync("auszug2.xml", rueck, ct);
             ergebnis.Sicher.ShouldBe(1);
             var umsatz = await db.Set<Umsatz>().SingleAsync(u => u.Rueckgabegrund == "AM04", ct);
             umsatz.VorschlagText!.ShouldContain("Deckung unzureichend");
@@ -361,12 +363,12 @@ public class FinanzTests
         await w.Zahlungen.ExportierenAsync(lauf.Id, ct);
         var x = lauf.Posten[0];
         var einst = await w.Finanzen.EinstellungenAsync(ct);
-        var camt = Camt053.Erzeugen("A-R", einst.Iban, new DateOnly(2026, 11, 24),
+        var camt = Kontoauszugsdatei.Erzeugen("A-R", einst.Iban, new DateOnly(2026, 11, 24),
         [
-            new(new DateOnly(2026, 11, 21), null, x.BetragCent, x.Name, x.Iban, x.Verwendungszweck, x.EndToEndId, null),
-            new(new DateOnly(2026, 11, 24), null, -x.BetragCent, x.Name, x.Iban, "RUECKLASTSCHRIFT", x.EndToEndId, "MD06"),
+            new(new DateOnly(2026, 11, 21), null, x.BetragCent, x.Name, x.Iban, x.Verwendungszweck, x.EndToEndId, null, null),
+            new(new DateOnly(2026, 11, 24), null, -x.BetragCent, x.Name, x.Iban, "RUECKLASTSCHRIFT", x.EndToEndId, null, "MD06"),
         ]);
-        (await w.Zahlungen.EinlesenAsync("a.xml", Encoding.UTF8.GetBytes(camt), ct)).Sicher.ShouldBe(2);
+        (await w.Zahlungen.EinlesenAsync("a.xml", camt, ct)).Sicher.ShouldBe(2);
         (await w.Zahlungen.SichereZuordnenAsync(abbruch: ct)).ShouldBe(2);
         var konto = await w.Finanzen.KontoAsync(p[0].Id, ct);
         konto.Zeilen.ShouldContain(z => z.Beleg.Art == Belegart.Storno && z.Beleg.Text!.StartsWith("Rücklastschrift MD06"));
@@ -388,14 +390,14 @@ public class FinanzTests
         await using var db = t.NeuerKontext();
         var w = Erzeugen(t, db, Buchhaltung);
         var einst = await w.Finanzen.EinstellungenAsync(ct);
-        var camt = Camt053.Erzeugen("A-3", einst.Iban, new DateOnly(2026, 11, 16),
+        var camt = Kontoauszugsdatei.Erzeugen("A-3", einst.Iban, new DateOnly(2026, 11, 16),
         [
-            new(new DateOnly(2026, 11, 16), null, 9000, "Vorname1 Nachname1", null, "RE-2026-00001 Spanisch", null, null),
-            new(new DateOnly(2026, 11, 16), null, 4000, "Vorname2 Nachname2", null, "Rechnung RE-2026-00002 Teilzahlung", null, null),
-            new(new DateOnly(2026, 11, 16), null, 9000, "NACHNAME3, VORNAME3", null, "Kursgebuehr", null, null),
-            new(new DateOnly(2026, 11, 16), null, 1234, "Unbekannt", null, "Spende", null, null),
+            new(new DateOnly(2026, 11, 16), null, 9000, "Vorname1 Nachname1", null, "RE-2026-00001 Spanisch", null, null, null),
+            new(new DateOnly(2026, 11, 16), null, 4000, "Vorname2 Nachname2", null, "Rechnung RE-2026-00002 Teilzahlung", null, null, null),
+            new(new DateOnly(2026, 11, 16), null, 9000, "NACHNAME3, VORNAME3", null, "Kursgebuehr", null, null, null),
+            new(new DateOnly(2026, 11, 16), null, 1234, "Unbekannt", null, "Spende", null, null, null),
         ]);
-        await w.Zahlungen.EinlesenAsync("a3.xml", Encoding.UTF8.GetBytes(camt), ct);
+        await w.Zahlungen.EinlesenAsync("a3.xml", camt, ct);
         var u = await db.Set<Umsatz>().OrderBy(x => x.Nr).ToListAsync(ct);
         u.Select(x => x.Sicherheit).ShouldBe([Zuordnungssicherheit.Sicher, Zuordnungssicherheit.Mittel, Zuordnungssicherheit.Mittel, Zuordnungssicherheit.Keine]);
         u[1].VorschlagText!.ShouldContain("Betrag weicht ab");
@@ -453,8 +455,8 @@ public class FinanzTests
             var w = Erzeugen(t, db, Buchhaltung);
             (await w.Mahnungen.VorschlagAsync(abbruch: ct))!.Posten.Single().Stufenname.ShouldBe("2. Mahnung");
             var einst = await w.Finanzen.EinstellungenAsync(ct);
-            await w.Zahlungen.EinlesenAsync("z.xml", Encoding.UTF8.GetBytes(Camt053.Erzeugen("Z-1", einst.Iban, t.Uhr.GetLocalNow().Date is var d ? DateOnly.FromDateTime(d) : default,
-                [new(DateOnly.FromDateTime(t.Uhr.GetLocalNow().Date), null, 9500, "Vorname1 Nachname1", null, "RE-2026-00001 und Mahngebuehr", null, null)])), ct);
+            await w.Zahlungen.EinlesenAsync("z.xml", Kontoauszugsdatei.Erzeugen("Z-1", einst.Iban, t.Uhr.GetLocalNow().Date is var d ? DateOnly.FromDateTime(d) : default,
+                [new(DateOnly.FromDateTime(t.Uhr.GetLocalNow().Date), null, 9500, "Vorname1 Nachname1", null, "RE-2026-00001 und Mahngebuehr", null, null, null)]), ct);
             (await w.Zahlungen.SichereZuordnenAsync(abbruch: ct)).ShouldBe(0); // Betrag weicht ab (9.000 offen) → nur „wahrscheinlich“
             var u = await db.Set<Umsatz>().SingleAsync(ct);
             await w.Zahlungen.ZuordnenAsync(u.Id, abbruch: ct);
@@ -513,7 +515,7 @@ public class FinanzTests
             var lauf = (await w.Zahlungen.UeberweisungVorschlagAsync(ct)).Lauf!;
             await w.Zahlungen.FreigebenAsync(lauf.Id, ct);
             var (_, xml) = await w.Zahlungen.ExportierenAsync(lauf.Id, ct);
-            xml.ShouldContain(SepaXml.Pain001);
+            xml.ShouldContain(SepaDatei.SchemaUeberweisung);
             xml.ShouldContain("<CtrlSum>130.00</CtrlSum>");
             xml.ShouldContain("Honorar HO-2026-00001");
         }
@@ -590,6 +592,23 @@ public class FinanzTests
         (await Erzeugen(t, db2, Buchhaltung).Gobd.UebergebenAsync(ct)).ShouldBeNull(); // nichts doppelt
         var doku = await Erzeugen(t, db2, Pruefer).Gobd.VerfahrensdokuAsync(ct);
         doku.ShouldContain("| Rechnung | 2026 | 1 |");
+    }
+
+    [Fact]
+    public async Task Gleichzeitig_angelegte_Personen_bekommen_verschiedene_Personenkonten()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var t = await TestDatenbank.ErzeugenAsync();
+        var (kurs, p, _) = await KursAsync(t, 3); // Uhr steht: Der Anfang der Ids ist gleich
+        foreach (var x in p)
+        {
+            await AnmeldenAsync(t, kurs, x);
+        }
+
+        await RechnungslaufAsync(t);
+        await using var db = t.NeuerKontext();
+        var uebergabe = (await Erzeugen(t, db, Buchhaltung).Gobd.UebergebenAsync(ct))!;
+        System.Text.RegularExpressions.Regex.Matches(uebergabe.Inhalt, ";(P-[0-9A-F]{10});").Select(m => m.Groups[1].Value).Distinct().Count().ShouldBe(3);
     }
 
     [Fact]

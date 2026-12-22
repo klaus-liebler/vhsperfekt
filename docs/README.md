@@ -77,7 +77,7 @@ den Sortierschlüssel, der die Id enthält). In Entwicklung und Tests bricht ein
 
 | Projekt | Inhalt |
 |---|---|
-| `src/VhsPerfekt.Domain` | Fachkern ohne Abhängigkeiten: bitemporale Versionen (`BitemporaleVersion`, `ZeitlicheHistorie.AlsStichtag`), `Geld` in Cent, GUID v7, `Person` mit versioniertem Namen |
+| `src/VhsPerfekt.Domain` | Fachkern ohne Abhängigkeiten außer reinen Regelbausteinen aus webkern: bitemporale Versionen (`BitemporaleVersion`, `ZeitlicheHistorie.AlsStichtag`), `Geld` in Cent, GUID v7, `Person` mit versioniertem Namen |
 | `src/VhsPerfekt.Application` | Anwendungsfälle und Ports: Rollen, `Freigabe` (gesperrt immer mit Begründung), `NaechsterSchritt`, Postausgang (Outbox) mit Übersetzungslink, Audit-Protokoll, Personendienst |
 | `src/VhsPerfekt.Infrastructure` | EF Core + PostgreSQL (Npgsql), Schema per EnsureCreated, Speicher, Quartz-Job für die Zustellung |
 | `src/VhsPerfekt.Adapters.Mocks` | Claims der Sitzung (Konto + Rolle), simulierte Mail- und Schnittstellenkanäle |
@@ -168,7 +168,7 @@ Einwilligung, bevorzugt) und E-Mail-Adressen (Art, bevorzugt). Die Kennzeichen �
   anonymisiert. Referenzierte Datensätze werden nie gelöscht, sondern **an Ort und Stelle anonymisiert**: eigener
   Platzhalter je Person in allen bitemporalen Versionen, Kontaktdaten, Einwilligungen, Vollmachten, Suchindex,
   Postausgang und Dozierendenangaben in Kursen. Übrig bleiben nur Altersgruppe, Geschlecht und Kreis (Statistik).
-- **Protokoll ohne Klarnamen**: Einträge nennen nur Pseudonyme („Person #XXXXXXXX“); die Anzeige löst den aktuellen
+- **Protokoll ohne Klarnamen**: Einträge nennen nur Pseudonyme („Person 3f9a0c17be“); die Anzeige löst den aktuellen
   Namen auf, nach Anonymisierung den Platzhalter.
 - **Archivieren von Semestern und Kursen** (`/datenschutz`, Kursdetail): schreibgeschützt, ausgeblendet, Filter
   „archivierte Kurse zeigen“, wiederherstellbar. Kriteriensuche: Kursende vor Datum, Semester älter als n Jahre,
@@ -315,7 +315,7 @@ bei Kursleitungen die Honorarverträge.
   (z. B. BAMF) rechnen andere Wege ab. Mails mit PDF-Anhang und Übersetzungslink.
 - **Teilnehmerkonto**: Soll/Haben/Saldo, offene Posten je Rechnung, Teilzahlungen, Guthaben.
 - **SEPA**: Mandate (IBAN-Prüfung, FRST/RCUR, Verfall nach 36 Monaten), Lastschriftvorschlag → Freigabe mit
-  Vorabankündigung → **pain.008.001.08**; Überweisungen für Honorare **pain.001.001.09**. Gläubiger-ID und Konto sind
+  Vorabankündigung → **pain.008.001.08**; Ausführung immer an einem Bankarbeitstag; Überweisungen für Honorare **pain.001.001.09**. Gläubiger-ID und Konto sind
   Testwerte (Einstellungen).
 - **Kontoauszug camt.053**: Einlesen mit Dublettenschutz, Zuordnungsvorschlag (eigene Referenz, Belegnummer + Betrag,
   Betrag + Name), Buchung erst nach Bestätigung („Alle sicheren buchen“), Rücklastschrift → Storno der Zahlung,

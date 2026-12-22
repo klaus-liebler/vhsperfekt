@@ -80,7 +80,7 @@ public sealed class FinanzDienst(
             "DE98ZZZ09999999999", "311/5970/1234");
         speicher.Hinzufuegen(e);
         await finanzprotokoll.SchreibenAsync("Einstellungen.Angelegt", "Finanzeinstellungen", null, null,
-            $"Konto {Iban.Maskiert(e.Iban)}, Gläubiger-ID {e.GlaeubigerId} (Testwerte)", abbruch);
+            $"Konto {Iban.Verdeckt(e.Iban)}, Gläubiger-ID {e.GlaeubigerId} (Testwerte)", abbruch);
         await speicher.SpeichernAsync(abbruch);
         return e;
     }
@@ -108,7 +108,7 @@ public sealed class FinanzDienst(
     }
 
     private static string Zusammenfassung(Finanzeinstellungen e)
-        => $"Konto {Iban.Maskiert(e.Iban)}; Gläubiger-ID {e.GlaeubigerId}; Ziel {e.ZahlungszielTage} T; Vorab {e.VorabankuendigungTage} T; Rücklastschrift {new Geld(e.RuecklastschriftGebuehrCent)}; "
+        => $"Konto {Iban.Verdeckt(e.Iban)}; Gläubiger-ID {e.GlaeubigerId}; Ziel {e.ZahlungszielTage} T; Vorab {e.VorabankuendigungTage} T; Rücklastschrift {new Geld(e.RuecklastschriftGebuehrCent)}; "
            + string.Join(", ", e.Mahnstufen.Select(s => $"{s.Bezeichnung} +{s.TageNachVorstufe} T {new Geld(s.GebuehrCent)}"));
 
     // ---------- Festschreibung und Storno ----------
@@ -123,7 +123,7 @@ public sealed class FinanzDienst(
         var wer = await benutzer.ErmittelnAsync(abbruch);
         var kreis = await speicher.NummernkreisAsync(b.Art, b.Belegdatum.Year, abbruch);
         b.Festschreiben(kreis, uhr.GetLocalNow(), wer.Anzeige);
-        var partei = b.PersonId is { } p ? Pseudonym.Person(p) : b.OrganisationId is { } o ? $"Organisation {o.ToString()[..8]}" : "–";
+        var partei = b.PersonId is { } p ? Pseudonym.Person(p) : b.OrganisationId is { } o ? $"Organisation {Pseudonym.Kurz(o)}" : "–";
         await finanzprotokoll.SchreibenAsync("Beleg.Festgeschrieben", BelegartInfo.Name(b.Art), b.Id, null,
             $"{b.Nummer}; {b.Belegdatum:yyyy-MM-dd}; {new Geld(b.BetragCent)}; {partei}; Bezug {b.BezugBelegId?.ToString()[..8] ?? "–"}; SHA-256 {b.Sha256}", abbruch);
         await protokoll.ProtokollierenAsync("Finanzen.Beleg", $"{b.Nummer} festgeschrieben ({BelegartInfo.Name(b.Art)}, {new Geld(b.BetragCent)}, {partei})", nameof(Beleg), b.Id,
@@ -472,7 +472,7 @@ public sealed class FinanzDienst(
         var mandat = new SepaMandat(personId, referenz, kontoinhaber, iban, bic, unterschriebenAm, uhr.GetLocalNow());
         speicher.Hinzufuegen(mandat);
         await finanzprotokoll.SchreibenAsync("Mandat.Angelegt", "SepaMandat", mandat.Id, null,
-            $"{referenz}; {Pseudonym.Person(personId)}; {Iban.Maskiert(mandat.Iban)}; unterschrieben {unterschriebenAm:yyyy-MM-dd}", abbruch);
+            $"{referenz}; {Pseudonym.Person(personId)}; {Iban.Verdeckt(mandat.Iban)}; unterschrieben {unterschriebenAm:yyyy-MM-dd}", abbruch);
         await protokoll.ProtokollierenAsync("Finanzen.Mandat", $"SEPA-Mandat {referenz} für {Pseudonym.Person(personId)} {herkunft}", nameof(Person), personId, abbruch: abbruch);
         await speicher.SpeichernAsync(abbruch);
         return mandat;
@@ -513,7 +513,7 @@ public sealed class FinanzDienst(
         }
 
         var bv = await speicher.BankverbindungAsync(personId, abbruch);
-        var vorher = bv is null ? null : Iban.Maskiert(bv.Iban);
+        var vorher = bv is null ? null : Iban.Verdeckt(bv.Iban);
         if (bv is null)
         {
             bv = new Bankverbindung(personId, kontoinhaber, iban, bic);
@@ -524,7 +524,7 @@ public sealed class FinanzDienst(
             bv.Aendern(kontoinhaber, iban, bic);
         }
 
-        await finanzprotokoll.SchreibenAsync("Bankverbindung.Gesetzt", "Bankverbindung", personId, vorher, $"{Pseudonym.Person(personId)}; {Iban.Maskiert(bv.Iban)}", abbruch);
+        await finanzprotokoll.SchreibenAsync("Bankverbindung.Gesetzt", "Bankverbindung", personId, vorher, $"{Pseudonym.Person(personId)}; {Iban.Verdeckt(bv.Iban)}", abbruch);
         await protokoll.ProtokollierenAsync("Finanzen.Bankverbindung", $"Auszahlungskonto für {Pseudonym.Person(personId)} gesetzt", nameof(Person), personId, abbruch: abbruch);
         await speicher.SpeichernAsync(abbruch);
     }

@@ -60,4 +60,10 @@
     <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sicherheit\Webkern.Sicherheit.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Regelbausteine aus webkern unter kurzem Namen -->
+    <Using Include="Webkern.Personen.Pseudonym" Alias="Pseudonym" />
+    <Using Include="Webkern.Zahlungen.Iban" Alias="Iban" />
+  </ItemGroup>
+
 </Project>

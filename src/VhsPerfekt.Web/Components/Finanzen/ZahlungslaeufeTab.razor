@@ -41,7 +41,7 @@
                         @foreach (var p in lauf.Posten)
                         {
                             <tr class="@(p.Ausgeschlossen ? "vhs-ersetzt" : "")">
-                                <td class="vhs-mono">@p.BelegNummer</td><td>@p.Name</td><td class="vhs-mono">@Iban.Maskiert(p.Iban)</td>
+                                <td class="vhs-mono">@p.BelegNummer</td><td>@p.Name</td><td class="vhs-mono">@Iban.Verdeckt(p.Iban)</td>
                                 <td class="vhs-small">@(p.MandatReferenz is null ? "" : $"{p.MandatReferenz} ({p.Sequenz})")</td><td>@Euro(p.BetragCent)</td>
                                 <td>
                                     <BegruendeterButton Text="@(p.Ausgeschlossen ? "aufnehmen" : "ausschließen")" Size="ButtonSize.ExtraSmall" Variant="Variant.Text"

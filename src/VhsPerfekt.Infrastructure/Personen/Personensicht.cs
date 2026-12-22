@@ -145,7 +145,7 @@ public static class Personensicht
             n => titel.GetValueOrDefault(n.PersonId) is { Length: > 0 } t ? $"{t} {n.Name.Anzeige}" : n.Name.Anzeige);
         foreach (var id in anonymisiert)
         {
-            ergebnis[id] = $"Gelöschte Person {Domain.Datenschutz.Pseudonym.Kurz(id)}";
+            ergebnis[id] = $"Gelöschte Person {Pseudonym.Kurz(id)}";
         }
 
         return ergebnis;

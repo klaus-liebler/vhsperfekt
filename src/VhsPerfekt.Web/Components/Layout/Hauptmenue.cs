@@ -1,4 +1,4 @@
-using Webkern.Sprache;
+using CorePerfect.Sprache;
 
 namespace VhsPerfekt.Web.Components.Layout;
 

@@ -2,12 +2,12 @@ using System.Globalization;
 
 using VhsPerfekt.Application.Sicherheit;
 
-using Webkern.Sprache;
-using Webkern.Sprache.Werkzeug;
+using CorePerfect.Sprache;
+using CorePerfect.Sprache.Werkzeug;
 
 namespace VhsPerfekt.Web.Tests;
 
-/// <summary>Mehrsprachige Oberfläche (webkern, WK-701 ff.): Sprachpakete der Web-Oberfläche vollständig und eingebettet.</summary>
+/// <summary>Mehrsprachige Oberfläche (coreperfect, WK-701 ff.): Sprachpakete der Web-Oberfläche vollständig und eingebettet.</summary>
 public sealed class SprachenTests
 {
     private static string Wurzel([System.Runtime.CompilerServices.CallerFilePath] string quelle = "")
@@ -35,10 +35,10 @@ public sealed class SprachenTests
         var (formate, oberflaeche) = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
         try
         {
-            Kultur.Setzen(Webkern.Sprache.Sprachen.Arabisch);
+            Kultur.Setzen(CorePerfect.Sprache.Sprachen.Arabisch);
             texte["Kurse"].ShouldBe("الدورات");
             texte[Rolle.Buchhaltung.Anzeigename()].ShouldBe("المحاسبة");
-            Kultur.Setzen(Webkern.Sprache.Sprachen.Deutsch);
+            Kultur.Setzen(CorePerfect.Sprache.Sprachen.Deutsch);
             texte["Kurse"].ShouldBe("Kurse");
         }
         finally

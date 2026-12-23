@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VhsPerfekt.Application\VhsPerfekt.Application.csproj" />
-    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sicherheit.Daten\Webkern.Sicherheit.Daten.csproj" />
+    <ProjectReference Include="..\..\extern\coreperfect\src\CorePerfect.Sicherheit.Daten\CorePerfect.Sicherheit.Daten.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -30,9 +30,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Regelbausteine aus webkern unter kurzem Namen -->
-    <Using Include="Webkern.Personen.Pseudonym" Alias="Pseudonym" />
-    <Using Include="Webkern.Zahlungen.Iban" Alias="Iban" />
+    <!-- Regelbausteine aus coreperfect unter kurzem Namen -->
+    <Using Include="CorePerfect.Personen.Pseudonym" Alias="Pseudonym" />
+    <Using Include="CorePerfect.Zahlungen.Iban" Alias="Iban" />
   </ItemGroup>
 
 </Project>

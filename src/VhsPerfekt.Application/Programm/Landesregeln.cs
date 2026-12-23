@@ -1,9 +1,9 @@
 using VhsPerfekt.Domain.Programm;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace VhsPerfekt.Application.Programm;
 
-/// <summary>Länderkonfiguration über dem Baustein Webkern.Kalender. Stufe 1: nur Nordrhein-Westfalen (NFA-13).</summary>
+/// <summary>Länderkonfiguration über dem Baustein CorePerfect.Kalender. Stufe 1: nur Nordrhein-Westfalen (NFA-13).</summary>
 public sealed class Landesregeln : ILandesregeln
 {
     private readonly Bundesland land;
@@ -16,12 +16,12 @@ public sealed class Landesregeln : ILandesregeln
 
     public string Land => land.Name();
 
-    public (int Von, int Bis) Feiertagsjahre => (Webkern.Kalender.Feiertage.ErstesJahr, Webkern.Kalender.Feiertage.LetztesJahr);
+    public (int Von, int Bis) Feiertagsjahre => (CorePerfect.Kalender.Feiertage.ErstesJahr, CorePerfect.Kalender.Feiertage.LetztesJahr);
 
     public IReadOnlyList<(DateOnly Datum, string Name)> Feiertage(int jahr)
-        => Webkern.Kalender.Feiertage.Fuer(jahr, land).Where(f => f.Landesweit).Select(f => (f.Datum, f.Name)).ToList();
+        => CorePerfect.Kalender.Feiertage.Fuer(jahr, land).Where(f => f.Landesweit).Select(f => (f.Datum, f.Name)).ToList();
 
-    public string? Feiertag(DateOnly tag) => Webkern.Kalender.Feiertage.Am(tag, land) is { Landesweit: true } f ? f.Name : null;
+    public string? Feiertag(DateOnly tag) => CorePerfect.Kalender.Feiertage.Am(tag, land) is { Landesweit: true } f ? f.Name : null;
 
-    public DateOnly Ostersonntag(int jahr) => Webkern.Kalender.Feiertage.Ostersonntag(jahr);
+    public DateOnly Ostersonntag(int jahr) => CorePerfect.Kalender.Feiertage.Ostersonntag(jahr);
 }

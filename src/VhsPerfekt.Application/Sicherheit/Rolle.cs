@@ -1,4 +1,4 @@
-using Webkern.Sprache;
+using CorePerfect.Sprache;
 
 namespace VhsPerfekt.Application.Sicherheit;
 

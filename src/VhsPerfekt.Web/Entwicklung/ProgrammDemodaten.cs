@@ -57,7 +57,7 @@ internal static class ProgrammDemodaten
 
         // Schulferien NRW aus der beiliegenden Kalenderdatei, gelesen wie beim Import auf der Seite „Ferien und Feiertage“
         const string Ferienordnung = "https://www.schulministerium.nrw/service/ferienordnung-nrw-bis-2029-30";
-        var ferien = Webkern.Kalender.Ferienkalender.Lesen(await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Startdaten", "schulferien-nrw.ics")))
+        var ferien = CorePerfect.Kalender.Ferienkalender.Lesen(await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Startdaten", "schulferien-nrw.ics")))
             .Zeiten.Select(f => new Ferienzeitraum(f.Name, f.Von, f.Bis, quelle: Ferienordnung, herkunftskennung: f.Kennung)).ToList();
         db.Ferien.AddRange(ferien);
         var kalender = new Kalender(ferien, VhsPerfekt.Application.Programm.Landesregeln.Nrw);

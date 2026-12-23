@@ -2,7 +2,7 @@ using VhsPerfekt.Application.Programm;
 
 namespace VhsPerfekt.Application.Tests.Programm;
 
-/// <summary>Anbindung des Bausteins Webkern.Kalender; die Berechnung selbst ist dort getestet.</summary>
+/// <summary>Anbindung des Bausteins CorePerfect.Kalender; die Berechnung selbst ist dort getestet.</summary>
 public class LandesregelnTests
 {
     [Fact]

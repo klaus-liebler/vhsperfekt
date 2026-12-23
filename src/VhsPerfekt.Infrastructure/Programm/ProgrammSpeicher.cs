@@ -230,7 +230,7 @@ internal sealed class GlobaleSuche(VhsPerfektDbContext db, IPersonenAbfrage pers
         var rolle = (await benutzer.ErmittelnAsync(abbruch)).Rolle;
         var treffer = new List<Suchtreffer>();
 
-        // Funktionen und Seiten ergänzt die Oberfläche als Gruppe „Befehle“ vor den Datentreffern (webkern-Befehlssuche, QA-71).
+        // Funktionen und Seiten ergänzt die Oberfläche als Gruppe „Befehle“ vor den Datentreffern (coreperfect-Befehlssuche, QA-71).
 
         // Personen nur aktive Datensätze (gesperrte und anonymisierte nicht), fehlertolerant, beste Treffer zuerst.
         foreach (var p in await personen.VorschlaegeAsync(text, new PersonenFilter(), jeTyp, abbruch))

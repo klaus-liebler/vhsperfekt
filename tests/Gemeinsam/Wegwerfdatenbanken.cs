@@ -1,4 +1,4 @@
-using Webkern.Sicherheit;
+using CorePerfect.Sicherheit;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using VhsPerfekt.Infrastructure.Datenbank;

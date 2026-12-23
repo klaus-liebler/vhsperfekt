@@ -9,7 +9,7 @@ using VhsPerfekt.Application.Stammdaten;
 using VhsPerfekt.Domain.Datenschutz;
 using VhsPerfekt.Domain.Finanzen;
 using VhsPerfekt.Domain.Gemeinsam;
-using Webkern.Zahlungen;
+using CorePerfect.Zahlungen;
 
 namespace VhsPerfekt.Application.Finanzen;
 

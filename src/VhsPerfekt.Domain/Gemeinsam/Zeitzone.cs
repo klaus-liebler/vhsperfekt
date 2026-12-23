@@ -8,12 +8,12 @@ namespace VhsPerfekt.Domain.Gemeinsam;
 /// </summary>
 public static class Zeitzone
 {
-    private static Webkern.Kalender.Ortszeit _ort = new(TimeZoneInfo.Local);
+    private static CorePerfect.Kalender.Ortszeit _ort = new(TimeZoneInfo.Local);
 
     public static TimeZoneInfo Aktuell => _ort.Zone;
 
     /// <summary>Beim Start aus der Einstellung setzen (IANA- oder Windows-Kennung); leer = Systemzeitzone.</summary>
-    public static void Festlegen(string? kennung) => _ort = Webkern.Kalender.Ortszeit.Finden(kennung);
+    public static void Festlegen(string? kennung) => _ort = CorePerfect.Kalender.Ortszeit.Finden(kennung);
 
     /// <summary>Ortszeit (Wanduhr) → UTC. In der Lücke der Sommerzeitumstellung (02:00–03:00) zählt die Zeit nach der Umstellung.</summary>
     public static DateTime NachUtc(DateTime ortszeit) => _ort.Zeitpunkt(ortszeit).UtcDateTime;

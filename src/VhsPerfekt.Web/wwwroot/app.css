@@ -449,5 +449,5 @@ kbd { display: inline-block; min-width: 1.4em; padding: 1px 5px; border: 1px sol
 /* SmartStatistics: Balken in der Ergebnistabelle */
 .vhs-statistik-balken { height: 12px; border-radius: 3px; background: var(--vhs-accent); min-width: 2px; }
 
-/* Sprachwahl in Kopf und Portal (webkern-Komponente Sprachwahl) */
+/* Sprachwahl in Kopf und Portal (coreperfect-Komponente Sprachwahl) */
 .vhs-sprachwahl select { padding: 4px 6px; border: 1px solid var(--vhs-line); border-radius: 6px; background: var(--vhs-surface); font: inherit; font-size: 13px; color: var(--vhs-fg); }

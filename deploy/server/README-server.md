@@ -2,7 +2,7 @@
 
 Schritt-für-Schritt-Anleitung für die **Erstinstallation** auf einem Linux-Server und für **Updates**. Hintergründe (was wo liegt,
 Konfiguration, Datenbank, Betrieb) stehen im Handbuch [`docs/bereitstellung.md`](../../docs/bereitstellung.md), das Werkzeug selbst
-in [`extern/webkern/deploy/server/README.md`](../../extern/webkern/deploy/server/README.md) (Deploy-Kit aus webkern).
+in [`extern/coreperfect/deploy/server/README.md`](../../extern/coreperfect/deploy/server/README.md) (Deploy-Kit aus coreperfect).
 
 Es gibt zwei Orte:
 
@@ -70,7 +70,7 @@ enthalten), Docker Desktop (nur für `-Tests`).
 ## 3 · Installieren und aktualisieren (ein Aufruf)
 
 **Wo: 💻 Entwicklungsrechner.** Einmalig das Ziel in `deploy\server\konfiguration.lokal.env` eintragen (nicht im Repository,
-Vorlage `extern\webkern\deploy\server\konfiguration.lokal.env.beispiel`): `SERVER="admin@vhs.example.org"`. Erstinstallation und Update sind derselbe Befehl:
+Vorlage `extern\coreperfect\deploy\server\konfiguration.lokal.env.beispiel`): `SERVER="admin@vhs.example.org"`. Erstinstallation und Update sind derselbe Befehl:
 
 ```powershell
 .\deploy\server\deploy.ps1 -NurPruefen        # erst nur prüfen und den Plan zeigen

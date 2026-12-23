@@ -69,20 +69,20 @@
 
     private static readonly (string Pfad, string Text)[] Navigationspunkte =
     [
-        ("portal/dozierende", Webkern.Sprache.Texte.N("Termine")),
-        ("portal/dozierende/kurse", Webkern.Sprache.Texte.N("Kurse & Unterlagen")),
-        ("portal/dozierende/honorar", Webkern.Sprache.Texte.N("Honorar")),
-        ("portal/dozierende/planung", Webkern.Sprache.Texte.N("Nächstes Semester")),
-        ("portal/dozierende/daten", Webkern.Sprache.Texte.N("Meine Daten")),
+        ("portal/dozierende", CorePerfect.Sprache.Texte.N("Termine")),
+        ("portal/dozierende/kurse", CorePerfect.Sprache.Texte.N("Kurse & Unterlagen")),
+        ("portal/dozierende/honorar", CorePerfect.Sprache.Texte.N("Honorar")),
+        ("portal/dozierende/planung", CorePerfect.Sprache.Texte.N("Nächstes Semester")),
+        ("portal/dozierende/daten", CorePerfect.Sprache.Texte.N("Meine Daten")),
     ];
 
     private static readonly (string Pfad, string Text)[] TnPunkte =
     [
-        ("portal/teilnehmende", Webkern.Sprache.Texte.N("Termine")),
-        ("portal/teilnehmende/buchungen", Webkern.Sprache.Texte.N("Buchungen")),
-        ("portal/teilnehmende/unterlagen", Webkern.Sprache.Texte.N("Unterlagen & Rechnungen")),
-        ("portal/teilnehmende/daten", Webkern.Sprache.Texte.N("Meine Daten")),
-        ("portal/teilnehmende/hilfe", Webkern.Sprache.Texte.N("Hilfe / Sprache")),
+        ("portal/teilnehmende", CorePerfect.Sprache.Texte.N("Termine")),
+        ("portal/teilnehmende/buchungen", CorePerfect.Sprache.Texte.N("Buchungen")),
+        ("portal/teilnehmende/unterlagen", CorePerfect.Sprache.Texte.N("Unterlagen & Rechnungen")),
+        ("portal/teilnehmende/daten", CorePerfect.Sprache.Texte.N("Meine Daten")),
+        ("portal/teilnehmende/hilfe", CorePerfect.Sprache.Texte.N("Hilfe / Sprache")),
     ];
 
     private bool Teilnehmende => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("portal/teilnehmende", StringComparison.Ordinal);

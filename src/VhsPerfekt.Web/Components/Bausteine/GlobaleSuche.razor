@@ -2,13 +2,13 @@
 @implements IDisposable
 @inject Vorgang Vorgang
 @inject NavigationManager Navigation
-@inject Webkern.Oberflaeche.Suche.BefehlsSuche Befehlssuche
+@inject CorePerfect.Oberflaeche.Suche.BefehlsSuche Befehlssuche
 @inject IJSRuntime JS
 
 @*
-    Alles-Suche in der Kopfzeile (QA-12, QA-55, QA-61, QA-71): zuerst die Gruppe „Befehle“ (Seiten und Funktionen aus der webkern-Befehlssuche,
+    Alles-Suche in der Kopfzeile (QA-12, QA-55, QA-61, QA-71): zuerst die Gruppe „Befehle“ (Seiten und Funktionen aus der coreperfect-Befehlssuche,
     VhsPerfektBefehle, mit <kbd>Alt</kbd>+Nummer), dann Personen (fehlertolerant), Kurse, Orte und Belege – nur, was die aktive Rolle öffnen darf.
-    <kbd>Strg</kbd>+<kbd>K</kbd> setzt den Fokus (webkern.js), ↑ ↓ wählen, Enter öffnet, Esc schließt.
+    <kbd>Strg</kbd>+<kbd>K</kbd> setzt den Fokus (coreperfect.js), ↑ ↓ wählen, Enter öffnet, Esc schließt.
 *@
 <div class="vhs-search" @onfocusout="ZuklappenSpaeter">
     <RadzenIcon Icon="search" />
@@ -61,7 +61,7 @@
     [CascadingParameter]
     private Task<AuthenticationState>? Anmeldung { get; set; }
 
-    /// <summary>Befehle mit Aktion (statt Seite) tragen dieses Präfix im Ziel und laufen über webkern.js.</summary>
+    /// <summary>Befehle mit Aktion (statt Seite) tragen dieses Präfix im Ziel und laufen über coreperfect.js.</summary>
     private const string AktionPraefix = "aktion:";
 
     private static bool IstAktion(Suchtreffer t) => t.Ziel.StartsWith(AktionPraefix, StringComparison.Ordinal);
@@ -136,7 +136,7 @@
         }
     }
 
-    /// <summary>Treffer öffnen: Aktion über webkern.js, sonst die Seite (beim Klick folgt der Browser dem Link selbst).</summary>
+    /// <summary>Treffer öffnen: Aktion über coreperfect.js, sonst die Seite (beim Klick folgt der Browser dem Link selbst).</summary>
     private async Task OeffnenAsync(Suchtreffer t, bool navigieren = false)
     {
         offen = false;
@@ -144,11 +144,11 @@
         {
             try
             {
-                await JS.InvokeVoidAsync("webkern.ausfuehren", t.Ziel[AktionPraefix.Length..]);
+                await JS.InvokeVoidAsync("coreperfect.ausfuehren", t.Ziel[AktionPraefix.Length..]);
             }
             catch (JSException)
             {
-                // webkern.js nicht geladen: Aktion entfällt
+                // coreperfect.js nicht geladen: Aktion entfällt
             }
             catch (JSDisconnectedException)
             {

@@ -1,6 +1,6 @@
 using VhsPerfekt.Application.Sicherheit;
 
-using Webkern.Sprache;
+using CorePerfect.Sprache;
 
 namespace VhsPerfekt.Application.Oberflaeche;
 

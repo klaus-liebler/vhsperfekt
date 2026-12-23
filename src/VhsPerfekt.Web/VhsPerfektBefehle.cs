@@ -3,12 +3,12 @@ using VhsPerfekt.Application.Oberflaeche;
 using VhsPerfekt.Application.Sicherheit;
 using VhsPerfekt.Web.Components.Layout;
 
-using Webkern.Oberflaeche.Befehle;
+using CorePerfect.Oberflaeche.Befehle;
 
 namespace VhsPerfekt.Web;
 
 /// <summary>
-/// Befehle für die Alles-Suche (Gruppe „Befehle“, QA-71) und die Tastaturbefehle (webkern): alle Menüpunkte und alle Funktionen aus dem
+/// Befehle für die Alles-Suche (Gruppe „Befehle“, QA-71) und die Tastaturbefehle (coreperfect): alle Menüpunkte und alle Funktionen aus dem
 /// <see cref="Funktionskatalog"/> mit denselben Rechten wie bisher (aktive Rolle), dazu weitere Seiten. Jede Seite hat eine feste Nummer
 /// für Alt+Nummer (Menü in <see cref="Hauptmenue"/>, weitere in <see cref="Zusatznummern"/>); Strg+K springt in die Alles-Suche, F8 öffnet
 /// wie bisher die Schnellauswahl.
@@ -74,7 +74,7 @@ public static class VhsPerfektBefehle
             .Ansicht("Zugänge verwalten", "verwaltung/zugaenge", "zugangslink sperren zweiter faktor", nummer: 73,
                 pruefung: k => ValueTask.FromResult(MockAnmeldung.AlsBenutzer(k.Benutzer)?.Rolle == Rolle.Systemverwaltung))
             .Ansicht("Impressum", "impressum", "anbieter kontakt", nummer: 79, oeffentlich: true));
-        b.Aktion("Tastenkürzel anzeigen", "webkern:kuerzel", "hilfe tastatur kürzel tastenkürzel", "Übersicht");
+        b.Aktion("Tastenkürzel anzeigen", "coreperfect:kuerzel", "hilfe tastatur kürzel tastenkürzel", "Übersicht");
 
         b.Ausnehmen("/anmelden", "Anmeldeseite")
             .Ausnehmen("/anmelden/zweiter-faktor", "Schritt innerhalb der Anmeldung")

@@ -25,7 +25,7 @@ Alle Schnittstellen nach außen (Mail, Messaging, VHS-Systeme, Stadtverwaltung, 
 ## Voraussetzungen
 
 - .NET 11 SDK (`winget install --id Microsoft.DotNet.SDK.11 -e`)
-- Git; nach dem Klonen einmal `git submodule update --init` (gemeinsame Bausteine in `extern/webkern`, MIT: Befehlssuche und Tastaturbefehle)
+- Git; nach dem Klonen einmal `git submodule update --init` (gemeinsame Bausteine in `extern/coreperfect`, MIT: Befehlssuche und Tastaturbefehle)
 
 Docker (Docker Desktop) wird für die Datenbank gebraucht: PostgreSQL 17 läuft lokal als Container (`deploy/docker-compose.yml`).
 
@@ -77,7 +77,7 @@ den Sortierschlüssel, der die Id enthält). In Entwicklung und Tests bricht ein
 
 | Projekt | Inhalt |
 |---|---|
-| `src/VhsPerfekt.Domain` | Fachkern ohne Abhängigkeiten außer reinen Regelbausteinen aus webkern: bitemporale Versionen (`BitemporaleVersion`, `ZeitlicheHistorie.AlsStichtag`), `Geld` in Cent, GUID v7, `Person` mit versioniertem Namen |
+| `src/VhsPerfekt.Domain` | Fachkern ohne Abhängigkeiten außer reinen Regelbausteinen aus coreperfect: bitemporale Versionen (`BitemporaleVersion`, `ZeitlicheHistorie.AlsStichtag`), `Geld` in Cent, GUID v7, `Person` mit versioniertem Namen |
 | `src/VhsPerfekt.Application` | Anwendungsfälle und Ports: Rollen, `Freigabe` (gesperrt immer mit Begründung), `NaechsterSchritt`, Postausgang (Outbox) mit Übersetzungslink, Audit-Protokoll, Personendienst |
 | `src/VhsPerfekt.Infrastructure` | EF Core + PostgreSQL (Npgsql), Schema per EnsureCreated, Speicher, Quartz-Job für die Zustellung |
 | `src/VhsPerfekt.Adapters.Mocks` | Claims der Sitzung (Konto + Rolle), simulierte Mail- und Schnittstellenkanäle |
@@ -145,7 +145,7 @@ Einwilligung, bevorzugt) und E-Mail-Adressen (Art, bevorzugt). Die Kennzeichen �
   die Nutzungsart, fehlendes oder abgelaufenes Merkmal, nicht buchbare Ebene).
 - **Kursumfang** begrenzt (Anzahl oder Enddatum) oder **unbefristet**: rollierend per Quartz-Job, Horizont 12 Wochen.
 - **Änderungen** an Terminen: nur diese / alle folgenden (einzeln geänderte bleiben) / Einzelveranstaltung / Ausfall.
-- **Feiertage** berechnet der Baustein `Webkern.Kalender` für das Bundesland aus `ILandesregeln` (Stufe 1: NRW), ab 2018.
+- **Feiertage** berechnet der Baustein `CorePerfect.Kalender` für das Bundesland aus `ILandesregeln` (Stufe 1: NRW), ab 2018.
   **Schulferien** stehen unter `/ferien`: Kalenderdatei (.ics) der Kultusministerkonferenz mit Vorschau übernehmen oder von Hand
   eintragen. Die Demodaten lesen `tools/Testdaten/schulferien-nrw.ics` (nachgestellt, Zeiträume nach der Ferienordnung NRW).
 - **Orte** `/orte`: Liegenschaft › Gebäude › Raum, Treffpunkte, virtuelle Räume; Kapazität je Nutzungsart; pflegbarer

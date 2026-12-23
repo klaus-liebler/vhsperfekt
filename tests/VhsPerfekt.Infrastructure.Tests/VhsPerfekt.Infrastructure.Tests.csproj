@@ -35,9 +35,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Regelbausteine aus webkern unter kurzem Namen -->
-    <Using Include="Webkern.Personen.Pseudonym" Alias="Pseudonym" />
-    <Using Include="Webkern.Zahlungen.Iban" Alias="Iban" />
+    <!-- Regelbausteine aus coreperfect unter kurzem Namen -->
+    <Using Include="CorePerfect.Personen.Pseudonym" Alias="Pseudonym" />
+    <Using Include="CorePerfect.Zahlungen.Iban" Alias="Iban" />
   </ItemGroup>
 
 </Project>

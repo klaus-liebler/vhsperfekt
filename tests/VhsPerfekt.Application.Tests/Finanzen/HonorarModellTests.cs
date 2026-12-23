@@ -119,6 +119,6 @@ public class HonorarModellTests
         Iban.Fehler("DE89 3704")!.ShouldContain("Ländercode");
         Iban.Gueltig(Iban.AusBlzUndKonto("40351060", "72000011")).ShouldBeTrue();
         Iban.Verdeckt("DE89370400440532013000").ShouldBe("DE… 3000");
-        Webkern.Zahlungen.SepaDatei.Text("Müller & Söhne – Straße", 70).ShouldBe("Mueller + Soehne - Strasse");
+        CorePerfect.Zahlungen.SepaDatei.Text("Müller & Söhne – Straße", 70).ShouldBe("Mueller + Soehne - Strasse");
     }
 }

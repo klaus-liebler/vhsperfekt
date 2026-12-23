@@ -18,7 +18,7 @@ using VhsPerfekt.Infrastructure;
 using VhsPerfekt.Infrastructure.Datenbank;
 using VhsPerfekt.Web.Shop;
 using VhsPerfekt.Web.Sicherheit;
-using Webkern.Sicherheit;
+using CorePerfect.Sicherheit;
 using VhsPerfekt.Tests.Gemeinsam;
 
 namespace VhsPerfekt.Web.Tests;

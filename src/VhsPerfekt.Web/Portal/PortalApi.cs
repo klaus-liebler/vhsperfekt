@@ -5,7 +5,7 @@ using VhsPerfekt.Adapters.Mocks;
 using VhsPerfekt.Application.Portal;
 using VhsPerfekt.Application.Sicherheit;
 using VhsPerfekt.Web.Zugang;
-using Webkern.Sicherheit;
+using CorePerfect.Sicherheit;
 
 namespace VhsPerfekt.Web.Portal;
 

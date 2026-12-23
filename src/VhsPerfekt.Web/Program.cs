@@ -13,7 +13,7 @@ using Radzen;
 using Serilog;
 using VhsPerfekt.Adapters.Mocks;
 using VhsPerfekt.Web.Zugang;
-using Webkern.Sicherheit;
+using CorePerfect.Sicherheit;
 using VhsPerfekt.Application;
 using VhsPerfekt.Application.Sicherheit;
 using VhsPerfekt.Infrastructure;
@@ -71,15 +71,15 @@ builder.Services.AddAnmeldung<VhsPerfektDbContext, VhsPerfektBruecke>(builder.Co
             return Task.CompletedTask;
         };
     });
-// Mehrsprachige Oberfläche (webkern, WK-701 ff.): Sprachpakete dieses Systems vor denen von webkern.
-Webkern.Oberflaeche.Sprache.SprachenErweiterungen.AddWebkernSprachen(builder.Services, builder.Configuration, typeof(App).Assembly);
+// Mehrsprachige Oberfläche (coreperfect, WK-701 ff.): Sprachpakete dieses Systems vor denen von coreperfect.
+CorePerfect.Oberflaeche.Sprache.SprachenErweiterungen.AddCorePerfectSprachen(builder.Services, builder.Configuration, typeof(App).Assembly);
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<BenutzerKontext>();
 builder.Services.AddScoped<IAktuellerBenutzer, AktuellerBenutzer>();
 builder.Services.AddScoped<Vorgang>();
-Webkern.Oberflaeche.BefehleErweiterungen.AddBefehle(builder.Services, VhsPerfekt.Web.VhsPerfektBefehle.Registrieren);   // Befehlssuche, Tastaturbefehle (webkern, QA-71)
+CorePerfect.Oberflaeche.BefehleErweiterungen.AddBefehle(builder.Services, VhsPerfekt.Web.VhsPerfektBefehle.Registrieren);   // Befehlssuche, Tastaturbefehle (coreperfect, QA-71)
 // Hilfe, Spezifikation und Doku (docs/**/*.md, beim Bauen nach Dokumentation/ kopiert).
 builder.Services.AddSingleton<VhsPerfekt.Web.Dokumentation.Dokumentkatalog>(_ => new());
 
@@ -106,7 +106,7 @@ if (schulung.Aktiv)
     builder.Services.AddSingleton<VhsPerfekt.Application.Betrieb.IDrehbuchEinspieler>(d => d.GetRequiredService<VhsPerfekt.Web.Betrieb.Drehbuchspieler>());
 }
 
-// Webschutz aus webkern: Sicherheitsheader und Rate-Limits je IP für die öffentlichen Pfade
+// Webschutz aus coreperfect: Sicherheitsheader und Rate-Limits je IP für die öffentlichen Pfade
 builder.Services.AddWebschutz(builder.Configuration, o =>
 {
     foreach (var p in new[] { "/checkin", "/brief", "/uebersetzen", "/k", "/u", "/portal/dozierende/anmelden", "/portal/dozierende/link",
@@ -269,7 +269,7 @@ app.UseSerilogRequestLogging();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAnmeldung();
 app.UseAuthentication();
-Webkern.Oberflaeche.Sprache.SprachenErweiterungen.UseWebkernSprachen(app);   // Sprache je Anfrage (Konto, Cookie, Browser); Formate bleiben deutsch
+CorePerfect.Oberflaeche.Sprache.SprachenErweiterungen.UseCorePerfectSprachen(app);   // Sprache je Anfrage (Konto, Cookie, Browser); Formate bleiben deutsch
 app.UseAuthorization();
 VhsPerfekt.Web.Sicherheit.DozierendenBereich.UseDozierendenBereich(app);
 app.UseAntiforgery();
@@ -280,7 +280,7 @@ app.MapGet("/gesund", async (VhsPerfektDbContext db) => await db.Database.CanCon
     ? Results.Text("ok")
     : Results.Text("Datenbank nicht erreichbar", statusCode: StatusCodes.Status503ServiceUnavailable)).DisableRateLimiting();
 app.MapAnmeldung();
-Webkern.Oberflaeche.Sprache.SprachenErweiterungen.MapWebkernSprachen(app);
+CorePerfect.Oberflaeche.Sprache.SprachenErweiterungen.MapCorePerfectSprachen(app);
 app.MapPost("/rolle-wechseln", async (HttpContext http, [FromForm] string rolle, [FromForm] string? zurueck,
     IAuditProtokoll protokoll, VhsPerfektDbContext db) =>
 {

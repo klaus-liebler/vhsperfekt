@@ -8,9 +8,9 @@ using VhsPerfekt.Application.Sicherheit;
 using VhsPerfekt.Web.Components;
 using VhsPerfekt.Web.Components.Layout;
 
-using Webkern.Oberflaeche;
-using Webkern.Oberflaeche.Befehle;
-using Webkern.Oberflaeche.Suche;
+using CorePerfect.Oberflaeche;
+using CorePerfect.Oberflaeche.Befehle;
+using CorePerfect.Oberflaeche.Suche;
 
 namespace VhsPerfekt.Web.Tests;
 
@@ -31,9 +31,9 @@ public sealed class BefehleTests
     [Fact]
     public void Jede_Seite_hat_einen_Befehl_mit_Nummer_oder_ist_ausgenommen()
     {
-        Routenabdeckung.Fehlende(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
-        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
-        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.Fehlende(Register, typeof(App).Assembly, CorePerfect.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly, CorePerfect.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly, CorePerfect.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
     }
 
     [Fact]

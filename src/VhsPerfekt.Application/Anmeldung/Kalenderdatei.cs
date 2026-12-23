@@ -1,6 +1,6 @@
 using VhsPerfekt.Domain.Gemeinsam;
 using VhsPerfekt.Domain.Programm;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace VhsPerfekt.Application.Anmeldung;
 

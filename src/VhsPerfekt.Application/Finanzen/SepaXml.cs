@@ -1,6 +1,6 @@
 using System.Text;
 using VhsPerfekt.Domain.Finanzen;
-using Webkern.Zahlungen;
+using CorePerfect.Zahlungen;
 
 namespace VhsPerfekt.Application.Finanzen;
 

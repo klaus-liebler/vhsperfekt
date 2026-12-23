@@ -18,7 +18,7 @@ document.addEventListener('click', (e) => {
 });
 
 // Tastenkürzel (QA-59): F8 → Schnellauswahl (Schaltfläche data-schnellauswahl). Strg+K (bzw. ⌘K) → Alles-Suche, Alt+Nummer und „?“
-// kommen aus webkern.js (VhsPerfektBefehle, QA-71).
+// kommen aus coreperfect.js (VhsPerfektBefehle, QA-71).
 document.addEventListener('keydown', (e) => {
     if (e.key === 'F8' && !e.ctrlKey && !e.altKey) {
         const knopf = document.querySelector('[data-schnellauswahl]');

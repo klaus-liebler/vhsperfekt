@@ -23,7 +23,7 @@ using VhsPerfekt.Infrastructure.Durchfuehrung;
 using VhsPerfekt.Infrastructure.Finanzen;
 using VhsPerfekt.Infrastructure.Personen;
 using VhsPerfekt.Infrastructure.Programm;
-using Webkern.Zahlungen;
+using CorePerfect.Zahlungen;
 
 namespace VhsPerfekt.Infrastructure.Tests;
 

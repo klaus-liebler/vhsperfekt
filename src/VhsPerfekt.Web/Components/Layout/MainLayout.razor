@@ -1,15 +1,15 @@
 @inherits LayoutComponentBase
 @using VhsPerfekt.Application.Stammdaten
 @using VhsPerfekt.Domain.Stammdaten
-@inject Webkern.Sicherheit.IAnmeldeBruecke Bruecke
+@inject CorePerfect.Sicherheit.IAnmeldeBruecke Bruecke
 @inject NavigationManager Navigation
 @inject Vorgang Vorgang
 @inject IConfiguration Konfiguration
 @inject DialogService Dialoge
-@inject Webkern.Oberflaeche.Befehle.Befehlsregister Befehle
+@inject CorePerfect.Oberflaeche.Befehle.Befehlsregister Befehle
 
 <RadzenComponents />
-<WebkernKuerzel />
+<CorePerfectKuerzel />
 
 <div class="vhs-app">
     <Testsystemhinweis />

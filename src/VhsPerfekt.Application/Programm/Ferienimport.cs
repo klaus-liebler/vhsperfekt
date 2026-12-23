@@ -1,5 +1,5 @@
 using VhsPerfekt.Domain.Programm;
-using Kalendereintrag = Webkern.Kalender.Ferienzeitraum;
+using Kalendereintrag = CorePerfect.Kalender.Ferienzeitraum;
 
 namespace VhsPerfekt.Application.Programm;
 

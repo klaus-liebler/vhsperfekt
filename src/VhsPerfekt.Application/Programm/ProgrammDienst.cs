@@ -381,13 +381,13 @@ public sealed class ProgrammDienst(IProgrammSpeicher speicher, IAuditProtokoll p
         return ergebnis;
     }
 
-    private static Webkern.Kalender.Ferienkalenderinhalt KalenderdateiLesen(byte[] datei)
+    private static CorePerfect.Kalender.Ferienkalenderinhalt KalenderdateiLesen(byte[] datei)
     {
         try
         {
-            return Webkern.Kalender.Ferienkalender.Lesen(datei);
+            return CorePerfect.Kalender.Ferienkalender.Lesen(datei);
         }
-        catch (Webkern.Kalender.KalenderdateiException ex)
+        catch (CorePerfect.Kalender.KalenderdateiException ex)
         {
             throw new InvalidOperationException(ex.Message, ex);
         }

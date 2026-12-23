@@ -142,13 +142,13 @@
         try
         {
             using var ms = new MemoryStream();
-            await e.File.OpenReadStream(Webkern.Kalender.Ferienkalender.HoechstensBytes).CopyToAsync(ms);
+            await e.File.OpenReadStream(CorePerfect.Kalender.Ferienkalender.HoechstensBytes).CopyToAsync(ms);
             (datei, dateiname) = (ms.ToArray(), e.File.Name);
             vorschau = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<ProgrammDienst>().FerienVorschauAsync(datei));
         }
         catch (IOException)
         {
-            dateifehler = $"Die Datei ist zu groß (höchstens {Webkern.Kalender.Ferienkalender.HoechstensBytes / 1024} KB) oder nicht lesbar.";
+            dateifehler = $"Die Datei ist zu groß (höchstens {CorePerfect.Kalender.Ferienkalender.HoechstensBytes / 1024} KB) oder nicht lesbar.";
         }
         catch (InvalidOperationException ex)
         {

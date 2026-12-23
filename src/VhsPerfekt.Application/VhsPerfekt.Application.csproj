@@ -3,9 +3,9 @@
   <ItemGroup>
     <ProjectReference Include="..\VhsPerfekt.Domain\VhsPerfekt.Domain.csproj" />
     <!-- Texte.N: Menü- und Befehlstexte für die Sprachpakete markieren (ohne ASP.NET) -->
-    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sprache\Webkern.Sprache.csproj" />
+    <ProjectReference Include="..\..\extern\coreperfect\src\CorePerfect.Sprache\CorePerfect.Sprache.csproj" />
     <!-- Schulferien aus Kalenderdateien, Feiertage je Bundesland -->
-    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Kalender\Webkern.Kalender.csproj" />
+    <ProjectReference Include="..\..\extern\coreperfect\src\CorePerfect.Kalender\CorePerfect.Kalender.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -13,9 +13,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Regelbausteine aus webkern unter kurzem Namen -->
-    <Using Include="Webkern.Personen.Pseudonym" Alias="Pseudonym" />
-    <Using Include="Webkern.Zahlungen.Iban" Alias="Iban" />
+    <!-- Regelbausteine aus coreperfect unter kurzem Namen -->
+    <Using Include="CorePerfect.Personen.Pseudonym" Alias="Pseudonym" />
+    <Using Include="CorePerfect.Zahlungen.Iban" Alias="Iban" />
   </ItemGroup>
 
 </Project>

@@ -70,7 +70,7 @@ public sealed class Ferienzeitraum
 }
 
 /// <summary>
-/// Länderkonfiguration (NFA-13): was vom Bundesland abhängt. Die Feiertagsberechnung selbst kommt aus webkern und wird in der
+/// Länderkonfiguration (NFA-13): was vom Bundesland abhängt. Die Feiertagsberechnung selbst kommt aus coreperfect und wird in der
 /// Anwendungsschicht angebunden, damit der Fachkern ohne Abhängigkeiten bleibt.
 /// </summary>
 public interface ILandesregeln
